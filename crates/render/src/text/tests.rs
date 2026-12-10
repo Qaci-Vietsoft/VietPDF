@@ -1150,6 +1150,37 @@ fn text_search_agrees_with_the_page_search() {
     assert!(find_in_text("cat", "cat", false, false, 0).is_empty());
 }
 
+/// A query typed without marks finds Vietnamese text with them, precomposed or decomposed, and
+/// the hit covers the marks; a query typed with marks matches them exactly.
+#[test]
+fn vietnamese_search_ignores_marks_only_when_the_query_has_none() {
+    let mut v = Vec::new();
+    word(&mut v, "Nguyễn", 10.0, 10.0, 7.0);
+    word(&mut v, "Đường", 70.0, 10.0, 7.0);
+    // "cộng hoà" decomposed, each mark a glyph of its own drawn over its letter, as PDFs draw them.
+    for (text, x) in [("c", 130.0), ("o", 137.0), ("\u{323}", 137.0), ("\u{302}", 137.0), ("n", 144.0), ("g", 151.0)] {
+        v.push(g(text, x, 10.0, x + 6.0));
+    }
+    for (text, x) in [("h", 190.0), ("o", 197.0), ("a", 204.0), ("\u{300}", 204.0)] {
+        v.push(g(text, x, 10.0, x + 6.0));
+    }
+    word(&mut v, "đang", 240.0, 10.0, 7.0);
+    word(&mut v, "đăng", 290.0, 10.0, 7.0);
+    let t = layout(v);
+    let found = |query: &str, whole: bool| t.find_opts(query, false, whole).into_iter().map(|r| t.text_of(r)).collect::<Vec<_>>();
+    assert_eq!(found("nguyen", false), ["Nguyễn"]);
+    assert_eq!(found("duong", false), ["Đường"]);
+    assert_eq!(found("cong hoa", false), ["co\u{323}\u{302}ng hoa\u{300}"], "the trailing mark is part of the hit");
+    assert_eq!(found("cộng", false), ["co\u{323}\u{302}ng"], "a precomposed query finds decomposed text");
+    assert_eq!(found("dang", true), ["đang", "đăng"]);
+    assert_eq!(found("đăng", false), ["đăng"], "marks in the query are matched exactly");
+    assert!(t.find_opts("nguyen", true, false).is_empty(), "case-sensitive search keeps the marks");
+
+    assert_eq!(find_in_text("Cộng hòa", "cong hoa", false, false, usize::MAX), vec![0.."Cộng hòa".len()]);
+    assert_eq!(find_in_text("hoa\u{300} bình", "hoa", false, true, usize::MAX), vec![0..5], "the mark after the hit is kept");
+    assert_eq!(find_in_text("Đường", "đường", false, false, usize::MAX), vec![0.."Đường".len()]);
+}
+
 #[test]
 fn greek_sigma_forms_match_without_changing_exact_search_or_glyph_ranges() {
     let mut v = Vec::new();

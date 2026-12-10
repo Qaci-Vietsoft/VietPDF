@@ -11,9 +11,54 @@
 //! hit in any reading counts; where hits from different readings overlap, the one that starts
 //! first is kept (the longer on a tie). A soft hyphen needs no second reading: it draws nothing,
 //! and a line that ends in one always runs on.
+//!
+//! Letters with marks are compared in their canonical decomposition, so precomposed (NFC) and
+//! decomposed (NFD) text find each other. A case-insensitive query typed without marks also
+//! ignores the marks in the page, so "nguyen" finds "Nguyễn" and "duong" finds "Đường"; a query
+//! typed with marks matches them exactly ("đăng" does not find "đang").
 use super::device::ligature_letters;
 use super::{PageText, fold_case};
 use std::ops::Range;
+use unicode_normalization::char::{decompose_canonical, is_combining_mark};
+
+/// How the page text and the query are folded before they are compared.
+#[derive(Clone, Copy)]
+struct Folding {
+    sensitive: bool,
+    /// Marks are dropped and `đ` reads as `d`: the query is case-insensitive and has no marks.
+    loose: bool,
+}
+
+impl Folding {
+    fn new(query: &str, sensitive: bool) -> Self {
+        let exact = Folding { sensitive, loose: false };
+        let loose = !sensitive && !exact.fold(query).chars().any(|c| is_combining_mark(c) || c == 'đ');
+        Folding { sensitive, loose }
+    }
+
+    fn fold(self, s: &str) -> String {
+        let s = ligature_letters(s.to_owned());
+        let s = if self.sensitive { s } else { fold_case(&s) };
+        let mut out = String::with_capacity(s.len());
+        for c in s.chars() {
+            if self.loose && is_combining_mark(c) {
+                continue;
+            }
+            match c {
+                'đ' | 'Đ' if self.loose => out.push(if c == 'Đ' { 'D' } else { 'd' }),
+                // Latin, Greek and Cyrillic only: Hangul syllables and CJK compatibility
+                // ideographs also decompose, and their search is left as it was.
+                c if (c as u32) < 0x2000 => decompose_canonical(c, |d| {
+                    if !(self.loose && is_combining_mark(d)) {
+                        out.push(d);
+                    }
+                }),
+                c => out.push(c),
+            }
+        }
+        out
+    }
+}
 
 /// How a line ending in a hyphen between two letters is read.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -41,20 +86,38 @@ pub(super) fn find(page: &PageText, query: &str, sensitive: bool, whole_words: b
     if limit == 0 {
         return Vec::new();
     }
-    let fold = |s: &str| if sensitive { ligature_letters(s.to_owned()) } else { fold_case(&ligature_letters(s.to_owned())) };
-    let query: String = fold(query).chars().filter(|&c| !is_invisible(c)).collect();
+    let folding = Folding::new(query, sensitive);
+    let query: String = folding.fold(query).chars().filter(|&c| !is_invisible(c)).collect();
     let needle: Vec<char> = query.split_whitespace().collect::<Vec<_>>().join(" ").chars().collect();
     if needle.is_empty() {
         return Vec::new();
     }
-    let texts: Vec<String> = page.glyphs.iter().map(|g| fold(&g.text)).collect();
-    let divided: Vec<bool> = (0..texts.len()).map(|i| divides(page, &texts, i)).collect();
+    let texts: Vec<String> = page.glyphs.iter().map(|g| folding.fold(&g.text)).collect();
+    let mut hits = find_in_page(page, &texts, &needle, whole_words, limit);
+    if folding.loose {
+        // A mark drawn as a glyph of its own folds to nothing; one right after a hit belongs to
+        // its last letter, so the highlight covers it.
+        for hit in &mut hits {
+            while texts.get(hit.end).is_some_and(String::is_empty)
+                && !page.space_before.get(hit.end).copied().unwrap_or(false)
+                && !breaks_before(page, hit.end)
+            {
+                hit.end = hit.end.saturating_add(1);
+            }
+        }
+    }
+    hits
+}
+
+/// [`find`] over the page's folded glyph `texts`.
+fn find_in_page(page: &PageText, texts: &[String], needle: &[char], whole_words: bool, limit: usize) -> Vec<Range<usize>> {
+    let divided: Vec<bool> = (0..texts.len()).map(|i| divides(page, texts, i)).collect();
     let readings: &[Hyphen] = if divided.contains(&true) { &[Hyphen::Written, Hyphen::Joined, Hyphen::Kept] } else { &[Hyphen::Written] };
-    let prefix = prefix_table(&needle);
+    let prefix = prefix_table(needle);
     let mut hits: Vec<(Range<usize>, usize)> = Vec::new();
     for (r, &reading) in readings.iter().enumerate() {
-        let (chars, zero_width_space) = characters(page, &texts, &divided, reading);
-        let found = search(&chars, &zero_width_space, &needle, &prefix, whole_words, limit);
+        let (chars, zero_width_space) = characters(page, texts, &divided, reading);
+        let found = search(&chars, &zero_width_space, needle, &prefix, whole_words, limit);
         hits.extend(found.into_iter().map(|hit| (hit, r)));
     }
     if readings.len() == 1 {
@@ -90,8 +153,8 @@ pub(super) fn find_in_text(text: &str, query: &str, sensitive: bool, whole_words
     if limit == 0 {
         return Vec::new();
     }
-    let fold = |s: &str| if sensitive { ligature_letters(s.to_owned()) } else { fold_case(&ligature_letters(s.to_owned())) };
-    let query: String = fold(query).chars().filter(|&c| !is_invisible(c)).collect();
+    let folding = Folding::new(query, sensitive);
+    let query: String = folding.fold(query).chars().filter(|&c| !is_invisible(c)).collect();
     let needle: Vec<char> = query.split_whitespace().collect::<Vec<_>>().join(" ").chars().collect();
     if needle.is_empty() {
         return Vec::new();
@@ -101,7 +164,7 @@ pub(super) fn find_in_text(text: &str, query: &str, sensitive: bool, whole_words
     let mut zero_width_space: Vec<bool> = Vec::new();
     let mut pending_zero_width_space = false;
     for (index, (_, c)) in text.char_indices().enumerate() {
-        for c in fold(c.encode_utf8(&mut [0; 4])).chars() {
+        for c in folding.fold(c.encode_utf8(&mut [0; 4])).chars() {
             if is_invisible(c) {
                 pending_zero_width_space |= c == '\u{200B}';
                 continue;
@@ -117,7 +180,15 @@ pub(super) fn find_in_text(text: &str, query: &str, sensitive: bool, whole_words
     let starts: Vec<usize> = text.char_indices().map(|(at, _)| at).chain(std::iter::once(text.len())).collect();
     search(&chars, &zero_width_space, &needle, &prefix_table(&needle), whole_words, limit)
         .into_iter()
-        .filter_map(|hit| Some(*starts.get(hit.start)?..*starts.get(hit.end)?))
+        .filter_map(|hit| {
+            let start = *starts.get(hit.start)?;
+            let mut end = *starts.get(hit.end)?;
+            // Marks the loose reading dropped after the last letter belong to it.
+            while let Some(c) = text.get(end..).and_then(|rest| rest.chars().next()).filter(|&c| is_combining_mark(c)) {
+                end = end.saturating_add(c.len_utf8());
+            }
+            Some(start..end)
+        })
         .collect()
 }
 

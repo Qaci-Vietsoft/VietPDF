@@ -1,6 +1,7 @@
 use craft::host::queue::Priority;
 // PLAN: needs the `platform-clipboard` feature on the `craft` dependency in crates/ui-egui/Cargo.toml (owner: pdf-hub-w1); `craft::platform::clipboard` exists only with it
 use craft::platform::clipboard::{ClipboardImage, Flavor, HTML, RGBA8, TEXT};
+use unicode_normalization::UnicodeNormalization as _;
 
 #[cfg(target_os = "linux")]
 mod wayland;
@@ -493,6 +494,9 @@ impl PdfCraftApp {
         if !self.may_copy(id) {
             return false;
         }
+        // PDFs often store Vietnamese with its marks as separate characters; the clipboard gets
+        // the precomposed form, so the marks stay on their letters wherever it is pasted.
+        let text: String = text.nfc().collect();
         let html = self
             .views
             .get(i)
@@ -500,7 +504,7 @@ impl PdfCraftApp {
             .and_then(|(page, layer, glyphs)| self.session.get(id)?.rich_copy(page, &layer, &glyphs).ok())
             // A capped copy would paste less than the plain text holds; paste that instead.
             .filter(|copy| !copy.truncated)
-            .map(|copy| copy.html)
+            .map(|copy| copy.html.nfc().collect::<String>())
             .filter(|html| !html.is_empty());
         // The HTML and its plain alternative go out as one set; where that fails the plain text
         // is written alone.

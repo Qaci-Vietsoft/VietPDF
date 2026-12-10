@@ -224,7 +224,8 @@ impl DocumentCopyJob {
                 CopyPage::Skip => {}
             }
         }
-        Some(out)
+        // Precomposed, like a selection's copy (`copy_selected_text`).
+        Some(unicode_normalization::UnicodeNormalization::nfc(out.as_str()).collect())
     }
 }
 
