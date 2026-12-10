@@ -202,10 +202,10 @@ impl PrefsDraft {
     }
 
     /// The draft a fresh install starts with: the values `PdfCraftApp::with_host` starts the app with, and the
-    /// engine session's own for the date format, date language and JavaScript.
+    /// engine session's own for the date format and date language; JavaScript starts off ([`crate::app::safe_session`]).
     // PLAN: the app's starting values are literals in `PdfCraftApp::with_host`, not a shared item; this list repeats them.
     fn defaults() -> Self {
-        let engine = pdfcraft_engine::Session::new();
+        let engine = crate::app::safe_session();
         let prefs = crate::comments::CommentPrefs::default();
         Self {
             language: i18n::AUTO.to_string(),

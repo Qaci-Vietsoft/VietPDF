@@ -11661,6 +11661,30 @@ fn aes256_open_passwords_that_saslprep_changes_protect_and_reopen_as_typed() {
     }
 }
 
+/// A Vietnamese AES-256 password opens whether it is typed precomposed (NFC) or decomposed (NFD),
+/// and an edit saved over the protected file keeps it protected.
+#[test]
+fn aes256_vietnamese_passwords_open_precomposed_or_decomposed() {
+    let (nfc, nfd) = ("MậtKhẩu@2026", "Ma\u{323}\u{302}tKha\u{302}\u{309}u@2026");
+    let (mut s, id) = session_with(1);
+    s.apply(id, Edit::Protect(protection(Some(nfc), None))).unwrap();
+    let saved = s.save_bytes(id).unwrap();
+    for pw in [nfc, nfd] {
+        let mut again = Session::new();
+        let reopened = again.open("x.pdf", None, saved.clone(), Some(pw)).unwrap_or_else(|e| panic!("{pw:?}: {e:?}"));
+        assert_eq!(page_texts(&again, reopened), ["Page 1"], "{pw:?}");
+    }
+    assert!(matches!(Session::new().open("x.pdf", None, saved.clone(), Some("MatKhau@2026")), Err(OpenError::WrongPassword)));
+
+    let mut edited = Session::new();
+    let id = edited.open("x.pdf", None, saved, Some(nfd)).unwrap();
+    edited.apply(id, Edit::RotatePages { pages: vec![0], degrees: 90 }).unwrap();
+    let resaved = edited.save_bytes(id).unwrap();
+    assert!(matches!(Session::new().open("x.pdf", None, resaved.clone(), None), Err(OpenError::NeedsPassword | OpenError::WrongPassword)));
+    let reopened = Session::new().open("x.pdf", None, resaved, Some(nfc));
+    assert!(reopened.is_ok(), "the edited copy is still protected by the same password");
+}
+
 #[test]
 fn aes256_files_whose_passwords_saslprep_changes_open_as_typed() {
     // A fullwidth Ｏ: SASLprep makes the owner password "Owner".

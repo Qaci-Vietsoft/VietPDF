@@ -1624,6 +1624,39 @@ fn greek_a_field_font_cannot_hold_is_drawn_from_the_bundled_face() {
     assert!(need_appearances(&doc));
 }
 
+/// Vietnamese a field font can't hold (`ị`, `ễ`, `ố`, `Đ` are outside WinAnsi in Helvetica) is
+/// drawn from the bundled face as Greek is, so no `?` is drawn and no viewer is asked to redraw.
+#[test]
+fn vietnamese_a_field_font_cannot_hold_is_drawn_from_the_bundled_face() {
+    let objs: Vec<String> = vec![
+        "<< /Type /Catalog /Pages 2 0 R /AcroForm 4 0 R >>".into(),
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 600 800] >>".into(),
+        "<< /Type /Page /Parent 2 0 R /Annots [6 0 R] >>".into(),
+        "<< /Fields [6 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 5 0 R >> >> >>".into(),
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>".into(),
+        "<< /Type /Annot /Subtype /Widget /FT /Tx /T (name) /DA (/Helv 10 Tf 0 g) /Rect [50 700 450 720] /P 3 0 R >>".into(),
+    ];
+    let mut doc = document(&objs);
+    let typed = "Nguyễn Thị Ánh Tuyết — Phố Huế, Đống Đa";
+    set_value(&mut doc, "name", &FieldValue::Text(typed.into())).unwrap();
+    let doc = reopen(&doc);
+    let all = fields(&doc);
+    let f = field(&all, "name");
+    assert_eq!(f.value, [typed], "the value is kept as typed");
+    assert!(undrawn_fields(&doc).is_empty(), "{:?}", undrawn_fields(&doc));
+    assert!(!need_appearances(&doc), "no viewer needs to redraw what is drawn");
+    let wd = doc.get(f.widgets[0].obj).as_dict().unwrap().clone();
+    let n = wd.get(b"AP").unwrap().as_dict().unwrap().reference(b"N").unwrap();
+    let Object::Stream(s) = &*doc.get(n) else { panic!() };
+    let ap = s.decoded().unwrap();
+    assert!(!ap.contains(&b'?'), "{}", String::from_utf8_lossy(&ap));
+    let fonts = s.dict.get(b"Resources").and_then(|r| r.as_dict()).and_then(|r| r.get(b"Font")).and_then(|f| f.as_dict()).unwrap().clone();
+    let (_, font) = fonts.iter().find(|(k, _)| k.starts_with(b"PCLa")).expect("a font from the bundled face");
+    let Object::Stream(cmap) = &*doc.get(font.as_dict().unwrap().reference(b"ToUnicode").unwrap()) else { panic!("ToUnicode is a stream object") };
+    let cmap = String::from_utf8_lossy(&cmap.decoded().unwrap()).into_owned();
+    assert!(cmap.contains("<1EC5>") && cmap.contains("<0110>"), "ễ and Đ copy as typed: {cmap}");
+}
+
 /// A document that declares PDF/A can't ask other viewers to redraw its fields (PDF/A forbids
 /// `/NeedAppearances`): the value is still kept and its widget marked, and the flag stays off.
 #[test]

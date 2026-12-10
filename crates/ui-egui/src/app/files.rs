@@ -411,6 +411,9 @@ impl PdfCraftApp {
         self.session.set_reading_colors(id, self.reading_colors);
         let doc = self.session.get(id).ok_or("the document could not be opened")?;
         let pages = doc.info.pages.len();
+        // Scripts stay off unless the user turned them on; say so, so a form that looks broken
+        // without them is understood.
+        let scripts_held = (doc.info.has_javascript || doc.info.xfa.is_some()) && !self.session.javascript();
         // Acrobat opens straight to the Comments panel when a document has comments.
         // Read mode opens with the panes closed; the rail still opens them (#932). A right panel
         // the user closed stays closed (#1590).
@@ -443,6 +446,9 @@ impl PdfCraftApp {
         self.views.push(view);
         if activate {
             self.active = Some(self.views.len() - 1);
+        }
+        if scripts_held {
+            self.notify_tr("This document has JavaScript or an XFA form. For your safety its scripts don't run; turn them on in Preferences ▸ JavaScript if you trust it.");
         }
         self.apply_initial_view(self.views.len() - 1, &initial);
         self.apply_viewer_preferences(self.views.len() - 1, &initial, activate);
