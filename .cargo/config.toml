@@ -20,3 +20,7 @@ AWS_LC_SYS_CFLAGS = "-DBORINGSSL_NO_STATIC_INITIALIZER"
 # already in the environment wins (CI sets its own), and a missing checkout only gives the
 # "building without craft-fonts" warning.
 CRAFT_FONTS_DIR = { value = "../craft-fonts", relative = true }
+
+# VietPDF: interface catalogs vendored from storytold/craft-i18n (revision in
+# vendor/craft-i18n/UPSTREAM-REV) so the Vietnamese catalog can be completed in this repository.
+CRAFT_I18N_DIR = { value = "vendor/craft-i18n", relative = true }
