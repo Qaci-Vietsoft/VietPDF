@@ -25,6 +25,13 @@
 ### 2. Kết nối VietWord / VietCell / VietSlide → PDF
 - **Phương án sơ bộ:** Mở rộng `crates/create/src/office.rs` để tìm vị trí cài đặt của VietWord/VietCell/VietSlide (thông qua registry/F-Launcher app path hoặc biến cấu hình), gọi ở chế độ headless xuất PDF tạm cục bộ rồi mở trong VietPDF; giữ LibreOffice làm đường dự phòng nếu phát hiện sẵn trên máy.
 - **Chờ system design chốt:** Tham số dòng lệnh chuẩn (`--export-pdf <out>` hoặc tương đương) thống nhất giữa VietWord, VietCell, VietSlide.
+- **Giao thức tạm đã cài đặt (10/12/2026, chờ PIC VietWord/VietCell/VietSlide xác nhận):**
+  - Lệnh: `<app> --headless --export-pdf <đường dẫn PDF ra> <tệp vào>`; app thoát mã 0 khi đã ghi xong PDF.
+  - Phân app theo đuôi tệp: Word/Writer/RTF → VietWord; Excel/Calc → VietCell; PowerPoint/Impress → VietSlide.
+  - Tìm app theo thứ tự: biến môi trường `VIETPDF_VIETWORD` / `VIETPDF_VIETCELL` / `VIETPDF_VIETSLIDE`, rồi `PATH` (`vietword[.exe]`…), rồi thư mục cài mặc định (Windows `%ProgramFiles%\VietSoft\<App>\<app>.exe`, `%LOCALAPPDATA%\VietSoft\…`; macOS `/Applications/<App>.app`).
+  - Thiếu app VietSoft thì dùng LibreOffice nếu có; thiếu cả hai thì báo tiếng Việt, nêu tên app cần cài.
+  - Tệp vào có tên cố định trong thư mục tạm riêng, tên tài liệu gốc không đi vào dòng lệnh; vẫn giữ giới hạn thời gian 120 giây và giới hạn dung lượng PDF như nhánh LibreOffice.
+  - Nếu PIC ba app chốt giao thức khác, chỉ cần sửa `Converter::VietSoft` trong `crates/create/src/office.rs`.
 
 ## Rủi ro và cách giảm thiểu (Risks / Trade-offs)
 

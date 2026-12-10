@@ -88,7 +88,14 @@ fn prepare(job: Job, cancel: &Cancel) -> ResultKind {
     match pdfcraft_engine::source_kind(&job.name, &bytes) {
         Some(SourceKind::Image | SourceKind::Text) => return ResultKind::Conversion(bytes),
         // LibreOffice takes seconds: it runs here, and the frame thread only opens the result.
-        Some(SourceKind::Office) => return ResultKind::Converted(pdfcraft_engine::office_to_pdf(&job.name, &bytes).map_err(|e| e.to_string())),
+        Some(SourceKind::Office) => {
+            // Nothing installed can convert it: say which VietSoft app to install, in the user's language.
+            if let Some(app) = pdfcraft_engine::missing_office_converter(&job.name) {
+                let why = tl!("{app} from VietSoft isn't installed on this computer. Install {app}, or save the file as PDF from {app} and open that PDF.");
+                return ResultKind::Converted(Err(crate::i18n::fmt(why, &[("app", app.name)])));
+            }
+            return ResultKind::Converted(pdfcraft_engine::office_to_pdf(&job.name, &bytes).map_err(|e| e.to_string()));
+        }
         Some(SourceKind::Pdf) | None => {}
     }
     let password = job.password.as_deref().map(String::as_str);

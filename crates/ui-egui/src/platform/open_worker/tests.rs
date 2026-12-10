@@ -691,7 +691,7 @@ fn a_repeated_waiting_open_keeps_the_tool_it_brings() {
 }
 
 /// File ▸ Open of a Word document: LibreOffice runs as a queue job, never on the frame thread,
-/// and the result opens as a new, unsaved PDF. Without LibreOffice the user is told it is needed,
+/// and the result opens as a new, unsaved PDF. Without VietWord or LibreOffice the user is told to install VietWord,
 /// rather than that the file is a broken PDF.
 #[test]
 fn file_open_converts_an_office_document_on_the_worker() {
@@ -707,7 +707,7 @@ fn file_open_converts_an_office_document_on_the_worker() {
         assert_eq!(doc.name, format!("pdfcraft-open-tool-{}-office.pdf", std::process::id()));
         assert!(doc.path.is_none(), "the converted PDF is new and unsaved, not the .docx on disk");
     } else {
-        assert!(rig.notice_says("LibreOffice, which isn't installed"), "the failure names the missing dependency");
+        assert!(rig.notice_says("VietWord from VietSoft isn't installed"), "the failure names the missing dependency");
     }
 }
 

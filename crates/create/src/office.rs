@@ -1,5 +1,6 @@
 //! Office documents (Word, Excel, PowerPoint, OpenDocument, RTF) to PDF through an installed
-//! LibreOffice, run as a separate process: the "LibreOffice sidecar" of
+//! VietSoft app (VietWord, VietCell or VietSlide, see [`vietsoft_app`]) or, when none is
+//! installed, LibreOffice, run as a separate process: the "LibreOffice sidecar" of
 //! `docs/file-format-parity.md`. PdfCraft never parses these formats itself.
 //!
 //! Detection ([`is_office`]) is pure and works everywhere. Conversion ([`office_to_pdf`]) runs
@@ -17,6 +18,57 @@ pub const OFFICE_EXTENSIONS: &[&str] = &[
     // PowerPoint and Impress
     "ppt", "pptx", "pptm", "pot", "potx", "potm", "pps", "ppsx", "ppsm", "odp", "otp",
 ];
+
+/// The Word and Writer extensions, converted by VietWord.
+const WORD_EXTENSIONS: &[&str] = &["doc", "docx", "docm", "dot", "dotx", "dotm", "odt", "ott", "rtf"];
+/// The Excel and Calc extensions, converted by VietCell. The rest go to VietSlide.
+const CELL_EXTENSIONS: &[&str] = &["xls", "xlsx", "xlsm", "xlt", "xltx", "xltm", "ods", "ots"];
+
+/// A VietSoft app that converts Office documents to PDF.
+///
+/// The interface, until the VietWord, VietCell and VietSlide PICs confirm it
+/// (`openspec/changes/add-compress-create-export/design.md`):
+/// `<app> --headless --export-pdf <output.pdf> <input>`, exiting 0 once the PDF is written. The app
+/// is found from its environment variable, then the `PATH`, then its usual install folder.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct VietSoftApp {
+    /// The app's name, as the user knows it.
+    pub name: &'static str,
+    /// Its program's file name, without `.exe`.
+    pub program: &'static str,
+    /// The environment variable that gives its program's path.
+    pub env: &'static str,
+}
+
+const VIETWORD: VietSoftApp = VietSoftApp { name: "VietWord", program: "vietword", env: "VIETPDF_VIETWORD" };
+const VIETCELL: VietSoftApp = VietSoftApp { name: "VietCell", program: "vietcell", env: "VIETPDF_VIETCELL" };
+const VIETSLIDE: VietSoftApp = VietSoftApp { name: "VietSlide", program: "vietslide", env: "VIETPDF_VIETSLIDE" };
+
+/// The VietSoft app that converts the Office document named `name`, if it is one.
+pub fn vietsoft_app(name: &str) -> Option<VietSoftApp> {
+    let ext = office_extension(name)?;
+    Some(if WORD_EXTENSIONS.contains(&ext) {
+        VIETWORD
+    } else if CELL_EXTENSIONS.contains(&ext) {
+        VIETCELL
+    } else {
+        VIETSLIDE
+    })
+}
+
+/// The VietSoft app the Office document named `name` needs when nothing installed can convert it:
+/// neither that app nor LibreOffice. `None` when something can, or `name` is no Office document.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn missing_office_converter(name: &str) -> Option<VietSoftApp> {
+    let app = vietsoft_app(name)?;
+    (native::vietsoft(app).is_none() && native::libreoffice().is_none()).then_some(app)
+}
+
+/// The web app converts no Office documents; [`office_to_pdf`] says so.
+#[cfg(target_arch = "wasm32")]
+pub fn missing_office_converter(_name: &str) -> Option<VietSoftApp> {
+    None
+}
 
 /// The OLE compound-file signature of Office 97–2003 files (`.doc`, `.xls`, `.ppt`).
 const OLE: &[u8] = &[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
@@ -48,12 +100,19 @@ pub fn office_to_pdf(name: &str, _bytes: &[u8]) -> Result<Vec<u8>, CreateError> 
     Err(CreateError::Office(format!("{name}: Office documents open only in the desktop app, which converts them with LibreOffice")))
 }
 
-/// Convert the Office document `bytes` named `name` to PDF bytes with LibreOffice.
+/// Convert the Office document `bytes` named `name` to PDF bytes with its VietSoft app, or with
+/// LibreOffice when that app isn't installed.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn office_to_pdf(name: &str, bytes: &[u8]) -> Result<Vec<u8>, CreateError> {
+    if let Some(app) = vietsoft_app(name)
+        && let Some(program) = native::vietsoft(app)
+    {
+        return native::convert_by(native::Converter::VietSoft(app.name, &program), name, bytes, TIMEOUT, MAX_PDF);
+    }
     let program = native::libreoffice().ok_or_else(|| {
+        let app = vietsoft_app(name).map_or("VietWord, VietCell or VietSlide", |app| app.name);
         CreateError::Office(format!(
-            "{name}: opening Word, Excel and PowerPoint files needs LibreOffice, which isn't installed (get it free from libreoffice.org)"
+            "{name}: opening it needs {app} from VietSoft, which isn't installed. Install {app}, or save the file as PDF from it and open that (LibreOffice works too)"
         ))
     })?;
     native::convert_with(&program, name, bytes, TIMEOUT)
@@ -68,7 +127,7 @@ pub fn libreoffice() -> Option<std::path::PathBuf> {
 
 #[cfg(not(target_arch = "wasm32"))]
 mod native {
-    use super::{CreateError, MAX_PDF, office_extension};
+    use super::{CreateError, MAX_PDF, VietSoftApp, office_extension};
     use std::ffi::OsString;
     use std::path::{Path, PathBuf};
     use std::process::{Child, Command, ExitStatus, Stdio};
@@ -88,14 +147,56 @@ mod native {
 
     /// Where to look, in order: the override, each `PATH` folder, then `defaults`.
     pub(super) fn candidates(override_path: Option<OsString>, path: Option<OsString>, defaults: Vec<PathBuf>) -> Vec<PathBuf> {
+        candidates_named(PATH_NAMES, override_path, path, defaults)
+    }
+
+    /// [`candidates`] for a program installed on the `PATH` under one of `names`.
+    pub(super) fn candidates_named(names: &[&str], override_path: Option<OsString>, path: Option<OsString>, defaults: Vec<PathBuf>) -> Vec<PathBuf> {
         let mut out: Vec<PathBuf> = override_path.filter(|p| !p.is_empty()).map(PathBuf::from).into_iter().collect();
         if let Some(path) = path {
             for dir in std::env::split_paths(&path) {
-                out.extend(PATH_NAMES.iter().map(|name| dir.join(name)));
+                out.extend(names.iter().map(|name| dir.join(name)));
             }
         }
         out.extend(defaults);
         out
+    }
+
+    /// Where `app` is installed, if it is: its environment variable, then the `PATH`, then its
+    /// usual install folder.
+    pub(super) fn vietsoft(app: VietSoftApp) -> Option<PathBuf> {
+        let defaults = vietsoft_locations(app, &|key| std::env::var_os(key));
+        #[cfg(windows)]
+        let name = format!("{}.exe", app.program);
+        #[cfg(not(windows))]
+        let name = app.program.to_owned();
+        candidates_named(&[name.as_str()], std::env::var_os(app.env), std::env::var_os("PATH"), defaults).into_iter().find(|p| p.is_file())
+    }
+
+    /// `app`'s usual install locations, given a way to read environment variables: the VietSoft
+    /// folder V-Launcher installs into.
+    #[cfg(windows)]
+    pub(super) fn vietsoft_locations(app: VietSoftApp, env: &dyn Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
+        ["ProgramFiles", "ProgramW6432", "LOCALAPPDATA"]
+            .iter()
+            .filter_map(|key| env(key))
+            .map(|dir| PathBuf::from(dir).join("VietSoft").join(app.name).join(format!("{}.exe", app.program)))
+            .collect()
+    }
+
+    /// `app`'s usual install locations, given a way to read environment variables.
+    #[cfg(target_os = "macos")]
+    pub(super) fn vietsoft_locations(app: VietSoftApp, env: &dyn Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
+        let bundle = PathBuf::from(format!("{}.app", app.name)).join("Contents").join("MacOS").join(app.name);
+        let mut out = vec![Path::new("/Applications").join(&bundle)];
+        out.extend(env("HOME").map(|home| PathBuf::from(home).join("Applications").join(&bundle)));
+        out
+    }
+
+    /// `app`'s usual install locations, given a way to read environment variables.
+    #[cfg(not(any(windows, target_os = "macos")))]
+    pub(super) fn vietsoft_locations(app: VietSoftApp, _env: &dyn Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
+        vec![PathBuf::from("/opt/vietsoft").join(app.program).join(app.program), PathBuf::from("/usr/bin").join(app.program)]
     }
 
     /// The usual install locations, given a way to read environment variables.
@@ -281,34 +382,59 @@ mod native {
         let _ = child.wait();
     }
 
+    /// A program that converts Office documents to PDF, and so how it is asked to.
+    #[derive(Clone, Copy)]
+    pub(super) enum Converter<'a> {
+        LibreOffice(&'a Path),
+        /// VietWord, VietCell or VietSlide (named for messages), through the interface given at
+        /// [`VietSoftApp`].
+        VietSoft(&'static str, &'a Path),
+    }
+
     /// Convert with the LibreOffice at `program`, giving up after `timeout`.
     pub(super) fn convert_with(program: &Path, name: &str, bytes: &[u8], timeout: Duration) -> Result<Vec<u8>, CreateError> {
         convert_capped(program, name, bytes, timeout, MAX_PDF)
     }
 
-    /// [`convert_with`] with the converted PDF's size limit given: the output folder is watched
-    /// while LibreOffice runs, and the finished file is checked again.
+    /// [`convert_with`] with the converted PDF's size limit given.
     pub(super) fn convert_capped(program: &Path, name: &str, bytes: &[u8], timeout: Duration, max_pdf: u64) -> Result<Vec<u8>, CreateError> {
+        convert_by(Converter::LibreOffice(program), name, bytes, timeout, max_pdf)
+    }
+
+    /// Convert with `converter`, giving up after `timeout`: the output folder is watched while it
+    /// runs, and the finished file is checked again against `max_pdf`.
+    pub(super) fn convert_by(converter: Converter<'_>, name: &str, bytes: &[u8], timeout: Duration, max_pdf: u64) -> Result<Vec<u8>, CreateError> {
+        let (program, who) = match converter {
+            Converter::LibreOffice(program) => (program, "LibreOffice"),
+            Converter::VietSoft(app, program) => (program, app),
+        };
         let too_large = || format!("the converted PDF is larger than {} MB", max_pdf / (1024 * 1024));
         let failed = |why: String| CreateError::Office(format!("{name}: {why}"));
         let ext = office_extension(name).ok_or_else(|| failed("this isn't a Word, Excel or PowerPoint file".into()))?;
         let work = WorkDir::new().map_err(|e| failed(format!("couldn't make a temporary folder: {e}")))?;
-        // A fixed input name: the document's own name never reaches LibreOffice's command line.
+        // A fixed input name: the document's own name never reaches the converter's command line.
         let input = work.0.join(format!("document.{ext}"));
         let profile = work.0.join("profile");
         let out = work.0.join("out");
-        let prepared = std::fs::write(&input, bytes)
-            .and_then(|()| std::fs::create_dir_all(profile.join("user")))
-            .and_then(|()| std::fs::write(profile.join("user").join("registrymodifications.xcu"), PROFILE_SETTINGS))
-            .and_then(|()| std::fs::create_dir(&out));
+        let pdf = out.join("document.pdf");
+        let mut prepared = std::fs::write(&input, bytes).and_then(|()| std::fs::create_dir(&out));
+        if let Converter::LibreOffice(_) = converter {
+            prepared = prepared
+                .and_then(|()| std::fs::create_dir_all(profile.join("user")))
+                .and_then(|()| std::fs::write(profile.join("user").join("registrymodifications.xcu"), PROFILE_SETTINGS));
+        }
         prepared.map_err(|e| failed(format!("couldn't prepare the conversion: {e}")))?;
 
         let mut command = Command::new(program);
+        match converter {
+            Converter::LibreOffice(_) => command
+                .arg(format!("-env:UserInstallation={}", file_url(&profile)))
+                .args(["--headless", "--invisible", "--nologo", "--norestore", "--nodefault", "--nolockcheck", "--convert-to", "pdf", "--outdir"])
+                .arg(&out)
+                .arg(&input),
+            Converter::VietSoft(..) => command.args(["--headless", "--export-pdf"]).arg(&pdf).arg(&input),
+        };
         command
-            .arg(format!("-env:UserInstallation={}", file_url(&profile)))
-            .args(["--headless", "--invisible", "--nologo", "--norestore", "--nodefault", "--nolockcheck", "--convert-to", "pdf", "--outdir"])
-            .arg(&out)
-            .arg(&input)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
@@ -320,22 +446,21 @@ mod native {
         }
         let status = match run_limited(command, timeout, Some((&out, max_pdf))) {
             Ok(Run::Exited(status)) => status,
-            Ok(Run::TooLarge) => return Err(failed(format!("{}; LibreOffice was stopped", too_large()))),
-            Ok(Run::TimedOut) => return Err(failed(format!("LibreOffice took longer than {} seconds and was stopped", timeout.as_secs()))),
-            Err(e) => return Err(failed(format!("couldn't start LibreOffice ({}): {e}", program.display()))),
+            Ok(Run::TooLarge) => return Err(failed(format!("{}; {who} was stopped", too_large()))),
+            Ok(Run::TimedOut) => return Err(failed(format!("{who} took longer than {} seconds and was stopped", timeout.as_secs()))),
+            Err(e) => return Err(failed(format!("couldn't start {who} ({}): {e}", program.display()))),
         };
-        let pdf = out.join("document.pdf");
         let size = match std::fs::metadata(&pdf) {
             Ok(meta) => meta.len(),
-            Err(_) if !status.success() => return Err(failed(format!("LibreOffice couldn't convert it ({status})"))),
-            Err(_) => return Err(failed("LibreOffice didn't produce a PDF; the file may be damaged or password-protected".into())),
+            Err(_) if !status.success() => return Err(failed(format!("{who} couldn't convert it ({status})"))),
+            Err(_) => return Err(failed(format!("{who} didn't produce a PDF; the file may be damaged or password-protected"))),
         };
         if size > max_pdf {
             return Err(failed(too_large()));
         }
         let bytes = std::fs::read(&pdf).map_err(|e| failed(format!("couldn't read the converted PDF: {e}")))?;
         if !bytes.starts_with(b"%PDF-") {
-            return Err(failed("LibreOffice's output isn't a PDF".into()));
+            return Err(failed(format!("{who}'s output isn't a PDF")));
         }
         Ok(bytes)
     }
@@ -373,6 +498,19 @@ mod tests {
         assert!(is_office("résumé.docx", DOCX_HEAD));
     }
 
+    #[test]
+    fn each_office_document_goes_to_its_vietsoft_app() {
+        assert_eq!(vietsoft_app("Đề xuất.docx").map(|a| a.name), Some("VietWord"));
+        assert_eq!(vietsoft_app("thư.RTF").map(|a| a.name), Some("VietWord"));
+        assert_eq!(vietsoft_app("Bảng lương.xlsx").map(|a| a.name), Some("VietCell"));
+        assert_eq!(vietsoft_app("bang.ods").map(|a| a.name), Some("VietCell"));
+        assert_eq!(vietsoft_app("Báo cáo quý.pptx").map(|a| a.name), Some("VietSlide"));
+        assert_eq!(vietsoft_app("slides.odp").map(|a| a.name), Some("VietSlide"));
+        assert_eq!(vietsoft_app("ảnh.png"), None);
+        // Every Office extension has its app.
+        assert!(OFFICE_EXTENSIONS.iter().all(|ext| vietsoft_app(&format!("a.{ext}")).is_some()));
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     mod native {
         use super::super::native::*;
@@ -380,6 +518,56 @@ mod tests {
         use std::ffi::OsString;
         use std::path::{Path, PathBuf};
         use std::time::Duration;
+
+        /// A stand-in for VietWord in `work`: it checks it was asked through the interface
+        /// (`--headless --export-pdf <output> <input>`) and writes a small PDF there.
+        fn fake_vietword(work: &Path) -> PathBuf {
+            std::fs::write(work.join("fixture.pdf"), b"%PDF-1.7\n%%EOF\n").unwrap();
+            #[cfg(windows)]
+            {
+                let script = work.join("vietword.cmd");
+                let body = "@echo off\r\nif not \"%~1\"==\"--headless\" exit /b 2\r\nif not \"%~2\"==\"--export-pdf\" exit /b 2\r\nif not exist \"%~4\" exit /b 3\r\ncopy /y \"%~dp0fixture.pdf\" \"%~3\" >nul\r\n";
+                std::fs::write(&script, body).unwrap();
+                script
+            }
+            #[cfg(not(windows))]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let script = work.join("vietword");
+                let body = "#!/bin/sh\n[ \"$1\" = --headless ] && [ \"$2\" = --export-pdf ] || exit 2\n[ -f \"$4\" ] || exit 3\ncp \"$(dirname \"$0\")/fixture.pdf\" \"$3\"\n";
+                std::fs::write(&script, body).unwrap();
+                std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+                script
+            }
+        }
+
+        /// add-compress-create-export, scenario "Mở và chuyển đổi tệp văn bản từ VietWord sang
+        /// PDF": the app is run offline through its interface, and its PDF comes back.
+        #[test]
+        fn vietword_converts_a_vietnamese_named_document() {
+            let work = WorkDir::new().unwrap();
+            let program = fake_vietword(&work.0);
+            let pdf = convert_by(Converter::VietSoft("VietWord", &program), "Đề xuất.docx", DOCX_HEAD, Duration::from_secs(60), 1024 * 1024).unwrap();
+            assert!(pdf.starts_with(b"%PDF-"));
+        }
+
+        /// Scenario "Thông báo rõ khi thiếu ứng dụng nguồn để chuyển đổi Office": an error naming
+        /// the app, not a crash.
+        #[test]
+        fn a_missing_vietsoft_app_is_named_in_the_error() {
+            let missing = std::env::temp_dir().join("vietpdf-no-such-app").join("vietword");
+            let error = convert_by(Converter::VietSoft("VietWord", &missing), "Đề xuất.docx", DOCX_HEAD, Duration::from_secs(5), 1024).unwrap_err();
+            assert!(error.to_string().contains("couldn't start VietWord"), "{error}");
+        }
+
+        #[test]
+        fn vietsoft_apps_are_looked_for_in_the_vietsoft_folder() {
+            let app = super::super::vietsoft_app("a.docx").unwrap();
+            let found = vietsoft_locations(app, &|_| Some(OsString::from("/base")));
+            assert!(!found.is_empty() && found.iter().all(|p| p.to_string_lossy().contains("VietWord") || p.to_string_lossy().contains("vietword")), "{found:?}");
+            let named = candidates_named(&["vietword"], Some(OsString::from("custom/vietword")), None, vec![PathBuf::from("default/vietword")]);
+            assert_eq!(named, [PathBuf::from("custom/vietword"), PathBuf::from("default/vietword")]);
+        }
 
         #[test]
         fn file_urls_escape_spaces_and_keep_drive_letters() {

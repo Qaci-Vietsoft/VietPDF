@@ -3260,3 +3260,46 @@ fn a_tiny_high_dpi_image_still_fills_its_fixed_page() {
     let text = String::from_utf8_lossy(&s.decoded().unwrap()).into_owned();
     assert!(text.contains("14400.000 0 0 7200.000 0.000 3600.000 cm"), "the image should span the full 14400 pt page: {text}");
 }
+
+/// add-compress-create-export, scenario "Gộp 5 ảnh thành một tệp PDF": two phone JPEGs turned by
+/// EXIF, two PNGs and a two-page TIFF, read from a folder with a Vietnamese name, make six upright
+/// pages in the order given.
+#[test]
+fn five_images_from_a_vietnamese_folder_make_six_upright_pages() {
+    let dir = std::env::temp_dir().join(format!("Ảnh chụp Đà Lạt {}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let sources: [(&str, Vec<u8>); 5] = [
+        ("Hồ Xuân Hương.jpg", phone_jpeg(6, 72)),
+        ("Đồi chè Cầu Đất.jpg", phone_jpeg(8, 72)),
+        ("Chợ đêm.png", png_bytes(true)),
+        ("Nhà thờ Con Gà.png", png_bytes(false)),
+        ("Bản quét hợp đồng.tif", gray_tiff(2, false)),
+    ];
+    for (name, bytes) in &sources {
+        std::fs::write(dir.join(name), bytes).unwrap();
+    }
+    let images: Vec<(String, Vec<u8>)> = sources.iter().map(|(name, _)| (name.to_string(), std::fs::read(dir.join(name)).unwrap())).collect();
+    std::fs::remove_dir_all(&dir).unwrap();
+
+    let started = std::time::Instant::now();
+    let doc = from_images(&images).unwrap();
+    assert!(started.elapsed() < std::time::Duration::from_millis(3000), "{:?}", started.elapsed());
+    let doc = reopen(&doc);
+    let p = pages(&doc);
+    assert_eq!(p.len(), 6, "one page per JPEG and PNG, two for the TIFF");
+    // Stored 60 x 20 px, both turned a quarter (orientations 6 and 8): upright they stand 20 x 60.
+    for page in 0..2 {
+        let m = media(&p[page]);
+        assert!((m[2] - 20.0).abs() < 0.01 && (m[3] - 60.0).abs() < 0.01, "page {page}: {m:?}");
+        let img = image_of(&doc, page);
+        assert_eq!((img.int(b"Width"), img.int(b"Height")), (Some(20), Some(60)), "page {page}");
+    }
+    // 4 x 2 px at 144 dpi, then the TIFF's two 64 x 64 pages.
+    assert_eq!(media(&p[2]), [0.0, 0.0, 2.0, 1.0]);
+    assert_eq!(media(&p[3]), [0.0, 0.0, 2.0, 1.0]);
+    assert!(image_of(&doc, 2).contains(b"SMask") && !image_of(&doc, 3).contains(b"SMask"), "in the order given");
+    for page in 4..6 {
+        let img = image_of(&doc, page);
+        assert_eq!((img.int(b"Width"), img.int(b"Height")), (Some(64), Some(64)), "page {page}");
+    }
+}
