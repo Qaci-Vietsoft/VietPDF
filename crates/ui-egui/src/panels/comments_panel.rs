@@ -503,4 +503,20 @@ mod tests {
         let non_ink = mock_annotation("Square", Some("FreehandHighlight"));
         assert_eq!(kind_label(&non_ink), "Rectangle");
     }
+
+    /// add-annotations, `comment-panel-search-vi`: the panel's search folds as the Vietnamese
+    /// interface does, so a query typed without marks finds comments, replies and authors with them,
+    /// and one with marks still finds them.
+    #[test]
+    fn the_comment_search_finds_vietnamese_without_its_marks() {
+        let folder = craft::i18n::Folder::new("vi");
+        let comment = "Đã kiểm tra phương án dự phòng";
+        for query in ["phuong an du phong", "PHƯƠNG ÁN", "da kiem tra", "đã kiểm"] {
+            assert!(folder.contains(comment, query), "{query:?}");
+        }
+        assert!(folder.contains("Nguyễn Minh Trí", "nguyen minh tri"), "authors too");
+        // Decomposed text (NFD) is found the same way.
+        assert!(folder.contains("phu\u{31b}o\u{31b}\u{301}ng a\u{301}n", "phuong an"));
+        assert!(!folder.contains(comment, "phuong an chinh"));
+    }
 }

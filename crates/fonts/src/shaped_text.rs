@@ -377,6 +377,17 @@ pub fn first_undrawable(s: &str) -> Option<char> {
     s.split(['\n', '\r']).find_map(first_undrawable_in_line)
 }
 
+/// [`first_undrawable`] for text drawn with the Latin fallback too ([`fallback_pieces`] with
+/// `thai` and `latin`): the Latin, Greek and Cyrillic characters WinAnsiEncoding lacks, which the
+/// bundled Inter face draws (Vietnamese `ư`, `ạ`, `đ`), count as drawable when their line shapes.
+pub fn first_undrawable_with_latin(s: &str) -> Option<char> {
+    s.split(['\n', '\r']).find_map(|line| {
+        let fallback = |c: char| is_thai(c) || latin_fallback(c);
+        let fails = line.chars().any(fallback) && fallback_pieces(line, true, true).is_err();
+        line.chars().find(|&c| if fallback(c) { fails } else { !crate::win_ansi_encodable(c) })
+    })
+}
+
 /// [`first_undrawable`] for one line drawn as it is: a line break in it counts.
 pub fn first_undrawable_in_line(line: &str) -> Option<char> {
     let thai_fails = line.chars().any(is_thai) && thai_pieces(line).is_err();

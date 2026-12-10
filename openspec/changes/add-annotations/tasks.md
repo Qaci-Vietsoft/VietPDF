@@ -16,8 +16,9 @@
 
 ## 3. Nhúng font tiếng Việt cho hộp chữ và chú thích văn bản
 
-- [ ] 3.1 Mở rộng `pdfcraft-fonts` và `crates/annot/src/appearance.rs` để nhúng tập con font tiếng Việt có dấu (kèm `ToUnicode` và đo kích thước/ngắt dòng chính xác) thay cho fallback WinAnsi gây lỗi dấu; kèm unit test.
+- [x] 3.1 Mở rộng `pdfcraft-fonts` và `crates/annot/src/appearance.rs` để nhúng tập con font tiếng Việt có dấu (kèm `ToUnicode` và đo kích thước/ngắt dòng chính xác) thay cho fallback WinAnsi gây lỗi dấu; kèm unit test.
   Xác minh: unit test mới trong `crates/annot/src/tests.rs` tạo hộp chữ `"Đề nghị chỉnh sửa — Phương án (đợt 1)"`, kiểm tra stream `/AP /N` có font nhúng, không có ký tự `?` và văn bản trích xuất lại khớp 100% NFC.
+  Kết quả (10/12/2026): hộp chữ bật fallback Latin của `pdfcraft-fonts` (font Inter đóng gói, glyph Type 3 kèm ToUnicode) như form đang dùng; test `a_vietnamese_text_box_is_drawn_from_the_bundled_face_and_copies_back` với chuỗi `Đề nghị chỉnh sửa — Phương án (đợt 1)` không có `?`, ToUnicode trả lại đúng Đ/ề/ư/ợ; `cargo test -p pdfcraft-annot -p pdfcraft-fonts` đạt hết.
 - [ ] 3.2 Kiểm thử tương thích hiển thị hộp chữ tiếng Việt giữa bản dựng trên VietPDF và trình đọc khác (Acrobat Reader, Edge hoặc Chrome).
   Xác minh: render lại trang vừa lưu bằng `pdfcraft-render` (snapshot test) không mất dấu, không tràn khung; ảnh chụp mở ở trình đọc khác lưu làm bằng chứng.
 

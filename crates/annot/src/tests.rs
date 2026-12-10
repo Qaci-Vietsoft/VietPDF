@@ -6072,3 +6072,42 @@ endstream",
     assert!(list(&doc, 0)[0].contains(b"AAPL:AKExtras"));
     assert!(doc.repair_log().is_empty(), "{:?}", doc.repair_log());
 }
+
+/// add-annotations, `annotation-vietnamese-font`: a Vietnamese text box is drawn with no `?`, its
+/// letters WinAnsiEncoding lacks from the bundled Inter face as Type 3 glyphs, whose ToUnicode
+/// map gives the text back as typed (NFC).
+#[test]
+fn a_vietnamese_text_box_is_drawn_from_the_bundled_face_and_copies_back() {
+    let mut doc = fixture();
+    let vietnamese = "Đề nghị chỉnh sửa — Phương án (đợt 1)";
+    let item = NewAnnotation {
+        page: 0,
+        style: Style::default_for(&Shape::TextBox { rect: [100.0, 400.0, 400.0, 460.0], font_size: 14.0 }),
+        shape: Shape::TextBox { rect: [100.0, 400.0, 400.0, 460.0], font_size: 14.0 },
+        contents: vietnamese.into(),
+        author: "Trí".into(),
+    };
+    let t = add_annotation(&mut doc, &item, &meta("t")).unwrap();
+    let doc = reopen(&doc);
+    let d = &list(&doc, 0)[t];
+    assert_eq!((text(d, b"Contents").as_str(), pdfcraft_fonts::undrawn_mark(d)), (vietnamese, None));
+    assert_eq!(crate::appearance::undrawable_text(d), None, "nothing is reported as undrawable");
+    let content = ap_content(&doc, d);
+    assert!(!content.contains('?'), "{content}");
+    let n = d.get(b"AP").and_then(|a| a.as_dict()).and_then(|a| a.reference(b"N")).unwrap();
+    let ap = doc.get(n);
+    let fonts = ap.as_dict().and_then(|s| s.get(b"Resources")).and_then(|r| r.as_dict()).and_then(|r| r.get(b"Font")).and_then(|f| f.as_dict()).unwrap().clone();
+    let type3: Vec<Dict> = fonts.iter().filter_map(|(_, f)| doc.resolve(f).as_dict().cloned()).filter(|f| f.name(b"Subtype") == Some(&b"Type3"[..])).collect();
+    assert!(!type3.is_empty(), "the bundled face's glyphs are a Type 3 font: {fonts:?}");
+    let cmaps: String = type3
+        .iter()
+        .map(|f| {
+            let cmap = doc.get(f.reference(b"ToUnicode").unwrap());
+            let Object::Stream(cmap) = &*cmap else { panic!("ToUnicode is a stream object") };
+            String::from_utf8_lossy(&cmap.decoded().unwrap()).into_owned()
+        })
+        .collect();
+    for code in ["<0110>", "<1EC1>", "<01B0>", "<1EE3>"] {
+        assert!(cmaps.contains(code), "{code} (Đ, ề, ư, ợ) copies as typed: {cmaps}");
+    }
+}
