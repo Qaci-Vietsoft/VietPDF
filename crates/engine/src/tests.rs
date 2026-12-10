@@ -17170,11 +17170,11 @@ fn office_documents_convert_through_libreoffice_or_explain_why_not() {
         }
         // Only "not installed" is an acceptable failure: a conversion that fails, times out or
         // makes no PDF must fail this test.
-        Err(e) => assert!(e.to_string().contains("LibreOffice, which isn't installed"), "{e}"),
+        Err(e) => assert!(e.to_string().contains("needs VietWord from VietSoft, which isn't installed"), "{e}"),
     }
     // Combine treats it as a file to convert, not as a PDF to pass through.
     assert!(
-        s.as_pdf("Report.docx", &docx).map_or_else(|e| e.to_string().contains("LibreOffice, which isn't installed"), |pdf| pdf.starts_with(b"%PDF-"))
+        s.as_pdf("Report.docx", &docx).map_or_else(|e| e.to_string().contains("needs VietWord from VietSoft, which isn't installed"), |pdf| pdf.starts_with(b"%PDF-"))
     );
 }
 
@@ -17196,4 +17196,58 @@ fn inline_conversions_refuse_office_documents_without_running_libreoffice() {
     }
     assert_eq!(s.convert_to_pdf_inline("notes.txt", &Arc::new(b"hello".to_vec())).unwrap().0, SourceKind::Text);
     assert!(s.as_pdf_inline("scan.jpg", &Arc::new(jpeg_bytes())).unwrap().starts_with(b"%PDF-"));
+}
+
+/// A photo-like PNG of `w` x `h` pixels at `dpi`: smooth gradients with fine noise, so lossless
+/// storage is large and JPEG at a lower resolution much smaller.
+fn photo_png(w: u32, h: u32, dpi: f32) -> Vec<u8> {
+    let mut seed = 0x2545_F491u32;
+    let px: Vec<u8> = (0..w * h)
+        .flat_map(|i| {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            let noise = (seed & 15) as u8;
+            [(i % w * 200 / w) as u8 + noise, (i / w * 200 / h) as u8 + noise, 100 + noise]
+        })
+        .collect();
+    let mut img = craft_image_codecs::Image::from_u8(w, h, craft_image_codecs::ChannelLayout::Rgb, px).unwrap();
+    img.meta.dpi = Some((dpi, dpi));
+    craft_image_codecs::encode(&img, craft_image_codecs::Format::Png, &craft_image_codecs::EncodeOptions::default()).unwrap()
+}
+
+/// add-compress-create-export, scenario "Nén tệp PDF chứa ảnh xuống dưới 10 MB", scaled down:
+/// a file of scanned-photo pages at 600 ppi, with a text layer and five bookmarks, compressed to
+/// under a third of its size, keeps its text and bookmarks.
+#[test]
+fn compressing_to_a_size_steps_down_until_the_copy_fits_and_keeps_text_and_bookmarks() {
+    let (mut s, id) = session_with(3);
+    let photos = s.create_from_images(&[("ảnh 1.png".into(), photo_png(1200, 900, 600.0)), ("ảnh 2.png".into(), photo_png(1200, 900, 600.0))]).unwrap();
+    let edit = Edit::InsertPagesFrom { name: "ảnh.pdf".into(), bytes: photos, pages: None, at: 3, field_conflicts: pdfcraft_organize::FieldConflicts::Rename };
+    s.apply(id, edit).unwrap();
+    for (i, title) in ["Mở đầu", "Chương 1", "Chương 2", "Ảnh chụp", "Kết luận"].into_iter().enumerate() {
+        s.apply(id, Edit::AddBookmark { parent: vec![], index: i, title: title.into(), page: i, left: None, top: None }).unwrap();
+    }
+    let full = s.save_full_bytes(id).unwrap();
+    let target = full.len() / 3;
+
+    let started = std::time::Instant::now();
+    let (bytes, _) = s.optimize_to_size_job(id, target).unwrap().run(|_| true).unwrap();
+    assert!(started.elapsed() < std::time::Duration::from_secs(30), "{:?}", started.elapsed());
+    assert!(bytes.len() <= target, "{} > {target} (from {})", bytes.len(), full.len());
+    let mut again = Session::new();
+    let copy = again.open("copy.pdf", None, bytes, None).unwrap();
+    assert_eq!(outline_titles(&again.get(copy).unwrap().info.outline), ["Mở đầu→1", "Chương 1→2", "Chương 2→3", "Ảnh chụp→4", "Kết luận→5"]);
+    assert_eq!(page_texts(&again, copy)[..3], ["Page 1", "Page 2", "Page 3"], "the text layer stays searchable");
+}
+
+/// Scenario "Thông báo trung thực khi không thể đạt dung lượng mục tiêu": a target nothing reaches
+/// returns the smallest copy found, larger than the target, for the user to save or leave.
+#[test]
+fn a_target_too_small_returns_the_smallest_copy_found() {
+    let (s, id) = session_with(2);
+    let (bytes, _) = s.optimize_to_size_job(id, 10).unwrap().run(|_| true).unwrap();
+    assert!(bytes.len() > 10 && bytes.starts_with(b"%PDF-"));
+    // Cancelling stops every step.
+    assert!(matches!(s.optimize_to_size_job(id, 10).unwrap().run(|_| false), Err(EditError::Cancelled)));
 }

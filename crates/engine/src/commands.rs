@@ -404,6 +404,7 @@ pub const COMMANDS: &[CommandSpec] = &[
     c("sign.fill.initials.change", "Fill & Sign: change initials", None, None, Nothing, "signature"),
     c("export.image", "Export to image…", FILE, None, Copying, "image"),
     c("optimize.reduce", "Reduce file size…", FILE, None, Document, "file-down"),
+    c("optimize.target", "Compress to a size…", FILE, None, Document, "file-down"),
     c("optimize.advanced", "Optimize PDF…", FILE, None, Document, "settings-2"),
     c("optimize.audit", "Audit space usage…", None, None, Document, "gauge"),
     c("export.text", "Export to text…", FILE, None, Copying, "type"),

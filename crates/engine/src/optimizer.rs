@@ -55,12 +55,28 @@ impl OptimizeStage {
 /// The optimized copy's bytes and what was done.
 pub type Optimized = (Arc<Vec<u8>>, OptimizeReport);
 
+/// Compress to a size: the colour and grey image settings tried in turn, as (ppi, JPEG quality),
+/// from Reduce File Size's own down to the floor below which text in scans breaks up.
+pub const TARGET_STEPS: [(f64, u8); 4] = [(150.0, 60), (120.0, 50), (96.0, 45), (72.0, 40)];
+
+/// [`TARGET_STEPS`]' settings at `step`: Reduce File Size's, with images resampled above 1.5 times
+/// that resolution.
+pub fn target_settings(step: (f64, u8)) -> optimize::Settings {
+    let (ppi, quality) = step;
+    let images =
+        optimize::ImageSettings { downsample: true, target_ppi: ppi, above_ppi: ppi * 1.5, compression: optimize::Compression::Jpeg(quality) };
+    optimize::Settings { color: images, gray: images, ..optimize::Settings::default() }
+}
+
 /// What an optimization needs, independent of the session.
 pub struct OptimizeJob {
     cos: pdfcraft_cos::Document,
     settings: optimize::Settings,
     discard: Vec<Hidden>,
     opts: SaveOptions,
+    /// Compress to a size: the largest copy wanted, in bytes. The job then tries
+    /// [`TARGET_STEPS`] in turn and stops at the first copy that fits, or returns the smallest.
+    target: Option<usize>,
 }
 
 impl Session {
@@ -81,7 +97,16 @@ impl Session {
                 object_streams: settings.effective_object_streams(),
                 ..SaveOptions::default()
             },
+            target: None,
         })
+    }
+
+    /// Capture what compressing document `id` to at most `target` bytes needs: [`Self::optimize_job`]
+    /// over [`TARGET_STEPS`]. The copy returned may still be larger than `target` (the smallest
+    /// found) or than the document; the caller compares.
+    pub fn optimize_to_size_job(&self, id: DocId, target: usize) -> Result<OptimizeJob, EditError> {
+        let first = target_settings(TARGET_STEPS[0]);
+        Ok(OptimizeJob { target: Some(target), ..self.optimize_job(id, &first, &[])? })
     }
 }
 
@@ -94,48 +119,71 @@ impl OptimizeJob {
     }
 
     fn work(self, progress: &mut dyn FnMut(OptimizeStage) -> bool) -> Result<Optimized, EditError> {
-        let OptimizeJob { mut cos, settings, discard, opts } = self;
-        // Like every file written, without the values of Password-flag fields (#3926, #3944).
-        pdfcraft_forms::clear_password_values(&mut cos).map_err(|e| EditError::Write(e.to_string()))?;
-        pdfcraft_xfa::clear_password_values(&mut cos).map_err(|e| EditError::Write(e.to_string()))?;
-        let mut step = |stage| if progress(stage) { Ok(()) } else { Err(EditError::Cancelled) };
-        let discarded = if discard.is_empty() {
-            Vec::new()
-        } else {
-            step(OptimizeStage::Discarding)?;
-            // Every ticked category, as `remove_hidden` decides between them: with form fields
-            // ticked, discarding hidden text also takes the hidden text the flattened appearances
-            // bring onto the page, which no scan before flattening counts. It refuses when its scan
-            // counts every one as 0, which would end the whole optimization, and may have changed
-            // the copy by then (an empty outline root goes with bookmarks), so the copy from before
-            // is kept instead: nothing is discarded.
-            let before = cos.clone();
-            match pdfcraft_redact::sanitize::remove_hidden(&mut cos, &discard) {
-                Err(pdfcraft_redact::RedactError::NothingToApply) => {
-                    cos = before;
-                    Vec::new()
-                }
-                r => r?,
+        let OptimizeJob { cos, settings, discard, opts, target } = self;
+        let Some(target) = target else { return work_once(cos, &settings, &discard, &opts, progress) };
+        let mut smallest: Option<Optimized> = None;
+        for step in TARGET_STEPS {
+            let copy = work_once(cos.clone(), &target_settings(step), &discard, &opts, progress)?;
+            let fits = copy.0.len() <= target;
+            if smallest.as_ref().is_none_or(|s| copy.0.len() < s.0.len()) {
+                smallest = Some(copy);
             }
-        };
-        let report = optimize::optimize_with_progress(&mut cos, &settings, &mut |s| {
-            step(match s {
-                optimize::Stage::Reading { done, total } => OptimizeStage::Reading { done, total },
-                optimize::Stage::Fragments => OptimizeStage::Fragments,
-                optimize::Stage::Images { done, total } => OptimizeStage::Images { done, total },
-                optimize::Stage::CleanUp => OptimizeStage::CleaningUp,
-            })
-            .is_ok()
-        })
-        .map_err(|e| match e {
-            optimize::OptimizeError::Cancelled => EditError::Cancelled,
-            e => EditError::Optimize(e.to_string()),
-        })?;
-        step(OptimizeStage::Merging)?;
-        let all: Vec<pdfcraft_cos::ObjRef> = cos.object_numbers().into_iter().map(|n| pdfcraft_cos::ObjRef::new(n, cos.generation(n))).collect();
-        let merged = pdfcraft_organize::dedupe_resources(&mut cos, &all, false);
-        step(OptimizeStage::Writing)?;
-        let bytes = write_full(&cos, &opts).map_err(|e| EditError::Write(e.to_string()))?;
-        Ok((Arc::new(bytes), OptimizeReport { optimize: report, merged, discarded }))
+            if fits {
+                break;
+            }
+        }
+        smallest.ok_or_else(|| EditError::Optimize("nothing was tried".into()))
     }
+}
+
+/// One optimization of `cos` with `settings`, written with `opts`.
+fn work_once(
+    mut cos: pdfcraft_cos::Document,
+    settings: &optimize::Settings,
+    discard: &[Hidden],
+    opts: &SaveOptions,
+    progress: &mut dyn FnMut(OptimizeStage) -> bool,
+) -> Result<Optimized, EditError> {
+    // Like every file written, without the values of Password-flag fields (#3926, #3944).
+    pdfcraft_forms::clear_password_values(&mut cos).map_err(|e| EditError::Write(e.to_string()))?;
+    pdfcraft_xfa::clear_password_values(&mut cos).map_err(|e| EditError::Write(e.to_string()))?;
+    let mut step = |stage| if progress(stage) { Ok(()) } else { Err(EditError::Cancelled) };
+    let discarded = if discard.is_empty() {
+        Vec::new()
+    } else {
+        step(OptimizeStage::Discarding)?;
+        // Every ticked category, as `remove_hidden` decides between them: with form fields
+        // ticked, discarding hidden text also takes the hidden text the flattened appearances
+        // bring onto the page, which no scan before flattening counts. It refuses when its scan
+        // counts every one as 0, which would end the whole optimization, and may have changed
+        // the copy by then (an empty outline root goes with bookmarks), so the copy from before
+        // is kept instead: nothing is discarded.
+        let before = cos.clone();
+        match pdfcraft_redact::sanitize::remove_hidden(&mut cos, discard) {
+            Err(pdfcraft_redact::RedactError::NothingToApply) => {
+                cos = before;
+                Vec::new()
+            }
+            r => r?,
+        }
+    };
+    let report = optimize::optimize_with_progress(&mut cos, settings, &mut |s| {
+        step(match s {
+            optimize::Stage::Reading { done, total } => OptimizeStage::Reading { done, total },
+            optimize::Stage::Fragments => OptimizeStage::Fragments,
+            optimize::Stage::Images { done, total } => OptimizeStage::Images { done, total },
+            optimize::Stage::CleanUp => OptimizeStage::CleaningUp,
+        })
+        .is_ok()
+    })
+    .map_err(|e| match e {
+        optimize::OptimizeError::Cancelled => EditError::Cancelled,
+        e => EditError::Optimize(e.to_string()),
+    })?;
+    step(OptimizeStage::Merging)?;
+    let all: Vec<pdfcraft_cos::ObjRef> = cos.object_numbers().into_iter().map(|n| pdfcraft_cos::ObjRef::new(n, cos.generation(n))).collect();
+    let merged = pdfcraft_organize::dedupe_resources(&mut cos, &all, false);
+    step(OptimizeStage::Writing)?;
+    let bytes = write_full(&cos, opts).map_err(|e| EditError::Write(e.to_string()))?;
+    Ok((Arc::new(bytes), OptimizeReport { optimize: report, merged, discarded }))
 }

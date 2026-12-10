@@ -279,6 +279,41 @@ impl PdfCraftApp {
         });
     }
 
+    /// Compress to a size: asks for the largest size wanted (10 MB, as a learning platform or a
+    /// public service portal takes), then compresses in the background, stronger step by step
+    /// until the copy fits. It asks where to save once the copy is ready, so a copy that can't be
+    /// made small enough is offered for saving or left.
+    pub(crate) fn open_compress_to_size(&mut self, ctx: &egui::Context) {
+        if self.active_ids().is_none() {
+            return;
+        }
+        let dialog = HostedParamDialog::new(ctx, COMPRESS_KEY, DialogFields::new(), |fields| {
+            let params = vec![Param::new(COMPRESS_MB, tl!("Largest size (MB)"), ParamKind::int(Some(1), Some(2000), 10))];
+            ParamDialog::new(COMPRESS_KEY, tl!("Compress to a Size"), params)
+                .values(Bind::bound(fields))
+                .ok_label(tl!("Compress").into())
+                .footer_note(tl!("Images are made smaller step by step until the copy fits. Text, bookmarks and passwords stay as they are."))
+        });
+        crate::dialogs::host::open(self, dialog);
+    }
+
+    /// Takes Compress to a Size's answer and starts the run.
+    pub(crate) fn compress_to_size_pass(&mut self, ctx: &egui::Context) {
+        let Some(answer) = self.dialogs.take_by_id::<HostedParamDialog>(dialog_id(COMPRESS_KEY)) else { return };
+        let Some(result) = answer.ok() else { return };
+        let mb = result.fields.int(COMPRESS_MB).unwrap_or(10).clamp(1, 2000);
+        self.compress_to_size(ctx, usize::try_from(mb).unwrap_or(10) * 1024 * 1024);
+    }
+
+    /// Compress the active document to at most `target` bytes in the background.
+    pub(crate) fn compress_to_size(&mut self, ctx: &egui::Context, target: usize) {
+        if !self.commit_form_typing(ctx) {
+            return;
+        }
+        let Some((_, id)) = self.active_ids() else { return };
+        self.run_optimize(ctx, id, crate::optimize_ui::OptimizeKind::Target(target), &pdfcraft_engine::optimize::Settings::default(), &[], None);
+    }
+
     /// Save an optimized copy (Reduce File Size, Optimize PDF) to `destination`, or where the user
     /// now chooses, reporting the saving. A Reduce File Size copy that isn't smaller is not saved
     /// (#490).
@@ -300,12 +335,21 @@ impl PdfCraftApp {
             }
         };
         let after = bytes.len();
-        if kind == crate::optimize_ui::OptimizeKind::Reduce && after >= before {
+        if matches!(kind, crate::optimize_ui::OptimizeKind::Reduce | crate::optimize_ui::OptimizeKind::Target(_)) && after >= before {
             self.notify_fmt(
                 "This file is already as small as it can be made ({size}). No copy was saved.",
                 &[("size", &crate::panels::human_size(before))],
             );
             return;
+        }
+        if let crate::optimize_ui::OptimizeKind::Target(target) = kind
+            && after > target
+        {
+            // Said before the save question, which is the choice: save the smallest copy, or cancel.
+            self.notify_fmt(
+                "This file can't be made smaller than {after} without spoiling its text (the target was {target}). Choose where to save the {after} copy, or cancel.",
+                &[("after", &crate::panels::human_size(after)), ("target", &crate::panels::human_size(target))],
+            );
         }
         let saved = move |app: &mut PdfCraftApp, place: String| {
             let (b, a) = (crate::panels::human_size(before), crate::panels::human_size(after));
@@ -368,6 +412,10 @@ impl PdfCraftApp {
         });
     }
 }
+
+/// Compress to a Size's dialog, and its one field.
+const COMPRESS_KEY: &str = "optimize.target";
+const COMPRESS_MB: &str = "mb";
 
 /// The suggested name of an optimized copy of `document` ("notes (reduced).pdf").
 fn optimized_name(document: &str, kind: crate::optimize_ui::OptimizeKind) -> String {

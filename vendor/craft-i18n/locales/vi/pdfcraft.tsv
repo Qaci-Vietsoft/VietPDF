@@ -3861,3 +3861,9 @@ document scrollbar width	Wide	Rộng
 	A Vietnamese PDF viewer and editor from VietSoft, based on pdfcraft. MIT OR Apache-2.0.	Trình xem và chỉnh sửa PDF tiếng Việt của VietSoft, dựa trên pdfcraft. MIT OR Apache-2.0.
 	This document has JavaScript or an XFA form. For your safety its scripts don't run; turn them on in Preferences ▸ JavaScript if you trust it.	Tài liệu này có JavaScript hoặc biểu mẫu XFA. Để an toàn, các script này không được chạy; nếu tin tưởng tài liệu, bạn có thể bật trong Tùy chọn ▸ JavaScript.
 	{app} from VietSoft isn't installed on this computer. Install {app}, or save the file as PDF from {app} and open that PDF.	Máy này chưa cài {app} của VietSoft. Hãy cài {app}, hoặc mở tệp bằng {app}, lưu thành PDF rồi mở tệp PDF đó.
+	Compress to a size…	Nén dưới dung lượng…
+	Compress to a Size	Nén dưới dung lượng
+	Largest size (MB)	Dung lượng tối đa (MB)
+	Compress	Nén
+	Images are made smaller step by step until the copy fits. Text, bookmarks and passwords stay as they are.	Ảnh được thu nhỏ dần cho tới khi bản sao vừa dung lượng. Chữ, bookmark và mật khẩu được giữ nguyên.
+	This file can't be made smaller than {after} without spoiling its text (the target was {target}). Choose where to save the {after} copy, or cancel.	Không thể nén tệp này nhỏ hơn {after} mà không làm hỏng chữ (mục tiêu là {target}). Hãy chọn nơi lưu bản {after}, hoặc bấm Hủy.

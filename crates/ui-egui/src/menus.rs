@@ -111,6 +111,7 @@ const FILE: &[&str] = &[
     "file.close_all",
     SEP,
     "optimize.reduce",
+    "optimize.target",
     "optimize.advanced",
     SEP,
     "file.properties",

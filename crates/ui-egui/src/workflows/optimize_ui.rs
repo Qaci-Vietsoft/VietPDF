@@ -601,6 +601,8 @@ pub enum OptimizeKind {
     Reduce,
     /// Optimize PDF ▸ Advanced optimization (the dialog's choices).
     Advanced,
+    /// Compress to a size: at most this many bytes, if the document can be made that small.
+    Target(usize),
 }
 
 impl OptimizeKind {
@@ -609,6 +611,7 @@ impl OptimizeKind {
         match self {
             OptimizeKind::Reduce => "reduced",
             OptimizeKind::Advanced => "optimized",
+            OptimizeKind::Target(_) => "compressed",
         }
     }
 }
@@ -731,7 +734,11 @@ impl PdfCraftApp {
             self.notify_tr("Scanned pages are already being enhanced");
             return;
         }
-        let job = match self.session.optimize_job(id, settings, discard) {
+        let job = match kind {
+            OptimizeKind::Target(target) => self.session.optimize_to_size_job(id, target),
+            _ => self.session.optimize_job(id, settings, discard),
+        };
+        let job = match job {
             Ok(job) => job,
             Err(e) => return self.save_optimized(id, kind, Err(e), destination),
         };
