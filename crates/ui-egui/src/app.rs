@@ -292,7 +292,7 @@ impl PdfCraftApp {
             command_states: Default::default(),
             rail_side: craft::behavior::DockSide::End,
             rail_controls_top: false,
-            session: safe_session(),
+            session: Session::new(),
             status_captions_lang: None,
             views: Vec::new(),
             closed_tabs: Vec::new(),
@@ -1017,12 +1017,4 @@ impl PdfCraftApp {
             self.all_tools_full = false;
         }
     }
-}
-
-/// The engine session the app starts with: JavaScript and XFA scripts off, so a document opened
-/// from an unknown source runs none of its scripts unless the user turns them on in Preferences.
-pub(crate) fn safe_session() -> Session {
-    let mut session = Session::new();
-    session.set_javascript(false);
-    session
 }
