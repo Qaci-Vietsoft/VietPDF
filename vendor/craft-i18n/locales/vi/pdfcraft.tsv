@@ -3856,3 +3856,6 @@ document scrollbar width	Wide	Rộng
 	−LOC	−LOC
 	This document's script is asking	Tập lệnh của tài liệu này đang hỏi
 	This request comes from the document, not PdfCraft. Only enter a password if you trust this document.	Yêu cầu này đến từ tài liệu, không phải từ PdfCraft. Chỉ nhập mật khẩu nếu bạn tin cậy tài liệu này.
+	VietPDF on GitHub	VietPDF trên GitHub
+	Based on pdfcraft	Dựa trên pdfcraft
+	A Vietnamese PDF viewer and editor from VietSoft, based on pdfcraft. MIT OR Apache-2.0.	Trình xem và chỉnh sửa PDF tiếng Việt của VietSoft, dựa trên pdfcraft. MIT OR Apache-2.0.
