@@ -1175,6 +1175,8 @@ fn vietnamese_search_ignores_marks_only_when_the_query_has_none() {
     assert_eq!(found("dang", true), ["đang", "đăng"]);
     assert_eq!(found("đăng", false), ["đăng"], "marks in the query are matched exactly");
     assert!(t.find_opts("nguyen", true, false).is_empty(), "case-sensitive search keeps the marks");
+    assert!(t.find_opts("co", true, false).is_empty(), "nor splits a letter from its marks");
+    assert_eq!(t.find_opts("cộ", true, false).len(), 1);
 
     assert_eq!(find_in_text("Cộng hòa", "cong hoa", false, false, usize::MAX), vec![0.."Cộng hòa".len()]);
     assert_eq!(find_in_text("hoa\u{300} bình", "hoa", false, true, usize::MAX), vec![0..5], "the mark after the hit is kept");

@@ -1,5 +1,7 @@
 use pdfcraft_render::{PageText, TextGlyph, text::fold_case};
 use std::ops::Range;
+use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::is_combining_mark;
 
 fn page(parts: &[&str]) -> PageText {
     PageText {
@@ -100,7 +102,15 @@ fn reference(page: &PageText, query: &str, sensitive: bool, whole: bool, limit: 
             .replace('\u{FB04}', "ffl")
             .replace(['\u{FB05}', '\u{FB06}'], "st")
     };
-    let fold = |s: &str| if sensitive { letters(s) } else { fold_case(&letters(s)) };
+    let cased = |s: &str| if sensitive { letters(s) } else { fold_case(&letters(s)) };
+    // Latin, Greek and Cyrillic decompose; a case-insensitive query without marks drops the page's
+    // marks and reads đ as d.
+    let decomposed = |s: String| s.chars().flat_map(|c| if (c as u32) < 0x2000 { c.nfd().collect::<Vec<_>>() } else { vec![c] }).collect::<String>();
+    let loose = !sensitive && !decomposed(cased(query)).chars().any(|c| is_combining_mark(c) || c == 'đ');
+    let fold = |s: &str| {
+        let s = decomposed(cased(s));
+        if loose { s.chars().filter(|&c| !is_combining_mark(c)).map(|c| match c { 'đ' => 'd', 'Đ' => 'D', c => c }).collect() } else { s }
+    };
     // Soft hyphens and zero width characters draw nothing and are skipped on both sides.
     let invisible = |c: char| matches!(c, '\u{AD}' | '\u{200B}' | '\u{200C}' | '\u{200D}' | '\u{2060}' | '\u{FEFF}');
     let visible = |s: String| s.chars().filter(|&c| !invisible(c)).collect::<String>();
@@ -175,7 +185,13 @@ fn reference(page: &PageText, query: &str, sensitive: bool, whole: bool, limit: 
         }
         // A neighbour bounds a word only in a script written with spaces between words, or when it
         // is a digit.
-        let word = |i: Option<usize>| i.and_then(|i| chars.get(i)).is_some_and(|&(c, ..)| c.is_alphanumeric() && (c.is_numeric() || !unspaced(c)));
+        // A mark takes the part of the letter it follows.
+        let mark = |i: usize| chars.get(i).is_some_and(|&(c, ..)| is_combining_mark(c));
+        let word = |i: Option<usize>| {
+            i.and_then(|i| (0..=i).rev().find(|&k| !mark(k))).and_then(|i| chars.get(i)).is_some_and(|&(c, ..)| c.is_alphanumeric() && (c.is_numeric() || !unspaced(c)))
+        };
+        // A match neither starts on a mark (unless the query does) nor leaves one of its last letter's behind.
+        let whole_letters = |start: usize, end: usize| (is_combining_mark(needle[0]) || !mark(start)) && !mark(end);
         // A word ends at a skipped zero width space as it does at a space.
         let edge = |i: usize| chars.get(i).is_some_and(|&(.., zwsp)| zwsp);
         let mut hits = Vec::new();
@@ -183,7 +199,7 @@ fn reference(page: &PageText, query: &str, sensitive: bool, whole: bool, limit: 
         while start + needle.len() <= chars.len() {
             let end = start + needle.len();
             let bounded = (edge(start) || !word(start.checked_sub(1))) && (edge(end) || !word(Some(end)));
-            if (!whole || bounded) && chars[start..end].iter().map(|&(c, ..)| c).eq(needle.iter().copied()) {
+            if (!whole || bounded) && whole_letters(start, end) && chars[start..end].iter().map(|&(c, ..)| c).eq(needle.iter().copied()) {
                 hits.push(chars[start].1..chars[end - 1].1 + 1);
                 if hits.len() == limit {
                     break;

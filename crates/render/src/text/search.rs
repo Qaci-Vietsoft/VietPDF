@@ -99,6 +99,7 @@ pub(super) fn find(page: &PageText, query: &str, sensitive: bool, whole_words: b
         // its last letter, so the highlight covers it.
         for hit in &mut hits {
             while texts.get(hit.end).is_some_and(String::is_empty)
+                && page.glyphs.get(hit.end).is_some_and(|g| !g.text.is_empty() && g.text.chars().all(is_combining_mark))
                 && !page.space_before.get(hit.end).copied().unwrap_or(false)
                 && !breaks_before(page, hit.end)
             {
@@ -305,7 +306,13 @@ fn search(
     // and the like run their words together, so a character of theirs next to the match is no
     // reason to reject it: Acrobat finds 台北 inside 台北市 with Whole words only on. Digits still
     // bound, in any script: ๑ is not a whole word inside the number ๑๒.
-    let word = |i: Option<usize>| i.and_then(|i| chars.get(i)).is_some_and(|c| c.0.is_alphanumeric() && (c.0.is_numeric() || !unspaced_script(c.0)));
+    let mark = |i: usize| chars.get(i).is_some_and(|c| is_combining_mark(c.0));
+    // A mark belongs to the letter before it, so that letter stands for it next to a match.
+    let word = |i: Option<usize>| {
+        i.and_then(|i| (0..=i).rev().find(|&k| !mark(k))).and_then(|i| chars.get(i)).is_some_and(|c| c.0.is_alphanumeric() && (c.0.is_numeric() || !unspaced_script(c.0)))
+    };
+    // Nor does a match split a letter from its marks: "Vi" is not in "Vị" (decomposed, i + U+0323).
+    let starts_with_mark = needle.first().is_some_and(|&c| is_combining_mark(c));
     // A skipped zero width space before the first character or after the last is a boundary.
     let after_break = |i: usize| zero_width_space.get(i).copied().unwrap_or(false);
     let mut hits = Vec::new();
@@ -317,7 +324,7 @@ fn search(
         let end = i.saturating_add(1);
         let start = end.saturating_sub(needle.len());
         let bounded = !whole_words || ((after_break(start) || !word(start.checked_sub(1))) && (after_break(end) || !word(Some(end))));
-        if bounded {
+        if bounded && (starts_with_mark || !mark(start)) && !mark(end) {
             if let Some((_, first)) = chars.get(start)
                 && let Some(last) = owner.checked_add(1)
             {
