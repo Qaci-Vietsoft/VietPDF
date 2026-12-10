@@ -13,7 +13,7 @@
 
 - [ ] 2.1 Tạo module/crate `pdfcraft-ai` (hoặc tích hợp `vs-ai-client` của VietSoft theo `design.md`) hỗ trợ cấu hình BYOK (Claude, OpenAI, Gemini) và Local (Ollama, LM Studio), không chứa luồng OAuth hãng AI; kèm unit test.
   Xác minh: unit test cấu hình và chuyển đổi payload request/response mock cho cả 4 loại adapter đạt 100% pass.
-- [ ] 2.2 Lưu API key bằng kho bảo mật hệ điều hành (Windows Credential Manager) và bảo đảm khởi chạy app / mở PDF không tự ý gọi mạng tới AI; kèm test.
+- [ ] 2.2 Lưu API key bằng kho bảo mật hệ điều hành (Windows Credential Manager, macOS Keychain) và bảo đảm khởi chạy app / mở PDF không tự ý gọi mạng tới AI; kèm test.
   Xác minh: tệp cấu hình trên đĩa không chứa chuỗi API key dạng rõ và số request mạng phát sinh khi mở PDF là `0`.
 
 ## 3. Bộ lọc trang cục bộ (Local RAG) và trích dẫn số trang
@@ -25,7 +25,7 @@
 
 ## 4. Hồi quy và nghiệm thu change
 
-- [ ] 4.1 Chạy toàn bộ bộ test (hồi quy), `cargo clippy`, `cargo deny check licenses` và `openspec validate --all --strict`.
+- [ ] 4.1 Chạy toàn bộ bộ test (hồi quy) trên Windows và macOS, `cargo clippy`, `cargo deny check licenses` và `openspec validate --all --strict`.
   Xác minh: tất cả lệnh đạt, không phát sinh lỗi hay cảnh báo mới; mọi test theo scenario ở mục 1 đạt.
 - [ ] 4.2 Chạy verify của OpenSpec, xử lý hết mục CRITICAL; nhắc PIC chạy agent kiểm thử trên bản build của nhánh để lập `test-report.md`, người duyệt chéo duyệt báo cáo.
   Xác minh: verify không còn CRITICAL; `test-report.md` có bằng chứng cho từng scenario; PIC ghi sheet Kiểm thử, Daily và Tracking change.

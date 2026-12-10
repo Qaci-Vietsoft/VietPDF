@@ -2,11 +2,11 @@
 
 ## Vì sao (Why)
 
-VietPDF cần hoàn thiện trải nghiệm đọc PDF cơ bản trên desktop Windows 10/11 x64 ở trạng thái **offline hoàn toàn** và tối ưu cho tiếng Việt trước khi phát triển các nhóm tính năng chỉnh sửa, chú thích hay AI. Kết quả khảo sát upstream `storytold/pdfcraft` (commit `bc6ae04`, xem [upstream-audit.md](../../../docs/upstream-audit.md)) cho thấy phần lớn chức năng xem PDF và 98,4% chuỗi giao diện tiếng Việt (`vi`) đã có sẵn, nhưng còn thiếu hai khả năng cốt lõi cho người dùng Việt Nam (**tìm không dấu** và **chuẩn hóa NFC khi sao chép**), đồng thời còn bật mặc định kiểm tra cập nhật qua mạng lúc khởi động và mang thương hiệu ArtCraft.
+VietPDF cần hoàn thiện trải nghiệm đọc PDF cơ bản trên desktop Windows 10/11 x64 và macOS ở trạng thái **offline hoàn toàn** và tối ưu cho tiếng Việt trước khi phát triển các nhóm tính năng chỉnh sửa, chú thích hay AI. Kết quả khảo sát upstream `storytold/pdfcraft` (commit `bc6ae04`, xem [upstream-audit.md](../../../docs/upstream-audit.md)) cho thấy phần lớn chức năng xem PDF và 98,4% chuỗi giao diện tiếng Việt (`vi`) đã có sẵn, nhưng còn thiếu hai khả năng cốt lõi cho người dùng Việt Nam (**tìm không dấu** và **chuẩn hóa NFC khi sao chép**), đồng thời còn bật mặc định kiểm tra cập nhật qua mạng lúc khởi động và mang thương hiệu ArtCraft.
 
 ## Thay đổi chính (What Changes)
 
-- **Kiểm chứng và chuẩn hóa khả năng xem PDF trên nền `pdfcraft`**: mở file (gồm đường dẫn/tên file tiếng Việt trên Windows), phóng to sâu theo ô, chế độ xem liên tục / 1 trang / 2 trang / toàn màn hình, chế độ đọc (Read mode), nhiều tab, panel bookmark và thumbnail, nhãn trang, giao diện sáng / tối / theo hệ thống.
+- **Kiểm chứng và chuẩn hóa khả năng xem PDF trên nền `pdfcraft`**: mở file (gồm đường dẫn/tên file tiếng Việt trên Windows và macOS, kể cả tên tệp dạng NFD của macOS), phóng to sâu theo ô, chế độ xem liên tục / 1 trang / 2 trang / toàn màn hình, chế độ đọc (Read mode), nhiều tab, panel bookmark và thumbnail, nhãn trang, giao diện sáng / tối / theo hệ thống.
 - **Bổ sung tìm kiếm tiếng Việt không dấu**: mở rộng cơ chế tìm kiếm trong cả thanh tìm nhanh (`Ctrl+F`) và bảng tìm kiếm nâng cao (`Ctrl+Shift+F`) để truy vấn không dấu (ví dụ `nguyen`, `duong`, `dinh`) khớp được văn bản có dấu tiếng Việt (`Nguyễn`, `đường`, `Đinh`) ở cả dạng Unicode dựng sẵn (NFC) lẫn tổ hợp (NFD), vẫn giữ tương thích với tùy chọn phân biệt hoa/thường và toàn từ.
 - **Bổ sung chuẩn hóa Unicode NFC khi sao chép chữ**: mọi thao tác sao chép chữ từ vùng chọn, chọn toàn tài liệu hoặc sao chép rich text (HTML + plain text) đều chuẩn hóa đầu ra về dạng NFC trước khi ghi vào clipboard, bảo đảm dán sang VietWord, Word, trình duyệt không bị lỗi tách dấu.
 - **Hoàn thiện Việt hóa giao diện và thích ứng offline / F-Eco**:

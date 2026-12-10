@@ -8,7 +8,7 @@ Người dùng nâng cao, văn phòng hành chính và các AI agent (như Claud
 
 - **Hoàn thiện CLI và xử lý hàng loạt cho cả thư mục (`pdfcraft-cli` / `pdfcraft-automation`)**:
   - Hỗ trợ xử lý đệ quy cả thư mục đầu vào (gộp theo thư mục/danh sách, nén hàng loạt theo cấu hình hoặc dung lượng mục tiêu, và OCR hàng loạt tạo lớp chữ ẩn bằng engine OCR sẵn có của upstream — bước `ocr` trong `batch`).
-  - Bảo đảm đọc/ghi ổn định đường dẫn và tên tệp tiếng Việt trên Windows, giữ nguyên cấu trúc thư mục con đầu ra, không bao giờ ghi đè tệp gốc hoặc tệp đích đang tồn tại khi chạy batch, và tiếp tục xử lý các tệp khác kèm báo cáo tổng kết tiếng Việt khi có tệp hỏng.
+  - Bảo đảm đọc/ghi ổn định đường dẫn và tên tệp tiếng Việt trên Windows và macOS, giữ nguyên cấu trúc thư mục con đầu ra, không bao giờ ghi đè tệp gốc hoặc tệp đích đang tồn tại khi chạy batch, và tiếp tục xử lý các tệp khác kèm báo cáo tổng kết tiếng Việt khi có tệp hỏng.
 - **Chuẩn hóa cổng MCP cho agent (`pdfcraft-cli mcp`)**:
   - Cung cấp máy chủ MCP qua stdio JSON-RPC 2.0 (chế độ opt-in, không tự mở cổng mạng), giới hạn phạm vi đọc/ghi theo thư mục được cấp phép (`--automation-read-root` / `--automation-write-root`), giữ nguyên command id và JSON Schema tiếng Anh cho agent nhưng Việt hóa nhãn mô tả/thông báo hiển thị tới người dùng Việt Nam khi kết nối cửa sổ UI.
 

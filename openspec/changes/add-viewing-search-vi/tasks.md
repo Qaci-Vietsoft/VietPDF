@@ -7,7 +7,7 @@
 ## 1. Thiết lập nền upstream
 
 - [ ] 1.1 Đưa mã nguồn `storytold/pdfcraft` (commit đã chốt trong `docs/upstream-audit.md` hoặc tag mới được duyệt) vào repo VietPDF, đặt thư mục build `target/` trên ổ D:.
-  Xác minh: chạy `cargo check --workspace` thành công không lỗi biên dịch trên Windows 10/11 x64.
+  Xác minh: chạy `cargo check --workspace` thành công không lỗi biên dịch trên Windows 10/11 x64 và macOS (máy Mac của dự án hoặc CI macOS).
 
 ## 2. Test theo scenario (agent kiểm thử, trước khi cài đặt)
 
@@ -16,7 +16,7 @@
 
 ## 3. Kiểm chứng baseline xem PDF
 
-- [ ] 3.1 Chạy bộ test baseline cho khả năng xem PDF (tile zoom, chuyển chế độ 1/2 trang, nhiều tab, bookmark, thumbnail, nhãn trang, Read mode, giao diện sáng/tối) và bổ sung test tích hợp mở đường dẫn/tên tệp tiếng Việt trên Windows.
+- [ ] 3.1 Chạy bộ test baseline cho khả năng xem PDF (tile zoom, chuyển chế độ 1/2 trang, nhiều tab, bookmark, thumbnail, nhãn trang, Read mode, giao diện sáng/tối) và bổ sung test tích hợp mở đường dẫn/tên tệp tiếng Việt trên Windows và tên tệp dạng NFD trên macOS.
   Xác minh: chạy `cargo test -p pdfcraft-render -p pdfcraft-ui-egui` (bao gồm `tiles_match_full_render`, `switching_modes_keeps_the_current_page_at_fixed_zoom`, `toolbar_and_view_menu_share_three_state_preferences` và test đường dẫn tiếng Việt mới) đạt 100% pass.
 
 ## 4. Tìm kiếm tiếng Việt không dấu (`pdfcraft-render` & `pdfcraft-ui-egui`)
@@ -33,7 +33,7 @@
 
 ## 6. Việt hóa hoàn chỉnh, vận hành offline và thương hiệu VietPDF
 
-- [ ] 6.1 Hoàn thiện các chuỗi còn thiếu trong catalog tiếng Việt (`locales/vi/pdfcraft.tsv` và `common.tsv` theo `craft-i18n`), cập nhật `craft-i18n.rev` và kiểm tra hiển thị đủ dấu tiếng Việt trên giao diện Windows 10/11 x64.
+- [ ] 6.1 Hoàn thiện các chuỗi còn thiếu trong catalog tiếng Việt (`locales/vi/pdfcraft.tsv` và `common.tsv` theo `craft-i18n`), cập nhật `craft-i18n.rev` và kiểm tra hiển thị đủ dấu tiếng Việt trên giao diện Windows 10/11 x64 và macOS.
   Xác minh: chạy `cargo xtask i18n-report` (có `CRAFT_I18N_DIR`) báo `0` chuỗi thiếu cho ngôn ngữ `vi` và `cargo test -p pdfcraft-ui-egui bundled_catalogs_are_consistent` pass.
 - [ ] 6.2 Tắt mặc định `update_check_at_start` (`false`) khi khởi động để bảo đảm chạy offline hoàn toàn; kèm test.
   Xác minh: chạy test trong `crates/ui-egui/tests/it/updates.rs` (cấu hình mặc định không gọi `craft-update` lúc khởi động) đạt pass và kiểm tra thủ công khi ngắt mạng không có cảnh báo hay lưu lượng mạng đi ra ngoài.
@@ -42,7 +42,7 @@
 
 ## 7. Hồi quy và nghiệm thu change
 
-- [ ] 7.1 Chạy toàn bộ bộ test (hồi quy), `cargo clippy`, `cargo deny check licenses` và `openspec validate --all --strict`.
+- [ ] 7.1 Chạy toàn bộ bộ test (hồi quy) trên Windows và macOS, `cargo clippy`, `cargo deny check licenses` và `openspec validate --all --strict`.
   Xác minh: tất cả lệnh đạt, không phát sinh lỗi hay cảnh báo mới; mọi test theo scenario ở mục 2 đạt.
 - [ ] 7.2 Chạy verify của OpenSpec, xử lý hết mục CRITICAL; nhắc PIC chạy agent kiểm thử trên bản build của nhánh để lập `test-report.md`, người duyệt chéo duyệt báo cáo.
   Xác minh: verify không còn CRITICAL; `test-report.md` có bằng chứng cho từng scenario; PIC ghi sheet Kiểm thử, Daily và Tracking change.

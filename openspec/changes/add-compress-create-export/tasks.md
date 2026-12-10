@@ -32,12 +32,12 @@
 
 ## 5. Xuất trang PDF ra ảnh
 
-- [ ] 5.1 Kiểm chứng luồng xuất ảnh PNG/JPEG của `pdfcraft-ui-egui` (`ui-egui/tests/it/export.rs::export_dialogs_write_images_and_text`) với DPI tùy chọn, phạm vi trang và thư mục tiếng Việt trên Windows.
+- [ ] 5.1 Kiểm chứng luồng xuất ảnh PNG/JPEG của `pdfcraft-ui-egui` (`ui-egui/tests/it/export.rs::export_dialogs_write_images_and_text`) với DPI tùy chọn, phạm vi trang và thư mục tiếng Việt trên Windows và macOS.
   Xác minh: chạy `cargo test -p pdfcraft-ui-egui --test it export` pass và xuất trang 2–4 ở 150 DPI ra đúng 3 tệp PNG hợp lệ.
 
 ## 6. Hồi quy và nghiệm thu change
 
-- [ ] 6.1 Chạy toàn bộ bộ test (hồi quy), `cargo clippy` và `openspec validate --all --strict`.
+- [ ] 6.1 Chạy toàn bộ bộ test (hồi quy) trên Windows và macOS, `cargo clippy` và `openspec validate --all --strict`.
   Xác minh: tất cả lệnh đạt, không phát sinh lỗi hay cảnh báo mới; mọi test theo scenario ở mục 1 đạt.
 - [ ] 6.2 Chạy verify của OpenSpec, xử lý hết mục CRITICAL; nhắc PIC chạy agent kiểm thử trên bản build của nhánh để lập `test-report.md`, người duyệt chéo duyệt báo cáo.
   Xác minh: verify không còn CRITICAL; `test-report.md` có bằng chứng cho từng scenario; PIC ghi sheet Kiểm thử, Daily và Tracking change.

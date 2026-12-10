@@ -32,4 +32,4 @@ Upstream `pdfcraft` chưa có module AI (`parity/acrobat-features.toml` để `m
 ## Rủi ro và cách giảm thiểu (Risks / Trade-offs)
 
 - **[Rủi ro: PDF scan chưa có lớp chữ nên tìm kiếm từ khóa cục bộ không ra trang liên quan]** → **Giảm thiểu:** Kiểm tra tỷ lệ trang có chữ; nếu tài liệu toàn ảnh chưa có lớp text, thông báo rõ bằng tiếng Việt (và gợi ý tính năng OCR khi có ở Beta, hoặc cho người dùng tự chọn trang muốn hỏi).
-- **[Rủi ro: Rò rỉ API key hoặc lộ tài liệu mật lên cloud ngoài ý muốn]** → **Giảm thiểu:** Chỉ lưu key ở Windows Credential Manager; hiển thị rõ tên nhà cung cấp (Cloud vs. Local Ollama) và số trang sắp gửi trước khi gửi lần đầu trong phiên.
+- **[Rủi ro: Rò rỉ API key hoặc lộ tài liệu mật lên cloud ngoài ý muốn]** → **Giảm thiểu:** Chỉ lưu key ở kho bảo mật hệ điều hành (Windows Credential Manager, macOS Keychain); hiển thị rõ tên nhà cung cấp (Cloud vs. Local Ollama) và số trang sắp gửi trước khi gửi lần đầu trong phiên.

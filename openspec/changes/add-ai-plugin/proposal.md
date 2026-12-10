@@ -7,7 +7,7 @@
 ## Thay đổi chính (What Changes)
 
 - **Bổ sung tầng cấu hình Plug-in AI theo ADR-0012**:
-  - Hỗ trợ người dùng tự nhập API key (BYOK: Claude, OpenAI, Gemini…) lưu trong kho bảo mật cục bộ của hệ điều hành (Windows Credential Manager) hoặc cấu hình đầu cuối cục bộ (Ollama, LM Studio) chạy hoàn toàn offline.
+  - Hỗ trợ người dùng tự nhập API key (BYOK: Claude, OpenAI, Gemini…) lưu trong kho bảo mật cục bộ của hệ điều hành (Windows Credential Manager, macOS Keychain) hoặc cấu hình đầu cuối cục bộ (Ollama, LM Studio) chạy hoàn toàn offline.
   - **Không** có chức năng "Đăng nhập bằng Claude" (OAuth tài khoản Anthropic) và **không** tự động gửi dữ liệu tài liệu khi người dùng chưa yêu cầu.
 - **Bổ sung trợ lý tóm tắt & hỏi đáp tiếng Việt có trích dẫn trang (RAG cục bộ)**:
   - Trích xuất và tìm kiếm trên máy trước (tái sử dụng chuẩn hóa không dấu tiếng Việt từ `pdfcraft-render`) để chọn ra tối đa các trang liên quan nhất, **chỉ gửi các trang liên quan** (thay vì toàn bộ file PDF) tới nhà cung cấp AI đã chọn.

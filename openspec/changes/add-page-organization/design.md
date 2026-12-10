@@ -14,7 +14,7 @@
 
 **Không thuộc phạm vi:**
 - Chia sẻ/đồng bộ thư mục làm việc qua mạng.
-- Sửa kiến trúc rendering/spooler in ngoài phạm vi Windows 10/11 x64 ở MVP.
+- Sửa kiến trúc rendering/spooler in ngoài phạm vi Windows 10/11 x64 và macOS ở MVP.
 
 ## Các quyết định thiết kế sơ bộ (Decisions — chờ system design)
 

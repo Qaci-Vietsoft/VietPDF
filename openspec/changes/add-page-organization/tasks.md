@@ -11,7 +11,7 @@
 
 ## 2. Kiểm chứng Organize Pages, Gộp và Tách
 
-- [ ] 2.1 Chạy bộ test của `pdfcraft-organize` (`replace_pages_swaps_content_but_keeps_annotations`, `rotate_repeated_indices_accumulate_from_the_current_page_value`, `combine`, `split`) và bổ sung test tích hợp gộp bookmark đa cấp + tên tệp tiếng Việt trên Windows.
+- [ ] 2.1 Chạy bộ test của `pdfcraft-organize` (`replace_pages_swaps_content_but_keeps_annotations`, `rotate_repeated_indices_accumulate_from_the_current_page_value`, `combine`, `split`) và bổ sung test tích hợp gộp bookmark đa cấp + tên tệp tiếng Việt trên Windows và macOS.
   Xác minh: chạy `cargo test -p pdfcraft-organize` đạt 100% pass, gộp 3 PDF giữ đủ cây bookmark lồng nhau và tách 10 trang mỗi 3 trang cho 4 tệp (3, 3, 3, 1).
 - [ ] 2.2 Kiểm chứng Undo/Redo và giao diện lưới trang (`ui-egui` organize / combine workflows) với đường dẫn tiếng Việt.
   Xác minh: chạy `cargo test -p pdfcraft-ui-egui --test it` cho các test organize/combine đạt pass và Undo khôi phục nguyên trạng trang đã thay.
@@ -23,14 +23,14 @@
 
 ## 4. Kiểm chứng In và Lưu an toàn / Khôi phục
 
-- [ ] 4.1 Kiểm chứng hộp thoại in trên Windows (`ui-egui/tests/it/print.rs::paper_choice_survives_cancel_and_settings_restore`) và in thử tài liệu có tiếng Việt ra `Microsoft Print to PDF`.
-  Xác minh: test `paper_choice_survives_cancel_and_settings_restore` pass và bản PDF in ra hiển thị đúng dấu tiếng Việt.
-- [ ] 4.2 Kiểm chứng `save_bytes`, `check_save`, atomic save và crash recovery (`ui-egui/tests/it/recovery.rs::a_crashed_session_is_offered_and_recovered_unsaved`), đồng thời kiểm tra thư mục autosave tương thích `FECO_APP_DATA_DIR`.
+- [ ] 4.1 Kiểm chứng hộp thoại in trên Windows (`ui-egui/tests/it/print.rs::paper_choice_survives_cancel_and_settings_restore`) và in thử tài liệu có tiếng Việt ra `Microsoft Print to PDF` (Windows) và lưu thành PDF từ hộp thoại in (macOS).
+  Xác minh: test `paper_choice_survives_cancel_and_settings_restore` pass và bản PDF in ra trên cả hai hệ điều hành hiển thị đúng dấu tiếng Việt.
+- [ ] 4.2 Kiểm chứng `save_bytes`, `check_save`, atomic save và crash recovery (`ui-egui/tests/it/recovery.rs::a_crashed_session_is_offered_and_recovered_unsaved`), đồng thời kiểm tra thư mục autosave tương thích `FECO_APP_DATA_DIR` trên Windows và macOS.
   Xác minh: test `recovery` pass, giả lập lỗi ghi giữa chừng không làm hỏng tệp gốc 2 MB, và tắt đột ngột khôi phục đầy đủ chỉnh sửa khi mở lại.
 
 ## 5. Hồi quy và nghiệm thu change
 
-- [ ] 5.1 Chạy toàn bộ bộ test (hồi quy), `cargo clippy` và `openspec validate --all --strict`.
+- [ ] 5.1 Chạy toàn bộ bộ test (hồi quy) trên Windows và macOS, `cargo clippy` và `openspec validate --all --strict`.
   Xác minh: tất cả lệnh đạt, không phát sinh lỗi hay cảnh báo mới; mọi test theo scenario ở mục 1 đạt.
 - [ ] 5.2 Chạy verify của OpenSpec, xử lý hết mục CRITICAL; nhắc PIC chạy agent kiểm thử trên bản build của nhánh để lập `test-report.md`, người duyệt chéo duyệt báo cáo.
   Xác minh: verify không còn CRITICAL; `test-report.md` có bằng chứng cho từng scenario; PIC ghi sheet Kiểm thử, Daily và Tracking change.

@@ -22,12 +22,12 @@
 
 ### 1. Mở rộng pipeline `batch`
 - **Phương án sơ bộ:** Mở rộng `Recipe` trong `crates/automation/src/batch.rs` để hỗ trợ thêm tham số `target_bytes` cho bước `optimize` và chế độ gộp theo thư mục con / danh sách tệp, giữ nguyên các giới hạn an toàn (`MAX_ENTRIES`, `MAX_INPUT`, `write_atomic` không ghi đè đích).
-- **Chờ system design chốt:** Tên binary đóng gói trong `f-app.toml` (`vietpdf-cli.exe` đi kèm `bin/`) và định dạng báo cáo batch (JSON + tóm tắt tiếng Việt trên stdout/UI).
+- **Chờ system design chốt:** Tên binary đóng gói trong `f-app.toml` (`vietpdf-cli.exe` trên Windows, `vietpdf-cli` trong gói `.app` trên macOS) và định dạng báo cáo batch (JSON + tóm tắt tiếng Việt trên stdout/UI).
 
 ### 2. Ranh giới điều khiển cửa sổ UI qua MCP
 - **Phương án sơ bộ:** Giữ cơ chế opt-in qua cờ/Preferences và tôn trọng `--automation-read-root` / `--automation-write-root` (dựa trên `AutomationRoots` sẵn có), thay chuỗi nhắc `"ArtCraft Launcher › Settings › AI agents"` bằng thiết lập cục bộ của VietPDF / F-Launcher.
 
 ## Rủi ro và cách giảm thiểu (Risks / Trade-offs)
 
-- **[Rủi ro: Đường dẫn Windows có dấu tiếng Việt hoặc ký tự đặc biệt khi truyền qua đối số CLI / JSON-RPC]** → **Giảm thiểu:** Dùng UTF-8 chuẩn hóa qua `PathBuf`/`OsString` trên Windows và bổ sung test batch/MCP với tên thư mục và tệp tiếng Việt.
+- **[Rủi ro: Đường dẫn Windows có dấu tiếng Việt hoặc ký tự đặc biệt khi truyền qua đối số CLI / JSON-RPC]** → **Giảm thiểu:** Dùng UTF-8 chuẩn hóa qua `PathBuf`/`OsString` trên Windows, xử lý tên tệp dạng NFD trên macOS, và bổ sung test batch/MCP với tên thư mục và tệp tiếng Việt trên cả hai hệ điều hành.
 - **[Rủi ro: Tên tiếng Việt cho lỗi CLI làm gãy script tự động hóa]** → **Giảm thiểu:** Giữ nguyên mã lỗi/tên trường JSON Schema cho chế độ `--report` và MCP, chỉ Việt hóa phần thông báo tóm tắt hiển thị cho người dùng (`human-readable`).

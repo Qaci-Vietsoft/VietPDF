@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Bảo đảm giao diện VietPDF hiển thị tiếng Việt hoàn chỉnh và rõ dấu trên Windows 10/11 x64, vận hành offline hoàn toàn không kiểm tra cập nhật hay gửi telemetry lúc khởi động, và mang nhận diện thương hiệu VietPDF độc lập.
+Bảo đảm giao diện VietPDF hiển thị tiếng Việt hoàn chỉnh và rõ dấu trên Windows 10/11 x64 và macOS, vận hành offline hoàn toàn không kiểm tra cập nhật hay gửi telemetry lúc khởi động, và mang nhận diện thương hiệu VietPDF độc lập.
 
 ## ADDED Requirements
 
@@ -15,7 +15,7 @@ Hệ thống MUST cung cấp bản dịch tiếng Việt (`vi`) cho 100% khóa c
 - **THEN** số khóa giao diện còn thiếu bản dịch tiếng Việt là `0` (đạt 100% tổng khóa catalog) và mọi chuỗi có biến `{n}`, `{p}` giữ nguyên đúng tên placeholder.
 
 #### Scenario: Hiển thị đầy đủ bộ chữ tiếng Việt trên giao diện desktop
-- **GIVEN** ứng dụng đang mở trên Windows 10/11 x64 ở ngôn ngữ `vi`
+- **GIVEN** ứng dụng đang mở trên Windows 10/11 x64 hoặc macOS ở ngôn ngữ `vi`
 - **WHEN** người dùng mở menu, hộp thoại Cài đặt, thanh tìm kiếm và bảng Kết quả tìm kiếm
 - **THEN** tất cả các ký tự đặc thù tiếng Việt (`ă`, `â`, `đ`, `ê`, `ô`, `ơ`, `ư` và 5 dấu thanh) hiển thị nguyên vẹn bằng phông chữ giao diện đi kèm, có `0` ký tự bị thay bằng ô vuông (tofu).
 
@@ -23,7 +23,7 @@ Hệ thống MUST cung cấp bản dịch tiếng Việt (`vi`) cho 100% khóa c
 Hệ thống MUST tắt mặc định tính năng kiểm tra cập nhật tự động qua mạng khi khởi động và không gửi bất kỳ gói tin telemetry nào ra ngoài trong quá trình mở và đọc PDF.
 
 #### Scenario: Khởi động ứng dụng ở chế độ offline hoàn toàn
-- **GIVEN** cấu hình mặc định (lần chạy đầu tiên chưa có tùy chỉnh người dùng) trên máy Windows không có kết nối Internet
+- **GIVEN** cấu hình mặc định (lần chạy đầu tiên chưa có tùy chỉnh người dùng) trên máy Windows hoặc macOS không có kết nối Internet
 - **WHEN** người dùng khởi động VietPDF và mở một tệp PDF cục bộ trong vòng 10 giây
 - **THEN** ứng dụng khởi động thành công không hiển thị cảnh báo mất mạng, số yêu cầu mạng đi ra ngoài phát sinh là `0` và tùy chọn kiểm tra cập nhật khi khởi động ở trạng thái tắt (`false`).
 

@@ -7,12 +7,17 @@ Cung cấp trải nghiệm mở, hiển thị, điều hướng, thu phóng và 
 ## ADDED Requirements
 
 ### Requirement: Mở tệp PDF kể cả đường dẫn tiếng Việt
-Hệ thống MUST mở và hiển thị trang đầu tiên của tệp PDF hợp lệ từ đĩa cục bộ (bao gồm đường dẫn và tên tệp chứa ký tự tiếng Việt có dấu trên Windows 10/11 x64) mà không phụ thuộc kết nối mạng.
+Hệ thống MUST mở và hiển thị trang đầu tiên của tệp PDF hợp lệ từ đĩa cục bộ (bao gồm đường dẫn và tên tệp chứa ký tự tiếng Việt có dấu trên Windows 10/11 x64 và macOS) mà không phụ thuộc kết nối mạng.
 
 #### Scenario: Mở tệp PDF tên tiếng Việt trên Windows
 - **GIVEN** tệp `Tài liệu hướng dẫn (mẫu) — số 01.pdf` (dung lượng ≤ 20 MB) nằm trong thư mục có tên tiếng Việt trên ổ đĩa cục bộ
 - **WHEN** người dùng mở tệp bằng thao tác chọn tệp hoặc kéo thả vào cửa sổ ứng dụng
 - **THEN** trang đầu tiên hiển thị đầy đủ nội dung trong thời gian ≤ 1.500 ms, tên tệp trên thanh tab giữ nguyên dấu tiếng Việt đúng dạng Unicode và không phát sinh yêu cầu mạng.
+
+#### Scenario: Mở tệp tên tiếng Việt dạng tổ hợp (NFD) trên macOS
+- **GIVEN** tệp `Báo cáo tổng kết.pdf` nằm trong thư mục có tên tiếng Việt trên macOS, tên tệp do hệ thống lưu ở dạng Unicode tổ hợp (NFD)
+- **WHEN** người dùng mở tệp bằng thao tác chọn tệp, kéo thả vào cửa sổ ứng dụng hoặc mở từ Finder
+- **THEN** trang đầu tiên hiển thị đầy đủ nội dung, tên tệp trên thanh tab hiển thị đủ dấu không bị tách dấu, và mục Tệp gần đây mở lại được đúng tệp đó.
 
 #### Scenario: Từ chối tệp hỏng hoặc không phải PDF một cách an toàn
 - **GIVEN** một tệp có phần mở rộng `.pdf` nhưng nội dung bị cắt cụt hoặc sai cấu trúc header

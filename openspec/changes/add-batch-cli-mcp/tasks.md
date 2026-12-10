@@ -13,7 +13,7 @@
 
 - [ ] 2.1 Chạy bộ test baseline của `pdfcraft-automation` (`batch_recurses_preserves_paths_continues_errors_and_never_replaces_outputs`, `creating_and_reducing_through_tools`) và `pdfcraft-cli`.
   Xác minh: chạy `cargo test -p pdfcraft-automation -p pdfcraft-cli` đạt 100% pass.
-- [ ] 2.2 Bổ sung nén theo dung lượng mục tiêu và tác vụ gộp vào `batch` (`crates/automation/src/batch.rs`, `apps/pdfcraft-cli/src/batch.rs`), thêm thông báo tóm tắt tiếng Việt; kèm unit test và test đường dẫn tiếng Việt trên Windows.
+- [ ] 2.2 Bổ sung nén theo dung lượng mục tiêu và tác vụ gộp vào `batch` (`crates/automation/src/batch.rs`, `apps/pdfcraft-cli/src/batch.rs`), thêm thông báo tóm tắt tiếng Việt; kèm unit test và test đường dẫn tiếng Việt trên Windows và macOS.
   Xác minh: test xử lý thư mục 5 tệp (4 hợp lệ + 1 hỏng) có tên tiếng Việt cho ra đúng 4 tệp ở đích, giữ nguyên tệp gốc, không ghi đè tệp trùng tên có sẵn và in tổng kết `4 thành công, 1 lỗi`.
 - [ ] 2.3 Kiểm chứng bước `ocr` của `batch` (tham số `dpi`, `language`, `skip_text_pages`) với engine OCR được phép đóng gói, Việt hóa thông báo lỗi thiếu dữ liệu ngôn ngữ; kèm test tích hợp.
   Xác minh: test OCR thư mục 3 tệp scan tên tiếng Việt tạo lớp chữ tìm kiếm được, bỏ qua trang đã có chữ khi bật `skip_text_pages`, và báo lỗi tiếng Việt khi thiếu dữ liệu ngôn ngữ mà không ghi tệp kết quả.
@@ -25,7 +25,7 @@
 
 ## 4. Hồi quy và nghiệm thu change
 
-- [ ] 4.1 Chạy toàn bộ bộ test (hồi quy), `cargo clippy` và `openspec validate --all --strict`.
+- [ ] 4.1 Chạy toàn bộ bộ test (hồi quy) trên Windows và macOS, `cargo clippy` và `openspec validate --all --strict`.
   Xác minh: tất cả lệnh đạt, không phát sinh lỗi hay cảnh báo mới; mọi test theo scenario ở mục 1 đạt.
 - [ ] 4.2 Chạy verify của OpenSpec, xử lý hết mục CRITICAL; nhắc PIC chạy agent kiểm thử trên bản build của nhánh để lập `test-report.md`, người duyệt chéo duyệt báo cáo.
   Xác minh: verify không còn CRITICAL; `test-report.md` có bằng chứng cho từng scenario; PIC ghi sheet Kiểm thử, Daily và Tracking change.
