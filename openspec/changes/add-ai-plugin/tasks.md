@@ -1,21 +1,35 @@
 # Công việc triển khai (Tasks) — `add-ai-plugin`
 
-> **Lưu ý:** Chỉ triển khai sau khi tài liệu **system design** (đặc biệt ADR-0012 dùng chung cho VietSoft) được duyệt.
+> **Cổng G1:** chỉ apply sau khi proposal và delta spec được duyệt và `openspec validate add-ai-plugin --strict` đạt. `design.md` phải tuân theo ADR-0012 và chốt việc dùng `vs-ai-client` / Shield AI trước task 2.1.
+> Test theo scenario do agent kiểm thử viết ở phiên riêng (`docs/quy-trinh/mau/agent-kiem-thu.md`). Agent viết code không sửa, không xóa, không tắt các test đó.
+> VS-FEAT-01: PDF-24.1 · WBS 4.14 · Mốc M1 18/12/2026.
 
-## 1. Tầng cấu hình nhà cung cấp AI (BYOK & Local)
+## 1. Test theo scenario (agent kiểm thử, trước khi cài đặt)
 
-- [ ] 1.1 Tạo module/crate `pdfcraft-ai` (hoặc tích hợp crate AI dùng chung của VietSoft theo system design) hỗ trợ cấu hình BYOK (Claude, OpenAI, Gemini) và Local (Ollama, LM Studio), không chứa luồng OAuth hãng AI.
-  Xác minh: chạy unit test kiểm tra cấu hình và chuyển đổi payload request/response mock cho cả 4 loại adapter đạt 100% pass.
-- [ ] 1.2 Tích hợp lưu trữ API key bằng kho bảo mật hệ điều hành (Windows Credential Manager) và bảo đảm khởi chạy app / mở PDF không tự ý gọi mạng tới AI.
-  Xác minh: chạy test kiểm tra tệp cấu hình lưu trên đĩa không chứa chuỗi API key dạng rõ và số request mạng phát sinh khi mở PDF là `0`.
+- [ ] 1.1 Agent kiểm thử viết test tự động cho mọi `#### Scenario:` trong `specs/ai-provider-byok-local`, `specs/ai-local-rag-qa`; dùng máy chủ mock tại `127.0.0.1` thay cho nhà cung cấp AI thật, không dùng khóa API thật.
+  Xác minh: toàn bộ test mới chưa đạt (tính năng làm mới hoàn toàn). PIC đã đọc test.
 
-## 2. Bộ lọc trang cục bộ (Local RAG) và trích dẫn số trang
+## 2. Tầng cấu hình nhà cung cấp AI (BYOK & Local)
 
-- [ ] 2.1 Triển khai bộ chấm điểm/lọc trang cục bộ (hỗ trợ gập dấu tiếng Việt từ `pdfcraft-render`) giới hạn mặc định `≤ 5` trang liên quan cho mỗi câu hỏi, kèm phân tích thẻ trích dẫn `[Trang N]` từ phản hồi AI.
-  Xác minh: chạy unit test trên tài liệu mẫu 100 trang (chỉ trang 18 và 42 chứa từ khóa) xác nhận payload gửi đi chỉ gồm trang 18 và 42 (`≤ 5` trang) và parser trích xuất đúng số trang `[Trang 18]`.
-- [ ] 2.2 Kết nối bảng giao diện Trợ lý AI trong `pdfcraft-ui-egui` (nhập câu hỏi, nút Tóm tắt, trạng thái offline với Ollama, bấm trích dẫn nhảy trang) và cảnh báo khi tài liệu scan chưa có lớp chữ.
-  Xác minh: chạy integration test (với mock HTTP local server giả lập Ollama ở `127.0.0.1`) xác nhận trả lời tiếng Việt và bấm vào thẻ `[Trang 18]` đưa khung nhìn tới trang 18 trong ≤ 200 ms.
+- [ ] 2.1 Tạo module/crate `pdfcraft-ai` (hoặc tích hợp `vs-ai-client` của VietSoft theo `design.md`) hỗ trợ cấu hình BYOK (Claude, OpenAI, Gemini) và Local (Ollama, LM Studio), không chứa luồng OAuth hãng AI; kèm unit test.
+  Xác minh: unit test cấu hình và chuyển đổi payload request/response mock cho cả 4 loại adapter đạt 100% pass.
+- [ ] 2.2 Lưu API key bằng kho bảo mật hệ điều hành (Windows Credential Manager) và bảo đảm khởi chạy app / mở PDF không tự ý gọi mạng tới AI; kèm test.
+  Xác minh: tệp cấu hình trên đĩa không chứa chuỗi API key dạng rõ và số request mạng phát sinh khi mở PDF là `0`.
+
+## 3. Bộ lọc trang cục bộ (Local RAG) và trích dẫn số trang
+
+- [ ] 3.1 Triển khai bộ chấm điểm/lọc trang cục bộ (dùng gập dấu tiếng Việt từ `pdfcraft-render`) giới hạn mặc định `≤ 5` trang liên quan cho mỗi câu hỏi, kèm phân tích thẻ trích dẫn `[Trang N]`; kèm unit test.
+  Xác minh: unit test trên tài liệu mẫu 100 trang (chỉ trang 18 và 42 chứa từ khóa) xác nhận payload chỉ gồm trang 18 và 42 và parser trích đúng `[Trang 18]`.
+- [ ] 3.2 Kết nối bảng Trợ lý AI trong `pdfcraft-ui-egui` (nhập câu hỏi, nút Tóm tắt, trạng thái offline với Ollama, bấm trích dẫn nhảy trang, cảnh báo tài liệu scan chưa có lớp chữ); câu trả lời gắn nhãn "do AI tạo"; kèm test tích hợp.
+  Xác minh: test với mock Ollama ở `127.0.0.1` trả lời tiếng Việt và bấm `[Trang 18]` đưa khung nhìn tới trang 18 trong ≤ 200 ms.
+
+## 4. Hồi quy và nghiệm thu change
+
+- [ ] 4.1 Chạy toàn bộ bộ test (hồi quy), `cargo clippy`, `cargo deny check licenses` và `openspec validate --all --strict`.
+  Xác minh: tất cả lệnh đạt, không phát sinh lỗi hay cảnh báo mới; mọi test theo scenario ở mục 1 đạt.
+- [ ] 4.2 Chạy verify của OpenSpec, xử lý hết mục CRITICAL; nhắc PIC chạy agent kiểm thử trên bản build của nhánh để lập `test-report.md`, người duyệt chéo duyệt báo cáo.
+  Xác minh: verify không còn CRITICAL; `test-report.md` có bằng chứng cho từng scenario; PIC ghi sheet Kiểm thử, Daily và Tracking change.
 
 ## Workflow follow-up
 
-- Sau khi triển khai và chạy `/openspec-verify-change`, chạy `/openspec-archive-change` để cập nhật `openspec/specs/`.
+- Sau khi PR merge: chạy `/openspec-archive-change add-ai-plugin`, commit riêng và ghi ngày archive vào sheet Tracking change.

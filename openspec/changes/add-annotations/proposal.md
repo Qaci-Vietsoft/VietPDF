@@ -9,11 +9,20 @@ Người dùng Việt Nam thường xuyên đánh dấu tài liệu, ghi chú h�
 - **Kiểm chứng và chuẩn hóa công cụ chú thích MVP**: Highlight, gạch chân, gạch ngang, gạch sóng, sticky note, hộp chữ, hình khối (hình chữ nhật, elip, đường thẳng/mũi tên), nét vẽ tự do, bình luận theo luồng (trả lời, đánh dấu hoàn thành/trạng thái kiểm duyệt, khóa, ẩn), và lưu trực tiếp trong tệp PDF hoặc xuất/nhập XFDF (chia sẻ bậc S1 ở MVP).
 - **Bổ sung nhúng font tiếng Việt có dấu cho hộp chữ và chú thích văn bản**: thay thế việc phụ thuộc Helvetica WinAnsi bằng nhúng tập con font (subset TrueType/Type 0/Type 3 có `ToUnicode`) phủ đầy đủ tiếng Việt NFC/NFD, bảo đảm mở đúng nguyên văn ở Adobe Acrobat, Foxit, Edge và Chrome.
 - **Mở rộng danh sách chú thích với lọc và tìm kiếm không dấu**: hỗ trợ lọc theo trang/tác giả/loại/trạng thái và tìm kiếm không dấu tiếng Việt ngay trong bảng danh sách chú thích (kể cả nội dung trả lời).
-- *(Ngoài phạm vi MVP ở change này — dành cho Beta: con dấu tiếng Việt `"Đã duyệt"`, `"Đã xem"` và xuất tóm tắt chú thích nhiều bố cục.)*
+- **Chia sẻ bậc S1 (chú thích nằm trong file)**: người nhận mở tệp PDF hoặc nhập tệp XFDF là thấy đủ chú thích và luồng trả lời, không cần máy chủ.
 
-### Lưu ý lệch với WBS của PM (chờ người duyệt quyết định)
+### Không làm (Out of scope)
 
-- `VIETPDF_BRIEF.md` xếp nhóm Comment (hộp chữ có dấu, danh sách lọc không dấu, chia sẻ qua file S1) vào **MVP**, còn con dấu và xuất tóm tắt chú thích vào **Beta**. Trong khi đó WBS chia theo Wave 1 (22/01/2027) và Wave 2 (26/02/2027); người duyệt cần chốt liệu có gộp phần con dấu tiếng Việt (vốn có chung bài toán nhúng font và đã có nền `comment.stamps-*` trong upstream) lên sớm hay giữ ở Beta.
+- Con dấu mẫu tiếng Việt "Đã duyệt", "Đã xem", dấu riêng (PDF-02.2, đợt Beta).
+- Xuất tóm tắt chú thích (phần sau của PDF-02.3, đợt Beta).
+- Bình luận chung qua máy chủ (phần sau của PDF-26.1, đợt Beta).
+
+## Liên kết
+
+- App: VietPDF. Tab VS-FEAT-01: Comment, Chia sẻ.
+- Dòng VS-FEAT-01: PDF-02.1 (Sticky note, Highlight, Underline, Strikethrough, Text box, Drawing, Shapes; hộp chữ nhúng font có dấu · C+V · MVP · Must), PDF-02.3 (Danh sách chú thích, lọc, tìm không dấu · C+V · MVP · Must), PDF-26.1 (Chia sẻ: chú thích trong file S1 · M · MVP · Must).
+- Nhóm việc WBS: 4.3 Comment (2 ngày công), 4.16 Chia sẻ (2 ngày công). Mốc: M1 · 18/12/2026.
+- ADR liên quan: không có. Dùng chung giải pháp nhúng font tiếng Việt với `add-forms-security`.
 
 ## Năng lực (Capabilities)
 

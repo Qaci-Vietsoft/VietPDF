@@ -1,19 +1,35 @@
 # Công việc triển khai (Tasks) — `add-batch-cli-mcp`
 
-> **Lưu ý:** Chỉ triển khai sau khi tài liệu **system design** (gồm tên binary CLI trong gói F-Eco và cấu hình công tắc MCP) được duyệt.
+> **Cổng G1:** chỉ apply sau khi proposal và delta spec được duyệt và `openspec validate add-batch-cli-mcp --strict` đạt.
+> Test theo scenario do agent kiểm thử viết ở phiên riêng (`docs/quy-trinh/mau/agent-kiem-thu.md`). Agent viết code không sửa, không xóa, không tắt các test đó.
+> VS-FEAT-01: PDF-23.1 · WBS 4.13 · Mốc M1 18/12/2026.
 
-## 1. Kiểm chứng và mở rộng xử lý hàng loạt (`batch`)
+## 1. Test theo scenario (agent kiểm thử, trước khi cài đặt)
 
-- [ ] 1.1 Chạy bộ test baseline của `pdfcraft-automation` (`batch_recurses_preserves_paths_continues_errors_and_never_replaces_outputs`, `creating_and_reducing_through_tools`) và `pdfcraft-cli`.
+- [ ] 1.1 Agent kiểm thử viết test tự động cho mọi `#### Scenario:` trong `specs/cli-batch-processing`, `specs/mcp-agent-bridge`; tên test nhắc tên scenario.
+  Xác minh: scenario phần làm mới (nén theo mục tiêu, thông báo tiếng Việt) chưa đạt; scenario đã có sẵn trong upstream (đệ quy, không ghi đè, OCR, MCP stdio, giới hạn thư mục) đạt ngay và được ghi chú trong `test-report.md`. PIC đã đọc test.
+
+## 2. Kiểm chứng và mở rộng xử lý hàng loạt (`batch`)
+
+- [ ] 2.1 Chạy bộ test baseline của `pdfcraft-automation` (`batch_recurses_preserves_paths_continues_errors_and_never_replaces_outputs`, `creating_and_reducing_through_tools`) và `pdfcraft-cli`.
   Xác minh: chạy `cargo test -p pdfcraft-automation -p pdfcraft-cli` đạt 100% pass.
-- [ ] 1.2 Bổ sung hỗ trợ nén theo dung lượng mục tiêu và tác vụ gộp vào `batch` (`crates/automation/src/batch.rs` và `apps/pdfcraft-cli/src/batch.rs`), thêm thông báo tóm tắt tiếng Việt và test đường dẫn tiếng Việt trên Windows.
-  Xác minh: chạy test mới xử lý thư mục 5 tệp (4 hợp lệ + 1 hỏng) có tên tiếng Việt cho ra đúng 4 tệp ở đích, giữ nguyên tệp gốc, không ghi đè tệp trùng tên có sẵn và in tổng kết `4 thành công, 1 lỗi`.
+- [ ] 2.2 Bổ sung nén theo dung lượng mục tiêu và tác vụ gộp vào `batch` (`crates/automation/src/batch.rs`, `apps/pdfcraft-cli/src/batch.rs`), thêm thông báo tóm tắt tiếng Việt; kèm unit test và test đường dẫn tiếng Việt trên Windows.
+  Xác minh: test xử lý thư mục 5 tệp (4 hợp lệ + 1 hỏng) có tên tiếng Việt cho ra đúng 4 tệp ở đích, giữ nguyên tệp gốc, không ghi đè tệp trùng tên có sẵn và in tổng kết `4 thành công, 1 lỗi`.
+- [ ] 2.3 Kiểm chứng bước `ocr` của `batch` (tham số `dpi`, `language`, `skip_text_pages`) với engine OCR được phép đóng gói, Việt hóa thông báo lỗi thiếu dữ liệu ngôn ngữ; kèm test tích hợp.
+  Xác minh: test OCR thư mục 3 tệp scan tên tiếng Việt tạo lớp chữ tìm kiếm được, bỏ qua trang đã có chữ khi bật `skip_text_pages`, và báo lỗi tiếng Việt khi thiếu dữ liệu ngôn ngữ mà không ghi tệp kết quả.
 
-## 2. Kiểm chứng cổng MCP và phân quyền thư mục
+## 3. Kiểm chứng cổng MCP và phân quyền thư mục
 
-- [ ] 2.1 Chạy test baseline MCP (`mcp_session_over_stdio`), kiểm chứng `text_find` qua MCP tìm được tiếng Việt không dấu, kiểm chứng cô lập `--automation-read-root` / `--automation-write-root` và gỡ tham chiếu `"ArtCraft Launcher"` trong UI Preferences.
+- [ ] 3.1 Chạy test baseline MCP (`mcp_session_over_stdio`), kiểm chứng `text_find` qua MCP tìm được tiếng Việt không dấu, kiểm chứng cô lập `--automation-read-root` / `--automation-write-root` và gỡ tham chiếu `"ArtCraft Launcher"` trong UI Preferences.
   Xác minh: chạy `cargo test -p pdfcraft-automation --all-features` đạt 100% pass; phiên MCP từ chối truy cập tệp ngoài `read-root` (trả `isError: true`) và thoát mã `0` khi đóng `stdin`.
+
+## 4. Hồi quy và nghiệm thu change
+
+- [ ] 4.1 Chạy toàn bộ bộ test (hồi quy), `cargo clippy` và `openspec validate --all --strict`.
+  Xác minh: tất cả lệnh đạt, không phát sinh lỗi hay cảnh báo mới; mọi test theo scenario ở mục 1 đạt.
+- [ ] 4.2 Chạy verify của OpenSpec, xử lý hết mục CRITICAL; nhắc PIC chạy agent kiểm thử trên bản build của nhánh để lập `test-report.md`, người duyệt chéo duyệt báo cáo.
+  Xác minh: verify không còn CRITICAL; `test-report.md` có bằng chứng cho từng scenario; PIC ghi sheet Kiểm thử, Daily và Tracking change.
 
 ## Workflow follow-up
 
-- Sau khi triển khai và chạy `/openspec-verify-change`, chạy `/openspec-archive-change` để cập nhật `openspec/specs/`.
+- Sau khi PR merge: chạy `/openspec-archive-change add-batch-cli-mcp`, commit riêng và ghi ngày archive vào sheet Tracking change.

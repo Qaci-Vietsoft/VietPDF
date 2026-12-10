@@ -1,32 +1,23 @@
 schema: spec-driven
-
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
-
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+context: |
+  App: VietPDF, thuộc bộ VietSoft (Viet Dragon AI 2027). PIC: Trinm94 (Nguyễn Minh Trí).
+  Nền upstream: storytold/pdfcraft (Rust, MIT OR Apache-2.0), commit bc6ae04; kết quả khảo sát ở docs/upstream-audit.md.
+  Stack: Rust, egui/eframe + wgpu (desktop Windows và macOS); AI qua thư viện vs-ai-client; cổng MCP.
+  Danh mục tính năng và đợt: sheet VS-FEAT-01, tab VietPDF (mã PDF-xx.x). Kế hoạch: Vietsoft_WBS_Timeline, nhóm việc 4.x, mốc M1 18/12/2026.
+  Dữ liệu người dùng ở lại trên máy; chỉ gọi AI đám mây khi dữ liệu đã qua Shield AI.
+  Thao tác do AI thực hiện phải hoàn tác được và gắn nhãn "do AI tạo".
+  Giao diện theo design system VietSoft (token màu, font Be Vietnam Pro, khung app chung); không dùng tên, logo ArtCraft hay Craft Anything.
+  Tuân theo các ADR trong docs/adr/ (Plug-in AI: ADR-0012).
+  Quy trình nhóm: docs/quy-trinh/ (knowledge base quy trình VietSoft).
+rules:
+  proposal:
+    - Ghi tab và dòng VS-FEAT-01, mã nhóm việc WBS
+    - Ghi rõ phần không làm
+  specs:
+    - Nội dung tiếng Việt; giữ từ khóa Requirement, Scenario, SHALL, MUST, GIVEN, WHEN, THEN
+    - Mỗi requirement một hành vi; có scenario cho trường hợp biên và trường hợp lỗi
+  tasks:
+    - Test theo scenario do agent kiểm thử viết từ spec; tasks không gồm việc sửa các test đó
+    - Có việc viết unit test và test tích hợp cho phần cài đặt
+    - Có việc chạy toàn bộ bộ test (hồi quy) trước khi báo xong
+    - Không việc nào quá 1 ngày

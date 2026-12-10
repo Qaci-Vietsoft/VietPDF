@@ -13,9 +13,24 @@
   - Trích xuất và tìm kiếm trên máy trước (tái sử dụng chuẩn hóa không dấu tiếng Việt từ `pdfcraft-render`) để chọn ra tối đa các trang liên quan nhất, **chỉ gửi các trang liên quan** (thay vì toàn bộ file PDF) tới nhà cung cấp AI đã chọn.
   - Trả lời bằng tiếng Việt kèm liên kết số trang chính xác; bấm vào số trang trong câu trả lời sẽ cuộn ngay tới trang tương ứng trong khung xem.
 
-### Lưu ý lệch với WBS của PM (chờ người duyệt quyết định)
+- **Cho agent bên ngoài điều khiển qua cổng MCP**: Plug-in AI nối với VietPDF qua cổng MCP của upstream (theo PDF-24.1); phần cổng MCP đặc tả ở `add-batch-cli-mcp`.
 
-- `VIETPDF_BRIEF.md` (mục 5) ghi nhận rõ: file `Vietsoft_WBS_Timeline` **chưa có Plug-in AI**, trong khi brief đặt Plug-in AI vào **MVP** theo ADR-0012 của VietSoft. Người duyệt cần xác nhận đưa Plug-in AI vào Wave 1/Wave 2 hay tách thành module plug-in độc lập để không làm chậm nhóm Xem/Chú thích/Lưu cơ bản.
+### Không làm (Out of scope)
+
+- Đăng nhập bằng tài khoản hãng AI (OAuth), theo ADR-0012.
+- AI nêu điều khoản thay đổi giữa hai bản hợp đồng (thuộc Compare Files, PDF-20.1, đợt GA).
+- Hỏi đáp trên PDF scan chưa có lớp chữ (cần OCR tiếng Việt, PDF-15.1, đợt Beta); MVP chỉ cảnh báo.
+
+### Điểm cần người duyệt chốt
+
+- Dùng thư viện AI dùng chung `vs-ai-client` của VietSoft hay adapter riêng; cách gửi dữ liệu qua Shield AI trước khi gọi AI đám mây.
+
+## Liên kết
+
+- App: VietPDF. Tab VS-FEAT-01: AI Assistant.
+- Dòng VS-FEAT-01: PDF-24.1 (Tóm tắt, hỏi đáp có dẫn trang; tìm trên máy trước rồi chỉ gửi trang liên quan; nối qua cổng MCP · M · MVP · Must).
+- Nhóm việc WBS: 4.14 AI Assistant (2 ngày công). Mốc: M1 · 18/12/2026.
+- ADR liên quan: ADR-0012 (Plug-in AI: BYOK, mô hình trên máy, không OAuth hãng).
 
 ## Năng lực (Capabilities)
 

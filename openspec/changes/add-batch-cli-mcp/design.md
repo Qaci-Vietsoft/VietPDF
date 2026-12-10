@@ -11,10 +11,11 @@
 **Mục tiêu:**
 - Tái sử dụng kiến trúc headless của `pdfcraft-automation` và `pdfcraft-cli` để giữ một nguồn chân lý (single tool table) cho cả CLI `run`, `batch` và MCP server.
 - Bổ sung bước gộp (`combine`) và nén theo mục tiêu dung lượng (`target_bytes` từ `add-compress-create-export`) vào pipeline `batch`.
+- Kiểm chứng và Việt hóa bước `ocr` sẵn có của `batch` (`crates/automation/src/batch.rs`, tham số `dpi`, `language`, `skip_text_pages`), dùng engine OCR mà bản phát hành được phép đóng gói.
 - Thay thế mọi tham chiếu `"ArtCraft Launcher"` trong hướng dẫn MCP/UI Preferences bằng tên F-Launcher / VietPDF.
 
 **Không thuộc phạm vi:**
-- Kích hoạt bước OCR tiếng Việt `vie` trong batch ở MVP (chờ change Beta `add-ocr-vi`).
+- Gói dữ liệu OCR tiếng Việt `vie` và đo độ chính xác trên văn bản Việt (chờ change Beta `add-ocr-vi`, PDF-15.1).
 - Cung cấp MCP qua HTTP/WebSocket từ xa (chỉ dùng stdio cục bộ ở MVP để đảm bảo an toàn offline).
 
 ## Các quyết định thiết kế sơ bộ (Decisions — chờ system design)

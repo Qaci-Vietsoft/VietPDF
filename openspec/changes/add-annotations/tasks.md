@@ -1,29 +1,38 @@
 # Công việc triển khai (Tasks) — `add-annotations`
 
-> **Lưu ý:** Chỉ triển khai sau khi tài liệu **system design** (đặc biệt phần nhúng font tiếng Việt dùng chung) được duyệt.
+> **Cổng G1:** chỉ apply sau khi proposal và delta spec được duyệt và `openspec validate add-annotations --strict` đạt. Phần nhúng font tiếng Việt dùng chung với `add-forms-security`: chốt họ font trong `design.md` trước khi cài đặt.
+> Test theo scenario do agent kiểm thử viết ở phiên riêng (`docs/quy-trinh/mau/agent-kiem-thu.md`). Agent viết code không sửa, không xóa, không tắt các test đó.
+> VS-FEAT-01: PDF-02.1, PDF-02.3, PDF-26.1 · WBS 4.3, 4.16 · Mốc M1 18/12/2026.
 
-## 1. Kiểm chứng baseline chú thích và XFDF
+## 1. Test theo scenario (agent kiểm thử, trước khi cài đặt)
 
-- [ ] 1.1 Cập nhật `design.md` theo ADR font tiếng Việt đã chốt và chạy bộ test baseline của `pdfcraft-annot`, `pdfcraft-xfdf` và UI comments.
-  Xác minh: chạy `cargo test -p pdfcraft-annot -p pdfcraft-xfdf` và `cargo test -p pdfcraft-ui-egui --test it comments` đạt 100% pass.
+- [ ] 1.1 Agent kiểm thử viết test tự động cho mọi `#### Scenario:` trong `specs/pdf-annotations`, `specs/annotation-vietnamese-font`, `specs/comment-panel-search-vi`; tên test nhắc tên scenario.
+  Xác minh: scenario phần làm mới (hộp chữ nhúng font Việt, tìm không dấu trong bảng chú thích) chưa đạt; scenario đã có sẵn trong upstream (tạo chú thích, luồng trả lời, XFDF) đạt ngay và được ghi chú trong `test-report.md`. PIC đã đọc test.
 
-## 2. Nhúng font tiếng Việt cho hộp chữ và chú thích văn bản
+## 2. Kiểm chứng baseline chú thích, XFDF và chia sẻ S1
 
-- [ ] 2.1 Mở rộng `pdfcraft-fonts` và `crates/annot/src/appearance.rs` để nhúng tập con font tiếng Việt có dấu (kèm `ToUnicode` và đo kích thước/ngắt dòng chính xác) thay cho fallback WinAnsi gây lỗi dấu.
-  Xác minh: chạy unit test mới trong `crates/annot/src/tests.rs` tạo hộp chữ `"Đề nghị chỉnh sửa — Phương án (đợt 1)"`, kiểm tra stream `/AP /N` có font nhúng, không có ký tự `?` và văn bản trích xuất lại khớp 100% NFC.
-- [ ] 2.2 Kiểm thử tương thích hiển thị hộp chữ tiếng Việt giữa bản dựng trên VietPDF và trình đọc chuẩn (hoặc trình kiểm tra render `pdfcraft-render`).
-  Xác minh: render lại trang vừa lưu bằng `pdfcraft-render` và mở kiểm tra trực quan (hoặc snapshot test) không mất dấu, không tràn khung.
+- [ ] 2.1 Chạy bộ test baseline của `pdfcraft-annot`, `pdfcraft-xfdf` và UI comments; bổ sung test tích hợp lưu PDF có luồng trả lời tiếng Việt rồi mở lại, và xuất/nhập XFDF giữa hai tệp (chia sẻ S1).
+  Xác minh: chạy `cargo test -p pdfcraft-annot -p pdfcraft-xfdf` và `cargo test -p pdfcraft-ui-egui --test it comments` đạt 100% pass; tệp nhận XFDF hiển thị đủ chú thích và trả lời có dấu.
 
-## 3. Lọc và tìm kiếm không dấu trong bảng Chú thích
+## 3. Nhúng font tiếng Việt cho hộp chữ và chú thích văn bản
 
-- [ ] 3.1 Tích hợp hàm gập dấu tiếng Việt vào ô tìm kiếm của bảng Chú thích (`crates/ui-egui/src/tools/comments/`) để tìm không dấu trên nội dung, bình luận trả lời và tác giả; giữ nguyên bộ lọc theo loại/trạng thái.
-  Xác minh: chạy integration test UI kiểm tra tìm `"phuong an du phong"` ra bình luận `"Đã kiểm tra phương án dự phòng"` và lọc theo loại/trạng thái trả về đúng số lượng.
+- [ ] 3.1 Mở rộng `pdfcraft-fonts` và `crates/annot/src/appearance.rs` để nhúng tập con font tiếng Việt có dấu (kèm `ToUnicode` và đo kích thước/ngắt dòng chính xác) thay cho fallback WinAnsi gây lỗi dấu; kèm unit test.
+  Xác minh: unit test mới trong `crates/annot/src/tests.rs` tạo hộp chữ `"Đề nghị chỉnh sửa — Phương án (đợt 1)"`, kiểm tra stream `/AP /N` có font nhúng, không có ký tự `?` và văn bản trích xuất lại khớp 100% NFC.
+- [ ] 3.2 Kiểm thử tương thích hiển thị hộp chữ tiếng Việt giữa bản dựng trên VietPDF và trình đọc khác (Acrobat Reader, Edge hoặc Chrome).
+  Xác minh: render lại trang vừa lưu bằng `pdfcraft-render` (snapshot test) không mất dấu, không tràn khung; ảnh chụp mở ở trình đọc khác lưu làm bằng chứng.
 
-## 4. Kiểm tra tích hợp
+## 4. Lọc và tìm kiếm không dấu trong bảng Chú thích
 
-- [ ] 4.1 Chạy `cargo test -p pdfcraft-annot -p pdfcraft-render -p pdfcraft-ui-egui` và kiểm tra lưu/mở lại PDF có bình luận theo luồng + xuất/nhập XFDF tiếng Việt.
-  Xác minh: toàn bộ test suite nhóm chú thích pass 100% và không phát sinh cảnh báo `clippy` mới.
+- [ ] 4.1 Tích hợp hàm gập dấu tiếng Việt (dùng chung với `add-viewing-search-vi`) vào ô tìm kiếm của bảng Chú thích (`crates/ui-egui/src/tools/comments/`) để tìm không dấu trên nội dung, trả lời và tác giả; giữ nguyên bộ lọc theo trang/tác giả/loại/trạng thái; kèm test tích hợp.
+  Xác minh: test tìm `"phuong an du phong"` ra bình luận `"Đã kiểm tra phương án dự phòng"` và lọc theo loại/trạng thái trả về đúng số lượng.
+
+## 5. Hồi quy và nghiệm thu change
+
+- [ ] 5.1 Chạy toàn bộ bộ test (hồi quy), `cargo clippy` và `openspec validate --all --strict`.
+  Xác minh: tất cả lệnh đạt, không phát sinh lỗi hay cảnh báo mới; mọi test theo scenario ở mục 1 đạt.
+- [ ] 5.2 Chạy verify của OpenSpec, xử lý hết mục CRITICAL; nhắc PIC chạy agent kiểm thử trên bản build của nhánh để lập `test-report.md`, người duyệt chéo duyệt báo cáo.
+  Xác minh: verify không còn CRITICAL; `test-report.md` có bằng chứng cho từng scenario; PIC ghi sheet Kiểm thử, Daily và Tracking change.
 
 ## Workflow follow-up
 
-- Sau khi triển khai và chạy `/openspec-verify-change`, chạy `/openspec-archive-change` để cập nhật `openspec/specs/`.
+- Sau khi PR merge: chạy `/openspec-archive-change add-annotations`, commit riêng và ghi ngày archive vào sheet Tracking change.

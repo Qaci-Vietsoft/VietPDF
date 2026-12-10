@@ -10,9 +10,21 @@ Quản lý cấu trúc tài liệu (xoay, xóa, chèn, trích, tách, thay trang
 - **Quản lý Layer, File đính kèm và Thuộc tính tài liệu**: bật/tắt layer (OCG), mở/trích xuất/thêm/xóa file đính kèm (hỗ trợ tên tiếng Việt) và xem/sửa metadata tài liệu (Title, Author, Subject, Keywords có dấu tiếng Việt).
 - **In và Lưu an toàn**: in PDF qua hộp thoại hệ thống Windows giữ cấu hình trang in; lưu tăng dần (incremental save), ghi tệp nguyên tử kèm kiểm tra mở lại trước khi thay tệp gốc, tự lưu định kỳ mỗi phút và khôi phục bản chưa lưu khi ứng dụng tắt đột ngột.
 
-### Lưu ý lệch với WBS của PM (chờ người duyệt quyết định)
+### Không làm (Out of scope)
 
-- Nhóm tổ chức trang, lớp, đính kèm, in và lưu an toàn đều thuộc nhóm cốt lõi MVP / Wave 1. Riêng xử lý xung đột tên trường form khi gộp hai PDF có trường trùng tên và hiển thị thông báo lỗi/tiêu đề tiếng Việt trên hộp thoại in Windows cần được kiểm chứng thực tế trên bản dựng Windows 10/11 x64.
+- Sửa chữ, thay ảnh, watermark, header/footer (PDF-07.1, đợt Beta).
+- Bates numbering (không ưu tiên).
+
+### Điểm cần kiểm chứng
+
+- Xử lý xung đột tên trường form khi gộp hai PDF có trường trùng tên, và tiêu đề/thông báo tiếng Việt trên hộp thoại in Windows: kiểm chứng trên bản dựng Windows 10/11 x64.
+
+## Liên kết
+
+- App: VietPDF. Tab VS-FEAT-01: Organize Pages, Layers/Attachments, Print, Save.
+- Dòng VS-FEAT-01: PDF-03.1 (Insert, Delete, Extract, Rotate, Split, Reorder, Replace; Combine Files · C · MVP · Must), PDF-10.1 (Layers, file đính kèm, thuộc tính tài liệu · C · MVP · Must), PDF-17.1 (Print, Page setup · C · MVP · Must), PDF-18.1 (Lưu, tự lưu, khôi phục · C · MVP · Must).
+- Nhóm việc WBS: 4.4 Organize Pages (0,25), 4.9 Layers, Attachments (0,25), 4.11 Print (0,25), 4.12 Save (0,25 ngày công). Mốc: M1 · 18/12/2026.
+- ADR liên quan: không có.
 
 ## Năng lực (Capabilities)
 

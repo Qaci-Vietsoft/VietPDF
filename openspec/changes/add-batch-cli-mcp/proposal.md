@@ -7,20 +7,31 @@ Người dùng nâng cao, văn phòng hành chính và các AI agent (như Claud
 ## Thay đổi chính (What Changes)
 
 - **Hoàn thiện CLI và xử lý hàng loạt cho cả thư mục (`pdfcraft-cli` / `pdfcraft-automation`)**:
-  - Hỗ trợ xử lý đệ quy cả thư mục đầu vào (gộp theo thư mục/danh sách, nén hàng loạt theo cấu hình hoặc dung lượng mục tiêu, và giữ điểm nối cho bước OCR sẽ bật ở Beta).
+  - Hỗ trợ xử lý đệ quy cả thư mục đầu vào (gộp theo thư mục/danh sách, nén hàng loạt theo cấu hình hoặc dung lượng mục tiêu, và OCR hàng loạt tạo lớp chữ ẩn bằng engine OCR sẵn có của upstream — bước `ocr` trong `batch`).
   - Bảo đảm đọc/ghi ổn định đường dẫn và tên tệp tiếng Việt trên Windows, giữ nguyên cấu trúc thư mục con đầu ra, không bao giờ ghi đè tệp gốc hoặc tệp đích đang tồn tại khi chạy batch, và tiếp tục xử lý các tệp khác kèm báo cáo tổng kết tiếng Việt khi có tệp hỏng.
 - **Chuẩn hóa cổng MCP cho agent (`pdfcraft-cli mcp`)**:
   - Cung cấp máy chủ MCP qua stdio JSON-RPC 2.0 (chế độ opt-in, không tự mở cổng mạng), giới hạn phạm vi đọc/ghi theo thư mục được cấp phép (`--automation-read-root` / `--automation-write-root`), giữ nguyên command id và JSON Schema tiếng Anh cho agent nhưng Việt hóa nhãn mô tả/thông báo hiển thị tới người dùng Việt Nam khi kết nối cửa sổ UI.
 
-### Lưu ý lệch với WBS của PM (chờ người duyệt quyết định)
+### Không làm (Out of scope)
 
-- `VIETPDF_BRIEF.md` xếp Xử lý hàng loạt (CLI, MCP server) ở **MVP** làm nền tảng cho định hướng Agentic AI của VietSoft, trong khi WBS của PM chưa tách riêng dòng CLI/MCP và chưa có Plug-in AI. Ngoài ra bước OCR hàng loạt trong lệnh `batch` sẽ chỉ kích hoạt đầy đủ sau khi có gói OCR tiếng Việt ở **Beta** (ở MVP lệnh `batch` tập trung gộp, nén, chuyển đổi ảnh → PDF).
+- Gói dữ liệu OCR tiếng Việt (`vie`), đóng gói chạy offline và đo độ chính xác trên văn bản Việt (PDF-15.1, đợt Beta). Ở MVP, bước OCR hàng loạt dùng engine và ngôn ngữ đang có trong upstream; khi gói `vie` có ở Beta thì `batch` dùng được ngay qua tham số ngôn ngữ.
+
+### Điểm cần người duyệt chốt
+
+- Giấy phép model OCR mặc định của upstream (`ocrs`, CC-BY-SA-4.0) khi đóng gói phát hành qua Viet Dragon AI; nếu không được phép thì bước OCR dùng engine Tesseract tùy chọn.
+
+## Liên kết
+
+- App: VietPDF. Tab VS-FEAT-01: Action Wizard.
+- Dòng VS-FEAT-01: PDF-23.1 (Xử lý hàng loạt cho cả thư mục: gộp, nén, OCR; Việt hóa thông báo; CLI, MCP server · C+V · MVP · Must).
+- Nhóm việc WBS: 4.13 Action Wizard (1 ngày công). Mốc: M1 · 18/12/2026.
+- ADR liên quan: không có.
 
 ## Năng lực (Capabilities)
 
 ### Năng lực mới (New Capabilities)
 
-- `cli-batch-processing`: Thực thi tác vụ CLI và xử lý hàng loạt cả thư mục (gộp, nén, chuyển đổi) hỗ trợ đường dẫn tiếng Việt, an toàn dữ liệu và xuất báo cáo kết quả.
+- `cli-batch-processing`: Thực thi tác vụ CLI và xử lý hàng loạt cả thư mục (gộp, nén, OCR, chuyển đổi) hỗ trợ đường dẫn tiếng Việt, an toàn dữ liệu và xuất báo cáo kết quả.
 - `mcp-agent-bridge`: Cung cấp cổng MCP (stdio JSON-RPC 2.0) cho phép agent bên ngoài đọc, tìm và thao tác tài liệu có kiểm soát phạm vi thư mục đọc/ghi.
 
 ### Năng lực sửa đổi (Modified Capabilities)

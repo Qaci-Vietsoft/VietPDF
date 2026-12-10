@@ -11,10 +11,12 @@
 **Mục tiêu:**
 - Dùng chung giải pháp nhúng font tiếng Việt (`pdfcraft-fonts`) từ change `add-annotations` cho `crates/forms/src/appearance.rs`.
 - Kiểm chứng mật khẩu tiếng Việt với chuẩn hóa NFC/SASLprep theo ISO 32000-2 (AES-256).
+- Tái sử dụng chữ ký hình ảnh và initials sẵn có của upstream (`CustomStamp` tên `Signature`/`Initials`, `/Name /PCCustomSignature`, `/PCCustomInitials` trong `crates/annot/src/create.rs`, `lookup.rs`); chữ ký gõ tên dùng bộ nhúng font tiếng Việt dùng chung để không mất dấu.
 - Đảo mặc định `js_off = true`, không dựng XFA động ở MVP và bổ sung cờ phát hiện + thanh thông báo trên `ui-egui`.
 
 **Không thuộc phạm vi:**
-- Tạo trường form mới (`Prepare Form` tuy có sẵn một phần trong upstream nhưng brief xếp GA).
+- Tạo trường form mới (`Prepare Form` tuy có sẵn một phần trong upstream nhưng VS-FEAT-01 xếp GA).
+- Ký số bằng chứng thư (PDF-11.1, Beta).
 - Chạy JavaScript có hỏi trong sandbox ở MVP (dành cho GA).
 
 ## Các quyết định thiết kế sơ bộ (Decisions — chờ system design)

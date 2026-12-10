@@ -14,10 +14,22 @@ VietPDF cần hoàn thiện trải nghiệm đọc PDF cơ bản trên desktop W
   - Tắt mặc định kiểm tra cập nhật qua GitHub khi khởi động (`update_check_at_start`) để tuân thủ ràng buộc offline và nhường cơ chế cập nhật cho F-Launcher.
   - Gỡ bỏ thương hiệu ArtCraft (tên, logo SVG, liên kết cộng đồng Discord trên thanh tiêu đề và hộp thoại Giới thiệu) theo yêu cầu của `docs/brand/LICENSE-brand.txt`, thay bằng nhận diện VietPDF.
 
-### Lưu ý lệch với WBS của PM (chờ người duyệt quyết định)
+### Không làm (Out of scope)
 
-- Tài liệu `VIETPDF_BRIEF.md` (mục 5) ghi nhận sự khác biệt giữa roadmap trong brief (`MVP` → `Beta` → `GA`) và file `Vietsoft_WBS_Timeline` (`Wave 1 = 22/01/2027`, `Wave 2 = 26/02/2027`, đặt ký số là Must/Wave 1 và chưa có Plug-in AI).
-- Change `add-viewing-search-vi` thuộc nhóm chức năng đọc/xem nền tảng nên cần ở đợt đầu theo cả hai lộ trình; tuy nhiên **cơ chế cập nhật** (F-Launcher thay cho `craft-update`) và **chiến lược fork/đồng bộ `craft-i18n`** (fork riêng hay gửi PR ngược về `storytold/craft-i18n`) cần người duyệt chốt trong buổi rà soát trước bước System Design.
+- Đọc to bằng giọng tiếng Việt (PDF-01.4, đợt Beta).
+- Chuyển chữ mã cũ TCVN3/VNI sang Unicode khi sao chép, tìm (PDF-16.1, đợt Beta).
+- Khung giao diện chung VietSoft (theme từ token, thanh tiêu đề, thanh trạng thái): ngoài việc thay thương hiệu ArtCraft ở change này, phần còn lại để change riêng.
+
+### Điểm cần người duyệt chốt
+
+- Cơ chế cập nhật (V-Launcher thay cho `craft-update`) và chiến lược fork/đồng bộ `craft-i18n` (fork riêng hay gửi PR ngược về `storytold/craft-i18n`).
+
+## Liên kết
+
+- App: VietPDF. Tab VS-FEAT-01: Xem.
+- Dòng VS-FEAT-01: PDF-01.1 (Mở, phóng to, 1/2 trang, thu nhỏ, bookmark; Việt hóa giao diện · C+V · MVP · Must), PDF-01.2 (Tìm, chọn và sao chép chữ; tìm không dấu, sao chép NFC · C+V · MVP · Must), PDF-01.3 (Reading mode, chế độ tối · C · MVP · Must).
+- Nhóm việc WBS: 4.2 Xem (2,25 ngày công). Mốc: M1 · 18/12/2026.
+- ADR liên quan: không có.
 
 ## Năng lực (Capabilities)
 
