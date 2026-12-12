@@ -81,7 +81,7 @@
 	A line is {} pt wide	Một đường dày {} pt
 	A link	Một liên kết
 	A link or special file, which isn't followed	A link or special file, which isn't followed
-	A logo or name at the left of the tabs, where a title bar would show one: PdfCraft's own, or your company's.	Một logo hoặc tên ở bên trái các thẻ, nơi thanh tiêu đề thường hiển thị: của PdfCraft hoặc của công ty bạn.
+	A logo or name at the left of the tabs, where a title bar would show one: PdfCraft's own, or your company's.	Một logo hoặc tên ở bên trái các thẻ, nơi thanh tiêu đề thường hiển thị: của VietPDF hoặc của công ty bạn.
 	A mesh shading's colours change too sharply between its corners to convert to CMYK exactly	Màu của một tô chuyển sắc dạng lưới thay đổi quá đột ngột giữa các góc để chuyển chính xác sang CMYK
 	A page count stops the feeder after that many sheets. Cancel ends the transfer early; pages already received stay in the document.	Số trang sẽ dừng khay nạp sau ngần ấy tờ. Hủy sẽ kết thúc quá trình truyền sớm; các trang đã nhận vẫn ở lại trong tài liệu.
 	A pattern over RGB or device-independent colour can't be converted to CMYK yet	Mẫu tô trên màu RGB hoặc màu không phụ thuộc thiết bị chưa thể chuyển sang CMYK
@@ -91,7 +91,7 @@
 	A picture with other than 8 bits per component can't be converted to CMYK yet	Ảnh không phải 8 bit mỗi thành phần chưa thể chuyển sang CMYK
 	A picture's data can't be read, so it can't be converted to CMYK	Không đọc được dữ liệu của một ảnh nên không thể chuyển sang CMYK
 	A placed signature is a comment until it is locked: anyone with a PDF editor can move or remove it. Locking makes your Fill & Sign text, marks and signatures part of the page.	Chữ ký đã đặt chỉ là một bình luận cho đến khi được khóa: bất kỳ ai có trình chỉnh sửa PDF đều có thể di chuyển hoặc xóa nó. Khóa sẽ biến văn bản, dấu và chữ ký Điền & Ký của bạn thành một phần của trang.
-	A PNG or SVG file. It is read from this place each time PdfCraft starts.	Một tệp PNG hoặc SVG. Tệp được đọc từ vị trí này mỗi lần PdfCraft khởi động.
+	A PNG or SVG file. It is read from this place each time PdfCraft starts.	Một tệp PNG hoặc SVG. Tệp được đọc từ vị trí này mỗi lần VietPDF khởi động.
 	A PrinterMark annotation overlaps the TrimBox or ArtBox	Chú thích PrinterMark chồng lên TrimBox hoặc ArtBox
 	A script	Một script
 	a second {} in its table	{} thứ hai trong bảng của nó
@@ -102,7 +102,7 @@
 	A shading's colour function can't be read or evaluated	Không đọc hoặc tính được hàm màu của một tô chuyển sắc
 	A shading's colour function can't be resampled into CMYK exactly	Không thể lấy mẫu lại chính xác hàm màu của một tô chuyển sắc sang CMYK
 	A shading's data can't be read, so it can't be converted to CMYK	Không đọc được dữ liệu của một tô chuyển sắc nên không thể chuyển sang CMYK
-	A signature that is part of a page's content, like a scanned page, is not a field or an annotation, so it can't be removed on its own, and PdfCraft doesn't erase parts of a page to hide it. To take it out, redact that area (Redact), or delete the picture with Edit PDF when the signature is an image of its own.	Chữ ký là một phần nội dung của trang, ví dụ trên trang được quét, không phải là trường hay chú thích nên không thể gỡ riêng, và PdfCraft không xóa một phần trang để che nó. Để bỏ nó đi, hãy xóa nội dung nhạy cảm ở vùng đó (Xóa nội dung nhạy cảm), hoặc nếu chữ ký là một hình ảnh riêng thì xóa hình ảnh bằng Chỉnh sửa một PDF.
+	A signature that is part of a page's content, like a scanned page, is not a field or an annotation, so it can't be removed on its own, and PdfCraft doesn't erase parts of a page to hide it. To take it out, redact that area (Redact), or delete the picture with Edit PDF when the signature is an image of its own.	Chữ ký là một phần nội dung của trang, ví dụ trên trang được quét, không phải là trường hay chú thích nên không thể gỡ riêng, và VietPDF không xóa một phần trang để che nó. Để bỏ nó đi, hãy xóa nội dung nhạy cảm ở vùng đó (Xóa nội dung nhạy cảm), hoặc nếu chữ ký là một hình ảnh riêng thì xóa hình ảnh bằng Chỉnh sửa một PDF.
 	A stream refers to an external file	Một luồng tham chiếu đến tệp bên ngoài
 	A stream uses JBIG2 compression	Một luồng dùng nén JBIG2
 	A stream uses LZW compression	Một luồng dùng nén LZW
@@ -117,7 +117,7 @@
 	A {} annotation lies inside the trim	Chú thích {} nằm trong vùng xén
 	A {} annotation lies within the BleedBox	Chú thích {} nằm trong BleedBox
 	A {} colour space's parameters can't be read	Không đọc được tham số của một không gian màu {}
-	About PdfCraft	Giới thiệu PdfCraft
+	About PdfCraft	Giới thiệu VietPDF
 	About {app}	Giới thiệu về {app}
 	about {h} h {m} min left	còn khoảng {h} giờ {m} phút
 	about {n} min left	còn khoảng {n} phút
@@ -619,7 +619,7 @@ certificate	Basic constraints	Ràng buộc cơ bản
 	Comb of	Dạng lược gồm
 	Comb of characters	Dạng lược gồm các ký tự
 	Combine files	Kết hợp tệp
-	Combine files in PdfCraft…	Kết hợp tệp trong PdfCraft…
+	Combine files in PdfCraft…	Kết hợp tệp trong VietPDF…
 	Combine files…	Kết hợp tệp…
 	Combine the rest	Kết hợp phần còn lại
 	Combined {n} files	Đã kết hợp {n} tệp
@@ -683,7 +683,7 @@ certificate	Basic constraints	Ràng buộc cơ bản
 	Convert mode	Chế độ chuyển đổi
 	Convert to	Chuyển sang
 	Convert to PDF and email…	Chuyển sang PDF và gửi email…
-	Convert to PDF with PdfCraft	Chuyển sang PDF bằng PdfCraft
+	Convert to PDF with PdfCraft	Chuyển sang PDF bằng VietPDF
 	Converted from an EPUB book.	Converted from an EPUB book.
 	Converted from an EPUB book. Details lists how it was laid out and what was left out.	Đã chuyển đổi từ sách EPUB. Chi tiết cho biết sách được dàn trang thế nào và phần nào bị bỏ qua.
 	Converted to {level} ({n} changes)	Đã chuyển đổi sang {level} ({n} thay đổi)
@@ -1200,7 +1200,7 @@ calendar date	February	tháng 2
 	Files are combined in the order shown. Drag them to change it.	Các tệp được kết hợp theo thứ tự hiển thị. Kéo chúng để thay đổi.
 	Files are combined in this order. Leave Pages empty to take every page.	Các tệp được kết hợp theo thứ tự này. Để trống mục Trang để lấy mọi trang.
 	Files for {name}	Tệp cho {name}
-	Files you open in PdfCraft appear here. Drop a PDF anywhere to open it.	Các tệp bạn mở trong PdfCraft sẽ xuất hiện ở đây. Thả một PDF vào bất kỳ đâu để mở.
+	Files you open in PdfCraft appear here. Drop a PDF anywhere to open it.	Các tệp bạn mở trong VietPDF sẽ xuất hiện ở đây. Thả một PDF vào bất kỳ đâu để mở.
 	Fill	Điền
 	Fill & Sign	Điền & Ký
 	Fill & Sign dates	Ngày của Điền & Ký
@@ -1349,7 +1349,7 @@ calendar weekday	Fr	T6
 	Fraktur and Kurrent use an optional 13 MB add-on. After download, recognition works offline.	Fraktur và Kurrent dùng một tiện ích bổ sung tùy chọn 13 MB. Sau khi tải xuống, việc nhận dạng hoạt động ngoại tuyến.
 	From a PDF page or an image	Từ một trang PDF hoặc một hình ảnh
 	From colour	Từ màu
-	From Finder: select files, then right-click > Quick Actions > Combine files in PdfCraft. Not listed? Turn it on once under Quick Actions > Customize.	Từ Finder: chọn tệp, rồi bấm chuột phải > Tác vụ nhanh > “Combine files in PdfCraft”. Không thấy? Bật một lần trong Tác vụ nhanh > Tùy chỉnh.
+	From Finder: select files, then right-click > Quick Actions > Combine files in PdfCraft. Not listed? Turn it on once under Quick Actions > Customize.	Từ Finder: chọn tệp, rồi bấm chuột phải > Tác vụ nhanh > “Combine files in VietPDF”. Không thấy? Bật một lần trong Tác vụ nhanh > Tùy chỉnh.
 	From scanner…	Từ máy quét…
 	From template	Từ mẫu
 	From {file}	Từ {file}
@@ -1405,7 +1405,7 @@ calendar weekday	Fr	T6
 	Hide menu bar	Ẩn thanh trình đơn
 	Hide Others	Ẩn mục khác
 	Hide password	Ẩn mật khẩu
-	Hide PdfCraft	Ẩn PdfCraft
+	Hide PdfCraft	Ẩn VietPDF
 	Hide template {name}	Ẩn mẫu {name}
 	Hide toolbars	Ẩn thanh công cụ
 	Hide window controls	Ẩn các nút điều khiển cửa sổ
@@ -1430,7 +1430,7 @@ key	Home	Home
 	Horizontal reversed	Ngang đảo ngược
 	How Edit text reads old fonts that don't say which letters they draw. Auto-detect recognises Hebrew fonts laid out for ISO 8859-8 or Windows-1255.	Cách Chỉnh sửa văn bản đọc các phông chữ cũ không cho biết chúng vẽ chữ cái nào. Tự động phát hiện nhận ra các phông chữ tiếng Do Thái theo bảng mã ISO 8859-8 hoặc Windows-1255.
 	HTML web page	Trang web HTML
-	Hungarian OCR requires the desktop app with Tesseract 5 and the hun language model. Restart PdfCraft after installation.	OCR tiếng Hungary yêu cầu ứng dụng máy tính với Tesseract 5 và mô hình ngôn ngữ hun. Khởi động lại PdfCraft sau khi cài đặt.
+	Hungarian OCR requires the desktop app with Tesseract 5 and the hun language model. Restart PdfCraft after installation.	OCR tiếng Hungary yêu cầu ứng dụng máy tính với Tesseract 5 và mô hình ngôn ngữ hun. Khởi động lại VietPDF sau khi cài đặt.
 	H{n} follows an H{d}; headings should not skip levels	H{n} theo sau H{d}; các đề mục không nên bỏ qua cấp
 	I confirm sending this document to this printer	Tôi xác nhận gửi tài liệu này đến máy in này
 	ICC profile: {name}	Hồ sơ ICC: {name}
@@ -1872,7 +1872,7 @@ calendar weekday	Mo	T2
 	No PDFs, images or text files found in {folder}	Không tìm thấy PDF, hình ảnh hoặc tệp văn bản nào trong {folder}
 	No photo chosen	Chưa chọn ảnh
 	No plugins installed	Chưa cài đặt plugin nào
-	No plugins installed yet. Install a .wasm plug-in to extend PdfCraft.	Chưa cài đặt plugin nào. Hãy cài đặt plugin .wasm để mở rộng PdfCraft.
+	No plugins installed yet. Install a .wasm plug-in to extend PdfCraft.	Chưa cài đặt plugin nào. Hãy cài đặt plugin .wasm để mở rộng VietPDF.
 	No plugins installed. A plugin is a single .wasm file; install one above.	Chưa cài đặt plugin nào. Plugin là một tệp .wasm duy nhất; hãy cài đặt một plugin ở trên.
 	No preview	Không có bản xem trước
 	No printers were found. Check that the printer is installed and the print spooler is running, then open Print again.	Không tìm thấy máy in. Kiểm tra xem máy in đã được cài đặt và dịch vụ hàng đợi in đang chạy, rồi mở lại hộp thoại In.
@@ -1989,7 +1989,7 @@ animation effects	On	Bật
 	Only the page content changes: links, comments, form fields and bookmarks on the original pages stay.	Chỉ nội dung trang thay đổi: liên kết, bình luận, trường biểu mẫu và dấu trang trên các trang gốc được giữ nguyên.
 	Only the recipients can open the document, each with the private key of their own certificate.	Chỉ những người nhận mới mở được tài liệu, mỗi người bằng khóa riêng tư của chứng chỉ của mình.
 	Open a document first	Hãy mở một tài liệu trước
-	Open a new message without it, and PdfCraft will show {name} in its folder so you can attach it yourself.	Mở một thư mới không có tệp, và PdfCraft sẽ hiển thị {name} trong thư mục của nó để bạn tự đính kèm.
+	Open a new message without it, and PdfCraft will show {name} in its folder so you can attach it yourself.	Mở một thư mới không có tệp, và VietPDF sẽ hiển thị {name} trong thư mục của nó để bạn tự đính kèm.
 	Open a PDF ({key})	Mở một PDF ({key})
 	Open a PDF (⌘O)	Mở một PDF (⌘O)
 	Open a PDF to measure it.	Mở một PDF để đo.
@@ -2103,7 +2103,7 @@ animation effects	On	Bật
 	Page {old} → Page {new}	Trang {old} → trang {new}
 	Page {pages} changed after the background was added, so its own white backdrop stays off. It looks the same on white paper.	Trang {pages} đã thay đổi sau khi thêm nền, nên lớp tô trắng riêng của nó vẫn tắt. Trên giấy trắng trông vẫn như cũ.
 	Page {pages} paints its own white backdrop, which would hide the background. Replace it	Trang {pages} có lớp tô trắng riêng, sẽ che mất nền. Thay thế
-	Page {page} holds more content than PdfCraft can read: part of it isn't drawn, and only part of its text can be found or copied.	Trang {page} chứa nhiều nội dung hơn mức PdfCraft có thể đọc: một phần không được vẽ, và chỉ có thể tìm hoặc sao chép một phần văn bản của trang.
+	Page {page} holds more content than PdfCraft can read: part of it isn't drawn, and only part of its text can be found or copied.	Trang {page} chứa nhiều nội dung hơn mức VietPDF có thể đọc: một phần không được vẽ, và chỉ có thể tìm hoặc sao chép một phần văn bản của trang.
 	Page {p}	Trang {p}
 	Page {p} doesn't tab in structure order	Trang {p} không chuyển tab theo thứ tự cấu trúc
 	Page {p} has a trap network annotation (TrapNet)	Trang {p} có chú thích mạng bẫy màu (TrapNet)
@@ -2129,7 +2129,7 @@ animation effects	On	Bật
 	Pages selected	Số trang đã chọn
 	Pages that are only pictures of text can't be read aloud or searched. Recognize text (OCR) to add a text layer.	Các trang chỉ là hình chụp của văn bản không thể được đọc to hoặc tìm kiếm. Hãy nhận dạng văn bản (OCR) để thêm lớp văn bản.
 	Pages that couldn't be read: {n}	Pages that couldn't be read: {n}
-	Pages that use Type 3 fonts print as images, because Windows can close PdfCraft while printing them. The other pages print as usual.	Các trang dùng phông chữ Type 3 được in dưới dạng hình ảnh, vì Windows có thể đóng PdfCraft khi in các trang này. Các trang khác được in như bình thường.
+	Pages that use Type 3 fonts print as images, because Windows can close PdfCraft while printing them. The other pages print as usual.	Các trang dùng phông chữ Type 3 được in dưới dạng hình ảnh, vì Windows có thể đóng VietPDF khi in các trang này. Các trang khác được in như bình thường.
 	Pages to Print	Các trang cần in
 	Pages whose text couldn't be read: {n}. A match on them isn't listed.	Các trang không đọc được văn bản: {n}. Các kết quả khớp trên các trang đó không được liệt kê.
 	Pages with links, comments or fields should tab in structure order. The fix sets each page's tab order to Use Document Structure.	Các trang có liên kết, bình luận hoặc trường nên chuyển tab theo thứ tự cấu trúc. Cách sửa đặt thứ tự tab của mỗi trang thành Dùng cấu trúc tài liệu.
@@ -2145,7 +2145,7 @@ animation effects	On	Bật
 	Paper:	Giấy:
 	Paragraph spacing	Khoảng cách đoạn
 	Part of	Một phần của
-	Part of this page isn't shown: its content goes past the most PdfCraft draws for one page.	Một phần của trang này không được hiển thị: nội dung vượt quá mức tối đa mà PdfCraft vẽ cho một trang.
+	Part of this page isn't shown: its content goes past the most PdfCraft draws for one page.	Một phần của trang này không được hiển thị: nội dung vượt quá mức tối đa mà VietPDF vẽ cho một trang.
 	Passed	Đạt
 	Password & Security	Mật khẩu & Bảo mật
 	Password protection will be applied when you save	Bảo vệ bằng mật khẩu sẽ được áp dụng khi bạn lưu
@@ -2174,17 +2174,17 @@ animation effects	On	Bật
 	PDF/A…	PDF/A…
 	PDF/X-4 embeds the printing condition's ICC profile: choose a profile file	PDF/X-4 nhúng hồ sơ ICC của điều kiện in: hãy chọn một tệp hồ sơ
 	PDF/X…	PDF/X…
-	PdfCraft can't check this signature yet: {}.	PdfCraft chưa thể kiểm tra chữ ký này: {}.
-	PdfCraft didn't shut down normally. These documents had changes that were autosaved:	PdfCraft không đóng bình thường. Các tài liệu này có thay đổi đã được tự động lưu:
-	PdfCraft is drawing without a graphics processor, so it may be slow. Updating the graphics driver may help.	PdfCraft đang vẽ mà không có bộ xử lý đồ họa, nên có thể chậm. Cập nhật trình điều khiển đồ họa có thể giúp ích.
-	PdfCraft is keeping what you were doing. Once the file chooser works, choose Try again.	PdfCraft đang giữ lại việc bạn đang làm. Khi trình chọn tệp hoạt động, hãy chọn Thử lại.
-	PdfCraft looks for the libraries device vendors install. Choose one only if your device isn't found.	PdfCraft tìm các thư viện mà nhà sản xuất thiết bị cài đặt. Chỉ chọn một thư viện nếu không tìm thấy thiết bị của bạn.
-	PdfCraft on GitHub	PdfCraft trên GitHub
-	PdfCraft opens the provider's page, where you sign in with your CPF, PIN and one-time code.	PdfCraft mở trang của nhà cung cấp, nơi bạn đăng nhập bằng CPF, mã PIN và mã dùng một lần.
-	PdfCraft web page	Trang web PdfCraft
-	PdfCraft works offline. No telemetry, no account, and no cloud processing unless you add a provider.	PdfCraft hoạt động ngoại tuyến. Không thu thập dữ liệu sử dụng, không cần tài khoản, và không xử lý đám mây trừ khi bạn thêm nhà cung cấp.
-	PdfCraft {v} is available.	PdfCraft {v} đã có sẵn.
-	PdfCraft's own	Của PdfCraft
+	PdfCraft can't check this signature yet: {}.	VietPDF chưa thể kiểm tra chữ ký này: {}.
+	PdfCraft didn't shut down normally. These documents had changes that were autosaved:	VietPDF không đóng bình thường. Các tài liệu này có thay đổi đã được tự động lưu:
+	PdfCraft is drawing without a graphics processor, so it may be slow. Updating the graphics driver may help.	VietPDF đang vẽ mà không có bộ xử lý đồ họa, nên có thể chậm. Cập nhật trình điều khiển đồ họa có thể giúp ích.
+	PdfCraft is keeping what you were doing. Once the file chooser works, choose Try again.	VietPDF đang giữ lại việc bạn đang làm. Khi trình chọn tệp hoạt động, hãy chọn Thử lại.
+	PdfCraft looks for the libraries device vendors install. Choose one only if your device isn't found.	VietPDF tìm các thư viện mà nhà sản xuất thiết bị cài đặt. Chỉ chọn một thư viện nếu không tìm thấy thiết bị của bạn.
+	PdfCraft on GitHub	VietPDF trên GitHub
+	PdfCraft opens the provider's page, where you sign in with your CPF, PIN and one-time code.	VietPDF mở trang của nhà cung cấp, nơi bạn đăng nhập bằng CPF, mã PIN và mã dùng một lần.
+	PdfCraft web page	Trang web VietPDF
+	PdfCraft works offline. No telemetry, no account, and no cloud processing unless you add a provider.	VietPDF hoạt động ngoại tuyến. Không thu thập dữ liệu sử dụng, không cần tài khoản, và không xử lý đám mây trừ khi bạn thêm nhà cung cấp.
+	PdfCraft {v} is available.	VietPDF {v} đã có sẵn.
+	PdfCraft's own	Của VietPDF
 	People may need more time to respond. Check that nothing has a time limit.	Mọi người có thể cần thêm thời gian để phản hồi. Hãy kiểm tra rằng không có gì bị giới hạn thời gian.
 	Permissions password	Mật khẩu quyền hạn
 	Permitted actions after certifying	Các hành động được phép sau khi chứng nhận
@@ -2223,7 +2223,7 @@ animation effects	On	Bật
 	Planned for milestone {m} — open to see what it will include	Dự kiến ở cột mốc {m} — mở để xem nó sẽ bao gồm những gì
 	Planned · {m}	Đã lên kế hoạch · {m}
 	Plugins	Plugin
-	Plugins are sandboxed WebAssembly packages. They survive PdfCraft updates as long as their API version is supported.	Plugin là các gói WebAssembly chạy trong sandbox. Chúng vẫn hoạt động sau khi cập nhật PdfCraft miễn là phiên bản API của chúng còn được hỗ trợ.
+	Plugins are sandboxed WebAssembly packages. They survive PdfCraft updates as long as their API version is supported.	Plugin là các gói WebAssembly chạy trong sandbox. Chúng vẫn hoạt động sau khi cập nhật VietPDF miễn là phiên bản API của chúng còn được hỗ trợ.
 	Point at the page to read its ink coverage.	Trỏ vào trang để xem độ phủ mực.
 	Points from the page's bottom-left corner.	Điểm tính từ góc dưới bên trái của trang.
 	Portable mode is off: {folder} can't be written ({error}). Settings are kept in your user folder instead.	Chế độ di động đang tắt: không thể ghi vào {folder} ({error}). Cài đặt được lưu trong thư mục người dùng của bạn thay thế.
@@ -2308,7 +2308,7 @@ certificate	Public key	Khóa công khai
 	Query the printer first to see what it supports.	Hãy truy vấn máy in trước để xem máy in hỗ trợ những gì.
 	Quirks	Điểm đặc biệt
 	Quit	Thoát
-	Quit PdfCraft	Thoát PdfCraft
+	Quit PdfCraft	Thoát VietPDF
 	Quit {app}	Thoát {app}
 	Radio	Radio
 	Radio button	Nút radio
@@ -2443,7 +2443,7 @@ certificate	Public key	Khóa công khai
 	Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)	Kết xuất: hayro (khởi tạo) · Giao diện: egui · Biểu tượng: Lucide (ISC) · Phông chữ: Inter, JetBrains Mono, Dancing Script (OFL)
 	Rendering…	Đang kết xuất…
 	Reopen Closed Tab	Mở lại thẻ đã đóng
-	Reopen the files that were open when PdfCraft last closed	Mở lại các tệp đã mở khi PdfCraft đóng lần trước
+	Reopen the files that were open when PdfCraft last closed	Mở lại các tệp đã mở khi VietPDF đóng lần trước
 	Repair log	Nhật ký sửa chữa
 	Repairs	Sửa chữa
 	Repeat on pages	Lặp lại trên các trang
@@ -2833,7 +2833,7 @@ key	Shift	Shift
 	Sienna	Sienna
 	Sign	Ký
 	Sign & Certify	Ký & Chứng nhận
-	Sign a sheet of white paper and take a photo of it in bright, even light (use the flash). Choose the photo or drop it here: PdfCraft finds the signature and removes the paper.	Hãy ký lên một tờ giấy trắng và chụp ảnh dưới ánh sáng sáng, đều (dùng đèn flash). Chọn ảnh hoặc thả vào đây: PdfCraft sẽ tìm chữ ký và loại bỏ phần giấy.
+	Sign a sheet of white paper and take a photo of it in bright, even light (use the flash). Choose the photo or drop it here: PdfCraft finds the signature and removes the paper.	Hãy ký lên một tờ giấy trắng và chụp ảnh dưới ánh sáng sáng, đều (dùng đèn flash). Chọn ảnh hoặc thả vào đây: VietPDF sẽ tìm chữ ký và loại bỏ phần giấy.
 	Sign Here	Ký tại đây
 	Sign this field…	Ký vào trường này…
 	Sign with a Digital ID	Ký bằng Digital ID
@@ -3039,7 +3039,7 @@ certificate	Subject	Chủ thể chứng chỉ
 	Text opacity	Độ mờ văn bản
 	Text recognition cancelled. {summary}	Đã hủy nhận dạng văn bản. {summary}
 	Text recognition is already running	Việc nhận dạng văn bản đang chạy
-	Text recognition isn't installed: its model files are missing. Reinstall PdfCraft, or set PDFCRAFT_MODELS to the folder that holds them.	Tính năng nhận dạng văn bản chưa được cài đặt: thiếu các tệp mô hình. Hãy cài đặt lại PdfCraft, hoặc đặt PDFCRAFT_MODELS thành thư mục chứa chúng.
+	Text recognition isn't installed: its model files are missing. Reinstall PdfCraft, or set PDFCRAFT_MODELS to the folder that holds them.	Tính năng nhận dạng văn bản chưa được cài đặt: thiếu các tệp mô hình. Hãy cài đặt lại VietPDF, hoặc đặt PDFCRAFT_MODELS thành thư mục chứa chúng.
 	Text recognition isn't installed: its models are missing (run `cargo xtask models`, or set PDFCRAFT_MODELS).	Tính năng nhận dạng văn bản chưa được cài đặt: thiếu các mô hình (hãy chạy `cargo xtask models`, hoặc đặt PDFCRAFT_MODELS).
 	Text rendering	Kết xuất văn bản
 	Text style	Kiểu chữ
@@ -3065,7 +3065,7 @@ calendar weekday	Th	T5
 	the certificate authorities	các tổ chức chứng thực
 	the certificate expired on {date}	chứng chỉ đã hết hạn vào {date}
 	The certificate of {} does not allow this many CA certificates below it (path length), so it is not used to vouch for {}.	Chứng chỉ của {} không cho phép có nhiều chứng chỉ CA ở dưới nó như vậy (độ dài đường dẫn), nên nó không được dùng để bảo chứng cho {}.
-	The certificate of {} has critical extensions PdfCraft does not recognize, so it is not used to vouch for {}.	Chứng chỉ của {} có các phần mở rộng quan trọng mà PdfCraft không nhận ra, nên nó không được dùng để bảo chứng cho {}.
+	The certificate of {} has critical extensions PdfCraft does not recognize, so it is not used to vouch for {}.	Chứng chỉ của {} có các phần mở rộng quan trọng mà VietPDF không nhận ra, nên nó không được dùng để bảo chứng cho {}.
 	The certificate of {} is not a CA certificate that may issue certificates, so it is not used to vouch for {}.	Chứng chỉ của {} không phải là chứng chỉ CA được phép cấp chứng chỉ, nên nó không được dùng để bảo chứng cho {}.
 	The certificate of {} was not valid at the time of signing, so it is not used to vouch for {}.	Chứng chỉ của {} không hợp lệ tại thời điểm ký, nên nó không được dùng để bảo chứng cho {}.
 	The check stopped unexpectedly.	Việc kiểm tra dừng đột ngột.
@@ -3082,7 +3082,7 @@ calendar weekday	Th	T5
 	The default optional content configuration (D) has no Name	Cấu hình nội dung tùy chọn mặc định (D) không có Name
 	The desktop portal's file chooser isn't running ({packages}). Check it with systemctl --user status {first}, or log out and back in.	Trình chọn tệp của cổng máy tính không chạy ({packages}). Hãy kiểm tra bằng systemctl --user status {first}, hoặc đăng xuất rồi đăng nhập lại.
 	The device's digital ID isn't available any more; start signing again to list it.	Digital ID của thiết bị không còn khả dụng; hãy bắt đầu ký lại để liệt kê nó.
-	The Dock shows it the next time PdfCraft opens.	Dock sẽ hiển thị biểu tượng này vào lần mở PdfCraft tiếp theo.
+	The Dock shows it the next time PdfCraft opens.	Dock sẽ hiển thị biểu tượng này vào lần mở VietPDF tiếp theo.
 	The document can't be converted: {}	Không thể chuyển đổi tài liệu: {}
 	The document changed while it was being signed, so the signature wasn't saved.	Tài liệu đã thay đổi trong lúc đang được ký, nên chữ ký không được lưu.
 	The document changed while its margins were measured; nothing was cropped	Tài liệu đã thay đổi trong khi đo lề; không có gì bị cắt
@@ -3155,8 +3155,8 @@ calendar weekday	Th	T5
 	The font {} has characters with no Unicode value	Phông chữ {} có ký tự không có giá trị Unicode
 	The font {} isn't embedded	Phông chữ {} chưa được nhúng
 	The font {} maps characters to U+0000, U+FEFF or U+FFFE	Phông chữ {} ánh xạ ký tự tới U+0000, U+FEFF hoặc U+FFFE
-	The fonts PdfCraft writes with can't draw “{c}” ({code}), so it shows as ? in every PDF viewer. The text is saved.	Phông chữ mà PdfCraft dùng để ghi không thể vẽ “{c}” ({code}), nên nó hiển thị là ? trong mọi trình xem PDF. Văn bản vẫn được lưu.
-	The form asks to be submitted to {u}; PdfCraft doesn't send form data. Save the document to keep your entries.	Biểu mẫu yêu cầu được gửi đến {u}; PdfCraft không gửi dữ liệu biểu mẫu. Hãy lưu tài liệu để giữ các mục bạn đã nhập.
+	The fonts PdfCraft writes with can't draw “{c}” ({code}), so it shows as ? in every PDF viewer. The text is saved.	Phông chữ mà VietPDF dùng để ghi không thể vẽ “{c}” ({code}), nên nó hiển thị là ? trong mọi trình xem PDF. Văn bản vẫn được lưu.
+	The form asks to be submitted to {u}; PdfCraft doesn't send form data. Save the document to keep your entries.	Biểu mẫu yêu cầu được gửi đến {u}; VietPDF không gửi dữ liệu biểu mẫu. Hãy lưu tài liệu để giữ các mục bạn đã nhập.
 	The form asks viewers to make appearances (NeedAppearances)	Biểu mẫu yêu cầu trình xem tạo diện mạo (NeedAppearances)
 	The fronts already scanned are kept for the reverse-side pass.	Các mặt trước đã quét được giữ lại cho lượt quét mặt sau.
 	The historical model detects its supported scripts automatically; Japanese is not included.	Mô hình chữ cổ tự động nhận biết các hệ chữ được hỗ trợ; không bao gồm tiếng Nhật.
@@ -3169,8 +3169,8 @@ calendar weekday	Th	T5
 	The image has been copied as a {ext} file	Đã sao chép hình ảnh dưới dạng tệp {ext}
 	the image is empty	hình ảnh trống
 	The job was canceled	Lệnh in đã bị hủy
-	The key is in the macOS Keychain, which may ask to allow PdfCraft to use it.	Khóa nằm trong macOS Keychain, nơi có thể yêu cầu cho phép PdfCraft sử dụng nó.
-	The key is in the Windows certificate store, which may ask to allow PdfCraft to use it.	Khóa nằm trong kho chứng chỉ Windows, nơi có thể yêu cầu cho phép PdfCraft sử dụng nó.
+	The key is in the macOS Keychain, which may ask to allow PdfCraft to use it.	Khóa nằm trong macOS Keychain, nơi có thể yêu cầu cho phép VietPDF sử dụng nó.
+	The key is in the Windows certificate store, which may ask to allow PdfCraft to use it.	Khóa nằm trong kho chứng chỉ Windows, nơi có thể yêu cầu cho phép VietPDF sử dụng nó.
 	The key is on the device, which may ask for its PIN itself.	Khóa nằm trên thiết bị, thiết bị có thể tự hỏi mã PIN.
 	The key is on the device, which signs once it has its PIN.	Khóa nằm trên thiết bị, thiết bị sẽ ký khi có mã PIN.
 	The key is on {device}, which asks for approval itself (a PIN pad, or an app on your phone).	Khóa nằm trên {device}, thiết bị tự yêu cầu phê duyệt (bàn phím PIN hoặc ứng dụng trên điện thoại).
@@ -3186,7 +3186,7 @@ calendar weekday	Th	T5
 	The metadata has no title (dc:title)	Siêu dữ liệu không có tiêu đề (dc:title)
 	The metadata has no {}	Siêu dữ liệu không có {}
 	The metadata identifies the file as PDF/UA-{n}, not PDF/UA-{want}	Siêu dữ liệu xác định tệp là PDF/UA-{n}, không phải PDF/UA-{want}
-	The module's tokens hold no digital ID PdfCraft can sign with.	Các token của mô-đun không chứa Digital ID nào mà PdfCraft có thể dùng để ký.
+	The module's tokens hold no digital ID PdfCraft can sign with.	Các token của mô-đun không chứa Digital ID nào mà VietPDF có thể dùng để ký.
 	the name is not a plain file name	tên không phải là tên tệp đơn thuần
 	The new file has no signature left and no earlier revision holding it.	Tệp mới không còn chữ ký nào và cũng không có bản sửa đổi trước nào chứa nó.
 	The newest {n} of {total} PDFs	{n} PDF mới nhất trong tổng số {total}
@@ -3224,7 +3224,7 @@ calendar weekday	Th	T5
 	The PDF/X output intent has neither an embedded profile nor a characterization in the ICC registry	Mục đích đầu ra PDF/X không có hồ sơ nhúng cũng không có đặc tính trong sổ đăng ký ICC
 	The PDF/X output intent has no embedded profile (DestOutputProfile)	Mục đích đầu ra PDF/X không có hồ sơ nhúng (DestOutputProfile)
 	The PDF/X output intent has no OutputConditionIdentifier	Mục đích đầu ra PDF/X không có OutputConditionIdentifier
-	The PIN goes only to the card; PdfCraft doesn't keep it.	Mã PIN chỉ được gửi tới thẻ; PdfCraft không lưu nó.
+	The PIN goes only to the card; PdfCraft doesn't keep it.	Mã PIN chỉ được gửi tới thẻ; VietPDF không lưu nó.
 	The PIN is incorrect.	Mã PIN không đúng.
 	The preview could not be shown.	Không thể hiển thị bản xem trước.
 	The print job stopped unexpectedly	Lệnh in dừng bất ngờ
@@ -3306,7 +3306,7 @@ calendar weekday	Th	T5
 	the signed version could not be read	không thể đọc phiên bản đã ký
 	The signer's certificate does not allow digital signatures (its key usage has neither digital signature nor non-repudiation).	Chứng chỉ của người ký không cho phép chữ ký số (mục đích sử dụng khóa của nó không có chữ ký số cũng không có chống chối bỏ).
 	The signer's certificate has been revoked ({}).	Chứng chỉ của người ký đã bị thu hồi ({}).
-	The signer's certificate has critical extensions PdfCraft does not recognize ({}).	Chứng chỉ của người ký có các phần mở rộng quan trọng mà PdfCraft không nhận ra ({}).
+	The signer's certificate has critical extensions PdfCraft does not recognize ({}).	Chứng chỉ của người ký có các phần mở rộng quan trọng mà VietPDF không nhận ra ({}).
 	The signer's certificate is not in the signature.	Chứng chỉ của người ký không có trong chữ ký.
 	The signer's certificate is not issued for signing documents (its extended key usage has no document-signing purpose).	Chứng chỉ của người ký không được cấp để ký tài liệu (mục đích sử dụng khóa mở rộng của nó không có mục đích ký tài liệu).
 	The signer's certificate was not valid at the time of signing.	Chứng chỉ của người ký không hợp lệ tại thời điểm ký.
@@ -3328,7 +3328,7 @@ calendar weekday	Th	T5
 	The standard structure type {} is mapped to a type that isn't standard	Kiểu cấu trúc chuẩn {} được ánh xạ tới một kiểu không chuẩn
 	The structure type {} isn't standard and isn't mapped to a standard type	Kiểu cấu trúc {} không chuẩn và không được ánh xạ tới kiểu chuẩn
 	The text is the same	Văn bản giống nhau
-	the text recognition models are not installed (reinstall PdfCraft, or set PDFCRAFT_MODELS to the folder that holds them)	các mô hình nhận dạng văn bản chưa được cài đặt (hãy cài đặt lại PdfCraft, hoặc đặt PDFCRAFT_MODELS thành thư mục chứa chúng)
+	the text recognition models are not installed (reinstall PdfCraft, or set PDFCRAFT_MODELS to the folder that holds them)	các mô hình nhận dạng văn bản chưa được cài đặt (hãy cài đặt lại VietPDF, hoặc đặt PDFCRAFT_MODELS thành thư mục chứa chúng)
 	The text reflows to the reader's screen and font size, in chapters, with the bookmarks as the contents.	Văn bản tự dàn theo màn hình và cỡ chữ của người đọc, chia thành chương, với dấu trang làm mục lục.
 	The timestamp authority's certificate is not issued for time stamping.	Chứng chỉ của cơ quan cấp dấu thời gian không được cấp cho mục đích đóng dấu thời gian.
 	The timestamp authority's certificate was not valid at the time of timestamping.	Chứng chỉ của cơ quan cấp dấu thời gian không hợp lệ tại thời điểm đóng dấu thời gian.
@@ -3417,7 +3417,7 @@ calendar weekday	Th	T5
 	This document isn't password-protected	Tài liệu này không được bảo vệ bằng mật khẩu
 	This drawing exceeds the snapping limit; only the first paths are used.	Bản vẽ này vượt quá giới hạn bắt dính; chỉ các đường đầu tiên được sử dụng.
 	This field is locked. Unlock it to change its properties.	Trường này đã bị khóa. Hãy mở khóa để thay đổi thuộc tính của nó.
-	This field's font can't draw “{c}” ({code}), so PdfCraft shows ? in its place. The value is saved, and other PDF viewers redraw the field from it.	Phông chữ của trường này không thể vẽ “{c}” ({code}), nên PdfCraft hiển thị ? thay thế. Giá trị vẫn được lưu, và các trình xem PDF khác vẽ lại trường từ giá trị đó.
+	This field's font can't draw “{c}” ({code}), so PdfCraft shows ? in its place. The value is saved, and other PDF viewers redraw the field from it.	Phông chữ của trường này không thể vẽ “{c}” ({code}), nên VietPDF hiển thị ? thay thế. Giá trị vẫn được lưu, và các trình xem PDF khác vẽ lại trường từ giá trị đó.
 	This file can't be used as the logo: it's larger than {max} MB.	Không thể dùng tệp này làm logo: tệp lớn hơn {max} MB.
 	This file can't be used as the logo: its path isn't valid UTF-8, so it couldn't be saved with the settings.	Không thể dùng tệp này làm logo: đường dẫn của nó không phải UTF-8 hợp lệ, nên không thể lưu cùng với cài đặt.
 	This file changed on disk. Reload it to see the new version; your unsaved changes will be lost.	Tệp này đã thay đổi trên đĩa. Hãy tải lại để xem phiên bản mới; các thay đổi chưa lưu của bạn sẽ bị mất.
@@ -3427,12 +3427,12 @@ calendar weekday	Th	T5
 	This file was damaged and has been repaired. Saving keeps the repaired version.	Tệp này bị hỏng và đã được sửa chữa. Việc lưu sẽ giữ phiên bản đã sửa.
 	This folder is too large or too deep to search all of it.	This folder is too large or too deep to search all of it.
 	This folder isn't available right now. It may have moved, or its drive or cloud sync is offline.	Thư mục này hiện không khả dụng. Nó có thể đã bị di chuyển, hoặc ổ đĩa hay đồng bộ đám mây của nó đang ngoại tuyến.
-	This form also contains XFA data, which PdfCraft doesn't read yet. You can fill its fields, but Acrobat may show the XFA values instead.	Biểu mẫu này còn chứa dữ liệu XFA mà PdfCraft chưa đọc được. Bạn có thể điền các trường của nó, nhưng Acrobat có thể hiển thị giá trị XFA thay thế.
-	This form has too many fields, or a field name too long, for PdfCraft to read them all. Any signature among the rest is not listed, so the document is treated as signed.	Biểu mẫu này có quá nhiều trường, hoặc tên trường quá dài, nên PdfCraft không đọc hết được. Chữ ký trong các trường còn lại không được liệt kê, vì vậy tài liệu được coi là đã ký.
+	This form also contains XFA data, which PdfCraft doesn't read yet. You can fill its fields, but Acrobat may show the XFA values instead.	Biểu mẫu này còn chứa dữ liệu XFA mà VietPDF chưa đọc được. Bạn có thể điền các trường của nó, nhưng Acrobat có thể hiển thị giá trị XFA thay thế.
+	This form has too many fields, or a field name too long, for PdfCraft to read them all. Any signature among the rest is not listed, so the document is treated as signed.	Biểu mẫu này có quá nhiều trường, hoặc tên trường quá dài, nên VietPDF không đọc hết được. Chữ ký trong các trường còn lại không được liệt kê, vì vậy tài liệu được coi là đã ký.
 	This form's scripts are turned off because one ran too long. Reopen the document to run them again.	Các script của biểu mẫu này đã bị tắt vì một script chạy quá lâu. Hãy mở lại tài liệu để chạy chúng lại.
-	This installation is owned by a Debian package. Use your system software manager to update PdfCraft.	Bản cài đặt này do gói Debian quản lý. Hãy dùng trình quản lý phần mềm hệ thống để cập nhật PdfCraft.
-	This installation is owned by an RPM package. Use your system software manager to update PdfCraft.	Bản cài đặt này do gói RPM quản lý. Hãy dùng trình quản lý phần mềm hệ thống để cập nhật PdfCraft.
-	This is a dynamic XFA form, which PdfCraft can't display yet. What you see is the file's placeholder page.	Đây là biểu mẫu XFA động, mà PdfCraft chưa thể hiển thị. Những gì bạn thấy là trang giữ chỗ của tệp.
+	This installation is owned by a Debian package. Use your system software manager to update PdfCraft.	Bản cài đặt này do gói Debian quản lý. Hãy dùng trình quản lý phần mềm hệ thống để cập nhật VietPDF.
+	This installation is owned by an RPM package. Use your system software manager to update PdfCraft.	Bản cài đặt này do gói RPM quản lý. Hãy dùng trình quản lý phần mềm hệ thống để cập nhật VietPDF.
+	This is a dynamic XFA form, which PdfCraft can't display yet. What you see is the file's placeholder page.	Đây là biểu mẫu XFA động, mà VietPDF chưa thể hiển thị. Những gì bạn thấy là trang giữ chỗ của tệp.
 	This is a one-time download from GitHub. Afterward, form detection works offline. Your PDFs stay on this device.	Chỉ cần tải từ GitHub một lần. Sau đó, tính năng phát hiện hoạt động ngoại tuyến. Các tệp PDF vẫn nằm trên thiết bị này.
 	This is a picture of a signature, not a digital signature: only the mark on the page goes. The original file is kept as it is.	Đây là hình ảnh của chữ ký, không phải chữ ký số: chỉ dấu trên trang bị gỡ. Tệp gốc được giữ nguyên.
 	This is the first PDF in its folder	Đây là PDF đầu tiên trong thư mục
@@ -3460,7 +3460,7 @@ calendar weekday	Th	T5
 	This signature uses an RSA key shorter than 2048 bits, which is no longer considered strong enough for signatures. It still validates, but it should not be relied on.	Chữ ký này dùng khóa RSA ngắn hơn 2048 bit, không còn được coi là đủ mạnh cho chữ ký. Nó vẫn xác thực được, nhưng không nên dựa vào nó.
 	This signature uses RIPEMD-160, a legacy 160-bit hash algorithm that is no longer recommended for signatures. It still validates, but it should not be relied on.	Chữ ký này dùng RIPEMD-160, một thuật toán băm 160 bit cũ không còn được khuyến nghị cho chữ ký. Nó vẫn xác thực được, nhưng không nên dựa vào nó.
 	This signature uses SHA-1, a weak hash algorithm: collisions in it have been demonstrated. It still validates because many documents signed years ago use it, but it should not be relied on.	Chữ ký này dùng SHA-1, một thuật toán băm yếu: các va chạm trong nó đã được chứng minh. Nó vẫn xác thực được vì nhiều tài liệu được ký từ nhiều năm trước dùng nó, nhưng không nên dựa vào nó.
-	this signing service can't be used: it needs OAuth sign-in in a browser, which PdfCraft doesn't support yet	không thể dùng dịch vụ ký này: dịch vụ yêu cầu đăng nhập OAuth trong trình duyệt, điều mà PdfCraft chưa hỗ trợ
+	this signing service can't be used: it needs OAuth sign-in in a browser, which PdfCraft doesn't support yet	không thể dùng dịch vụ ký này: dịch vụ yêu cầu đăng nhập OAuth trong trình duyệt, điều mà VietPDF chưa hỗ trợ
 	This tab is already first	Thẻ này đã ở đầu
 	This tab is already last	Thẻ này đã ở cuối
 	This web address mixes letters from different alphabets, a common way to imitate another site's name.	Địa chỉ web này trộn lẫn các chữ cái từ nhiều bảng chữ cái khác nhau, một cách phổ biến để giả mạo tên của trang khác.
@@ -3590,7 +3590,7 @@ signature pad	Type	Nhập chữ
 	Use the default	Dùng mặc định
 	Use this size for saved initials	Dùng kích thước này cho chữ viết tắt đã lưu
 	Use this size for saved signature	Dùng kích thước này cho chữ ký đã lưu
-	Use your system software manager to update PdfCraft.	Hãy dùng trình quản lý phần mềm hệ thống để cập nhật PdfCraft.
+	Use your system software manager to update PdfCraft.	Hãy dùng trình quản lý phần mềm hệ thống để cập nhật VietPDF.
 	Use {what}	Dùng {what}
 	Used when a PDF doesn't ask for a layout or zoom. Continuous scrolling never snaps between pages.	Được dùng khi PDF không yêu cầu bố cục hoặc mức thu phóng. Cuộn liên tục không bao giờ bắt dính giữa các trang.
 	Used when opening PDFs. An explicit launch or control mode takes precedence for the session.	Được dùng khi mở PDF. Chế độ khởi chạy hoặc điều khiển chỉ định rõ sẽ được ưu tiên trong phiên làm việc.
@@ -3651,7 +3651,7 @@ certificate	Version	Phiên bản
 	watermark	hình mờ
 calendar weekday	We	T4
 	Weak	Yếu
-	Welcome to PdfCraft	Chào mừng đến với PdfCraft
+	Welcome to PdfCraft	Chào mừng đến với VietPDF
 	What takes up the space in this file, by kind of content.	Dung lượng mà từng loại nội dung chiếm trong tệp này.
 	What word or phrase would you like to search for?	Bạn muốn tìm từ hoặc cụm từ nào?
 	White on black	Trắng trên nền đen
@@ -3688,7 +3688,7 @@ document scrollbar width	Wide	Rộng
 	You choose where the new version is saved. Continue?	Bạn chọn nơi lưu phiên bản mới. Tiếp tục?
 	You have version {c}. Download the new version from its release page.	Bạn đang dùng phiên bản {c}. Hãy tải phiên bản mới từ trang phát hành của nó.
 	Your changes will be lost if you don't save them.	Các thay đổi của bạn sẽ bị mất nếu bạn không lưu.
-	Your default email app can't take a file from PdfCraft.	Ứng dụng email mặc định của bạn không thể nhận tệp từ PdfCraft.
+	Your default email app can't take a file from PdfCraft.	Ứng dụng email mặc định của bạn không thể nhận tệp từ VietPDF.
 	Your email app couldn't log on to your mailbox.	Ứng dụng email của bạn không thể đăng nhập vào hộp thư.
 	Your email app didn't open a message in time.	Ứng dụng email của bạn không mở thư kịp thời.
 	Your email app didn't open a message. It said: {why}.	Ứng dụng email của bạn không mở thư. Thông báo: {why}.
@@ -3766,7 +3766,7 @@ document scrollbar width	Wide	Rộng
 	{name} has no action	{name} không có hành động
 	{name} is read-only	{name} chỉ đọc
 	{name} is too large for a word list (at most 1 MB).	{name} quá lớn để làm danh sách từ (tối đa 1 MB).
-	{name} submits the form to {url}; PdfCraft doesn't send form data. Save the document to keep your entries.	{name} gửi biểu mẫu đến {url}; PdfCraft không gửi dữ liệu biểu mẫu. Hãy lưu tài liệu để giữ các mục bạn đã nhập.
+	{name} submits the form to {url}; PdfCraft doesn't send form data. Save the document to keep your entries.	{name} gửi biểu mẫu đến {url}; VietPDF không gửi dữ liệu biểu mẫu. Hãy lưu tài liệu để giữ các mục bạn đã nhập.
 	{name} — unsaved changes	{name} — có thay đổi chưa lưu
 	{name}, {date} and {time} become your name, the date and the time.	{name}, {date} và {time} sẽ thành tên của bạn, ngày và giờ.
 	{name}: choosing images arrives on the web with file pickers for images	{name}: việc chọn hình ảnh sẽ có trên web cùng với bộ chọn tệp hình ảnh
@@ -3799,7 +3799,7 @@ document scrollbar width	Wide	Rộng
 	{n} pages	{n} trang
 	{n} pages and no bookmarks	{n} trang và không có dấu trang
 	{n} pages could not be searched; results are incomplete.	Không thể tìm kiếm trong {n} trang; kết quả chưa đầy đủ.
-	{n} pages hold more content than PdfCraft can read, page {page} first: parts of them aren't drawn, and only part of their text can be found or copied.	{n} trang chứa nhiều nội dung hơn mức PdfCraft có thể đọc, bắt đầu từ trang {page}: một số phần không được vẽ, và chỉ có thể tìm hoặc sao chép một phần văn bản của các trang đó.
+	{n} pages hold more content than PdfCraft can read, page {page} first: parts of them aren't drawn, and only part of their text can be found or copied.	{n} trang chứa nhiều nội dung hơn mức VietPDF có thể đọc, bắt đầu từ trang {page}: một số phần không được vẽ, và chỉ có thể tìm hoặc sao chép một phần văn bản của các trang đó.
 	{n} pages selected	Đã chọn {n} trang
 	{n} pages selected.	Đã chọn {n} trang.
 	{n} pages were scanned.	Đã quét {n} trang.
@@ -3812,7 +3812,7 @@ document scrollbar width	Wide	Rộng
 	{n} word(s) or phrase(s)	{n} từ hoặc cụm từ
 	{n} {kind}	{n} {kind}
 	{page} is not a page number or label	{page} không phải là số trang hoặc nhãn
-	{program} can't take a file from PdfCraft.	{program} không thể nhận tệp từ PdfCraft.
+	{program} can't take a file from PdfCraft.	{program} không thể nhận tệp từ VietPDF.
 	{rule} - {status}	{rule} - {status}
 	{signers} signers; details of the first are shown	{signers} người ký; hiển thị chi tiết của người đầu tiên
 	{s} action	Hành động {s}
@@ -3826,8 +3826,8 @@ document scrollbar width	Wide	Rộng
 	{verb} Header and Footer	{verb} đầu trang và chân trang
 	{verb} Watermark	{verb} hình mờ
 	{what}. Saved {file}, checked to reopen with every page. {history}	{what}. Đã lưu {file} và kiểm tra rằng tệp mở lại được với đầy đủ các trang. {history}
-	{who} in this document tried to open an address PdfCraft won't open: {e}.	{who} trong tài liệu này đã cố mở một địa chỉ mà PdfCraft sẽ không mở: {e}.
-	{who} in this document tried to open an address PdfCraft won't open: {e}. Only web (http, https) and email (mailto) links open from documents.	{who} trong tài liệu này đã cố mở một địa chỉ mà PdfCraft sẽ không mở: {e}. Chỉ các liên kết web (http, https) và email (mailto) mới được mở từ tài liệu.
+	{who} in this document tried to open an address PdfCraft won't open: {e}.	{who} trong tài liệu này đã cố mở một địa chỉ mà VietPDF sẽ không mở: {e}.
+	{who} in this document tried to open an address PdfCraft won't open: {e}. Only web (http, https) and email (mailto) links open from documents.	{who} trong tài liệu này đã cố mở một địa chỉ mà VietPDF sẽ không mở: {e}. Chỉ các liên kết web (http, https) và email (mailto) mới được mở từ tài liệu.
 	{who} in this document wants to open this address in your browser:	{who} trong tài liệu này muốn mở địa chỉ này trong trình duyệt của bạn:
 	{who} in this document wants to open your email app with this address:	{who} trong tài liệu này muốn mở ứng dụng email của bạn với địa chỉ này:
 	{who}, certificate issued by an unknown issuer.	{who}, chứng chỉ do tổ chức không rõ cấp.
@@ -3855,7 +3855,7 @@ document scrollbar width	Wide	Rộng
 	− Page {p}	− Trang {p}
 	−LOC	−LOC
 	This document's script is asking	Tập lệnh của tài liệu này đang hỏi
-	This request comes from the document, not PdfCraft. Only enter a password if you trust this document.	Yêu cầu này đến từ tài liệu, không phải từ PdfCraft. Chỉ nhập mật khẩu nếu bạn tin cậy tài liệu này.
+	This request comes from the document, not PdfCraft. Only enter a password if you trust this document.	Yêu cầu này đến từ tài liệu, không phải từ VietPDF. Chỉ nhập mật khẩu nếu bạn tin cậy tài liệu này.
 	VietPDF on GitHub	VietPDF trên GitHub
 	Based on pdfcraft	Dựa trên pdfcraft
 	A Vietnamese PDF viewer and editor from VietSoft, based on pdfcraft. MIT OR Apache-2.0.	Trình xem và chỉnh sửa PDF tiếng Việt của VietSoft, dựa trên pdfcraft. MIT OR Apache-2.0.

@@ -1263,3 +1263,34 @@ theme	Appearance	Giao diện
 @plural	{n} step|{n} steps	{n} bước
 	−Bin	−Bin
 	● Recording	● Đang ghi
+# VietPDF: start screen and "how long ago" words the catalog lacked (12/12/2026).
+	Files you open show here.	Các tệp bạn mở sẽ hiện ở đây.
+	Last Opened	Mở gần nhất
+	Created	Ngày tạo
+	Pinned Folders	Thư mục đã ghim
+	Pin the folders you open often.	Ghim các thư mục bạn hay mở.
+	Looking for files…	Đang tìm tệp…
+	Folder unavailable	Không truy cập được thư mục
+	No files	Không có tệp
+	Show more	Xem thêm
+	Pin Folder…	Ghim thư mục…
+	Recent file	Tệp gần đây
+	Pinned folder	Thư mục đã ghim
+	The newest {shown} of {total}	{shown} tệp mới nhất trong {total}
+	Unpin {name}	Bỏ ghim {name}
+	Just now	Vừa xong
+	Yesterday	Hôm qua
+@plural	{n} minute ago|{n} minutes ago	{n} phút trước
+@plural	{n} hour ago|{n} hours ago	{n} giờ trước
+@plural	{n} day ago|{n} days ago	{n} ngày trước
+@plural	{n} month ago|{n} months ago	{n} tháng trước
+@plural	{n} year ago|{n} years ago	{n} năm trước
+@plural	{n} min ago|{n} min ago	{n} phút trước
+@plural	{n} h ago|{n} h ago	{n} giờ trước
+	Advanced Options	Tùy chọn nâng cao
+	Two-sided	In hai mặt
+	Two-sided is off.	Đang tắt in hai mặt.
+	Sheet {p} of {n}	Tờ {p} / {n}
+	of {count}	/ {count}
+	Recent files to keep	Số tệp gần đây được giữ
+	Lowering this forgets the oldest files. At 0 there is no list.	Giảm số này sẽ quên các tệp cũ nhất. Đặt 0 thì không giữ danh sách.

@@ -109,5 +109,6 @@ mod ui;
 mod updates;
 mod view;
 mod viewer;
+mod vietpdf_shots;
 mod viewer_prefs;
 mod xfa;
