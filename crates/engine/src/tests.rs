@@ -17251,3 +17251,76 @@ fn a_target_too_small_returns_the_smallest_copy_found() {
     // Cancelling stops every step.
     assert!(matches!(s.optimize_to_size_job(id, 10).unwrap().run(|_| false), Err(EditError::Cancelled)));
 }
+
+/// add-forms-security, `image-signature-initials`, scenario "Gõ tên tiếng Việt có dấu để tạo chữ
+/// ký": every letter of a Vietnamese name has outlines (the script face, or Inter for what it
+/// lacks), so the typed signature and initials show all their marks.
+#[test]
+fn a_typed_vietnamese_name_makes_a_signature_with_every_mark() {
+    for (name, plain) in [("Nguyễn Thị Ánh Tuyết", "Nguyen Thi Anh Tuyet"), ("Đặng Hữu Phước", "Dang Huu Phuoc"), ("NTÁT", "NTAT")] {
+        assert_eq!(crate::script_missing(name), None, "{name}: every letter has a glyph");
+        let shape = crate::fill_sign::typed_signature_shape([50.0, 100.0], name, 30.0, 0).unwrap_or_else(|| panic!("{name}"));
+        let Shape::TypedSignature { rect, contours } = shape else { panic!("{name}: a typed signature") };
+        assert!(rect[2] > rect[0] && (rect[3] - rect[1] - 30.0).abs() < 1e-6, "{name}: {rect:?}");
+        // More outlines than the same name without its marks: the marks are drawn too.
+        let Some(Shape::TypedSignature { contours: bare, .. }) = crate::fill_sign::typed_signature_shape([50.0, 100.0], plain, 30.0, 0) else {
+            panic!("{plain}")
+        };
+        assert!(contours.len() > bare.len(), "{name}: {} outlines, {plain}: {}", contours.len(), bare.len());
+    }
+}
+
+/// Scenarios "Tạo chữ ký từ ảnh PNG nền trong suốt" and "Tệp ảnh không hợp lệ": a transparent PNG
+/// read from a folder with a Vietnamese name keeps its transparency; a broken `.png` is refused
+/// with an error, not a crash.
+#[test]
+fn a_transparent_png_signature_from_a_vietnamese_folder_keeps_its_transparency() {
+    let dir = std::env::temp_dir().join(format!("Chữ ký Nguyễn {}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    // Dark ink on a transparent background.
+    let px: Vec<u8> = (0..32 * 16).flat_map(|i| if i % 32 > 8 && i % 32 < 24 { [20, 20, 90, 255] } else { [255, 255, 255, 0] }).collect();
+    let img = craft_image_codecs::Image::from_u8(32, 16, craft_image_codecs::ChannelLayout::Rgba, px).unwrap();
+    let png = craft_image_codecs::encode(&img, craft_image_codecs::Format::Png, &craft_image_codecs::EncodeOptions::default()).unwrap();
+    std::fs::write(dir.join("chữ-ký.png"), &png).unwrap();
+    std::fs::write(dir.join("hỏng.png"), b"\x89PNG\r\n\x1a\nnot really a picture").unwrap();
+    let read = |name: &str| SignatureImage::read(std::fs::File::open(dir.join(name)).unwrap());
+    let (image, broken) = (read("chữ-ký.png"), read("hỏng.png"));
+    std::fs::remove_dir_all(&dir).unwrap();
+
+    let image = image.unwrap();
+    assert_eq!(image.size(), [32, 16]);
+    let alpha: Vec<u8> = image.rgba().chunks(4).map(|p| p[3]).collect();
+    assert!(alpha.contains(&0) && alpha.contains(&255), "the background stays transparent and the ink opaque");
+    assert!(matches!(broken, Err(crate::signature_image::SignatureImageError::Decode(_) | crate::signature_image::SignatureImageError::Format)), "{broken:?}");
+}
+
+/// Scenario "Đặt initials lên nhiều trang rồi hoàn tác", and "Ký lên tệp đã mã hóa": initials on
+/// three pages, one undo takes back the last, redo puts it back; signed on an AES-256 file, the
+/// copy stays protected by the same Vietnamese password.
+#[test]
+fn initials_on_three_pages_undo_one_at_a_time_and_an_encrypted_file_stays_encrypted() {
+    let initials = SignatureImage::from_rgba(24, 12, [20u8, 20, 90, 255].repeat(24 * 12)).unwrap();
+    let password = "MậtKhẩu@2026";
+    let (mut s, id) = session_with(3);
+    s.apply(id, Edit::Protect(protection(Some(password), None))).unwrap();
+    let protected = s.save_bytes(id).unwrap();
+    let mut s = Session::new();
+    let id = s.open("hợp đồng.pdf", None, protected, Some(password)).unwrap();
+    let stamps = |s: &Session| s.get(id).unwrap().info.annotations.iter().filter(|a| a.subtype == "Stamp").map(|a| a.page).collect::<Vec<_>>();
+    for page in 0..3 {
+        let info = s.get(id).unwrap().info.pages[page].clone();
+        s.apply(id, initials.edit(page, &info, [40.0, 40.0], true, "Trí").unwrap()).unwrap();
+    }
+    assert_eq!(stamps(&s), [0, 1, 2]);
+    s.undo(id).unwrap();
+    assert_eq!(stamps(&s), [0, 1], "one undo takes back the last page's initials");
+    s.redo(id).unwrap();
+    assert_eq!(stamps(&s), [0, 1, 2]);
+
+    let saved = s.save_bytes(id).unwrap();
+    assert!(matches!(Session::new().open("x.pdf", None, saved.clone(), None), Err(OpenError::NeedsPassword | OpenError::WrongPassword)));
+    let mut again = Session::new();
+    let reopened = again.open("x.pdf", None, saved, Some(password)).unwrap();
+    let placed: Vec<_> = again.get(reopened).unwrap().info.annotations.iter().filter(|a| a.subtype == "Stamp").map(|a| a.page).collect();
+    assert_eq!(placed, [0, 1, 2], "the initials are in the encrypted copy");
+}
