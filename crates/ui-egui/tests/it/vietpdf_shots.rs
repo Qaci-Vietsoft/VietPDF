@@ -4,6 +4,7 @@
 //! `VIETPDF_UI_SHOTS=out cargo test -p pdfcraft-ui-egui --test it vietpdf_shots -- --nocapture`
 
 use egui_kittest::Harness;
+use egui_kittest::kittest::Queryable as _;
 use pdfcraft_engine::{Edit, NewAnnotation, Session, Shape, Style};
 use pdfcraft_ui_egui::PdfCraftApp;
 
@@ -60,6 +61,20 @@ fn save(h: &mut Harness<'static, PdfCraftApp>, dir: &std::path::Path, name: &str
     println!("saved {name}.png");
 }
 
+/// The screen point of the user-space point (`x`, `y`) on page 1.
+fn page_point(h: &Harness<'static, PdfCraftApp>, x: f32, y: f32) -> egui::Pos2 {
+    let s = h.state();
+    let page = &s.session.get(s.views[0].id).unwrap().info.pages[0];
+    let xf = pdfcraft_ui_egui::canvas::PageXform {
+        rect: s.views[0].page_screen_rect(0).expect("on screen"),
+        rot: s.views[0].view.rotation,
+        pw: page.width,
+        ph: page.height,
+    };
+    let p = page.user_to_view(x, y);
+    xf.norm_to_screen(p[0] / xf.pw, p[1] / xf.ph)
+}
+
 fn comment(h: &mut Harness<'static, PdfCraftApp>, page: usize, shape: Shape, text: &str) {
     let id = h.state().views[0].id;
     let style = Style::default_for(&shape);
@@ -98,13 +113,24 @@ fn vietpdf_shots() {
     assert!(h.execute("page.organize"));
     save(&mut h, &dir, "05-sap-xep-trang");
 
-    // Fill & Sign: a typed Vietnamese name placed on the page.
+    // Fill & Sign: the signature pad with the author's Vietnamese name, then the signature placed.
     let mut h = harness(true);
-    let id = h.state().views[0].id;
-    let edit = pdfcraft_ui_egui::fill_sign::typed_signature_at(0, [90.0, 380.0], "Nguyễn Minh Trí", 40.0, 0, "Nguyễn Minh Trí").unwrap();
-    h.state_mut().session.apply(id, edit).unwrap();
-    h.run_steps(2);
-    assert!(h.execute("sign.fill.text"));
+    assert!(h.execute("sign.fill.signature"));
+    h.run_steps(3);
+    save(&mut h, &dir, "06-tao-chu-ky");
+    h.get_by_label("Áp dụng").click();
+    h.run_steps(3);
+    let p = page_point(&h, 100.0, 380.0);
+    h.hover_at(p);
+    h.run_steps(1);
+    h.drag_at(p);
+    h.run_steps(1);
+    h.drop_at(p);
+    h.run_steps(3);
+    assert!(
+        h.state().session.get(h.state().views[0].id).unwrap().info.annotations.iter().any(|a| a.subtype == "Stamp"),
+        "the typed signature is on the page"
+    );
     save(&mut h, &dir, "06-dien-va-ky");
 
     for (command, name) in [
