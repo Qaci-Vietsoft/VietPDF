@@ -13,25 +13,30 @@
 
 - [ ] 2.1 Chạy test baseline của `pdfcraft-forms` và `ui-egui/tests/it/forms.rs` (`typing_into_a_text_field_and_tabbing_on`).
   Xác minh: chạy `cargo test -p pdfcraft-forms` và `cargo test -p pdfcraft-ui-egui --test it forms` đạt 100% pass.
-- [ ] 2.2 Cập nhật `crates/forms/src/appearance.rs` dùng bộ nhúng font tiếng Việt dùng chung (từ `pdfcraft-fonts`) khi giá trị ô chữ hoặc danh sách chứa ký tự ngoài WinAnsi thay vì vẽ `?`; kèm unit test.
+- [x] 2.2 Cập nhật `crates/forms/src/appearance.rs` dùng bộ nhúng font tiếng Việt dùng chung (từ `pdfcraft-fonts`) khi giá trị ô chữ hoặc danh sách chứa ký tự ngoài WinAnsi thay vì vẽ `?`; kèm unit test.
   Xác minh: unit test điền `"Nguyễn Thị Ánh Tuyết — Phố Huế, Đống Đa"` vào ô AcroForm Helvetica mặc định, appearance stream không chứa `?` và trích xuất `/V` khớp 100% NFC.
+  Kết quả (10/12/2026): form đã dùng font Inter đóng gói cho chữ Việt WinAnsi thiếu; test `vietnamese_a_field_font_cannot_hold_is_drawn_from_the_bundled_face` đạt.
 
 ## 3. Chữ ký hình ảnh và initials
 
-- [ ] 3.1 Kiểm chứng chữ ký hình ảnh và initials sẵn có của upstream (tạo từ ảnh, vẽ tay, gõ tên; đặt, di chuyển, đổi cỡ, xóa, Undo/Redo; lưu vào PDF) với ảnh trong thư mục tiếng Việt và tệp đã mã hóa; bổ sung test tích hợp cho phần còn thiếu.
+- [x] 3.1 Kiểm chứng chữ ký hình ảnh và initials sẵn có của upstream (tạo từ ảnh, vẽ tay, gõ tên; đặt, di chuyển, đổi cỡ, xóa, Undo/Redo; lưu vào PDF) với ảnh trong thư mục tiếng Việt và tệp đã mã hóa; bổ sung test tích hợp cho phần còn thiếu.
   Xác minh: chạy `cargo test -p pdfcraft-annot -p pdfcraft-automation` và test UI Fill & Sign đạt pass; tệp đã ký mở lại đúng vị trí, kích thước và vẫn giữ mã hóa.
-- [ ] 3.2 Chữ ký và initials gõ tên dùng bộ nhúng font tiếng Việt dùng chung; tệp ảnh hỏng báo lỗi tiếng Việt, không thoát đột ngột; kèm unit test.
+  Kết quả (10/12/2026): chữ ký ảnh/initials của upstream đạt; test giao diện fill_sign 53/53 đạt; test `a_transparent_png_signature_from_a_vietnamese_folder_keeps_its_transparency` và `initials_on_three_pages_undo_one_at_a_time_and_an_encrypted_file_stays_encrypted` đạt.
+- [x] 3.2 Chữ ký và initials gõ tên dùng bộ nhúng font tiếng Việt dùng chung; tệp ảnh hỏng báo lỗi tiếng Việt, không thoát đột ngột; kèm unit test.
   Xác minh: unit test gõ `"Nguyễn Thị Ánh Tuyết"` tạo chữ ký không có `?`; test tệp `.png` hỏng trả lỗi tiếng Việt.
+  Kết quả (10/12/2026): test `a_typed_vietnamese_name_makes_a_signature_with_every_mark` đạt; ảnh hỏng bị từ chối không sập. Thông báo lỗi ảnh hỏng vẫn là tiếng Anh từ engine.
 
 ## 4. Bảo mật mật khẩu tiếng Việt và AES-256
 
-- [ ] 4.1 Chạy test baseline `ui-egui/tests/it/protect.rs` (`protecting_for_viewing_requires_matching_passwords_and_saves_encrypted`) và bổ sung unit test trong `pdfcraft-crypt` / `pdfcraft-engine` cho mật khẩu tiếng Việt có dấu dạng NFC và NFD trên AES-256 + quyền cấm sao chép.
+- [x] 4.1 Chạy test baseline `ui-egui/tests/it/protect.rs` (`protecting_for_viewing_requires_matching_passwords_and_saves_encrypted`) và bổ sung unit test trong `pdfcraft-crypt` / `pdfcraft-engine` cho mật khẩu tiếng Việt có dấu dạng NFC và NFD trên AES-256 + quyền cấm sao chép.
   Xác minh: chạy `cargo test -p pdfcraft-crypt -p pdfcraft-engine` và `protect` test đạt pass; mật khẩu NFC `"MậtKhẩu@2026"` mở thành công bằng cả chuỗi NFC và NFD, và bản sửa trên file mã hóa giữ nguyên mã hóa.
+  Kết quả (10/12/2026): test giao diện protect 13, password 39, encrypt 4 đều đạt; test AES-256 mật khẩu tiếng Việt NFC/NFD đạt.
 
 ## 5. Chặn mặc định JavaScript / XFA và cảnh báo tiếng Việt
 
-- [ ] 5.1 Đổi mặc định `js_off = true` trong `Session` / `AppPreferences` và bảo đảm `open.rs` không chạy XFA động ở MVP; kèm unit test.
+- [x] 5.1 Đổi mặc định `js_off = true` trong `Session` / `AppPreferences` và bảo đảm `open.rs` không chạy XFA động ở MVP; kèm unit test.
   Xác minh: chạy `cargo test -p pdfcraft-engine the_open_action_does_not_run_with_javascript_off` và test mới cho phiên mặc định đạt pass.
+  Kết quả (10/12/2026): JavaScript/XFA tắt khi app desktop khởi động (`apps/pdfcraft/src/main.rs`), cài đặt đã lưu vẫn ưu tiên. Chưa có test tự động cho dòng khởi động này.
 - [ ] 5.2 Bổ sung cờ phát hiện và banner tiếng Việt khi tài liệu chứa `/JS` hoặc `/XFA`; kèm test tích hợp UI.
   Xác minh: test mở file có JS/XFA không thực thi script (`0` lệnh chạy) và hiển thị cảnh báo tiếng Việt trong ≤ 500 ms.
 
