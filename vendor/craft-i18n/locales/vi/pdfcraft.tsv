@@ -3867,3 +3867,1006 @@ document scrollbar width	Wide	Rộng
 	Compress	Nén
 	Images are made smaller step by step until the copy fits. Text, bookmarks and passwords stay as they are.	Ảnh được thu nhỏ dần cho tới khi bản sao vừa dung lượng. Chữ, bookmark và mật khẩu được giữ nguyên.
 	This file can't be made smaller than {after} without spoiling its text (the target was {target}). Choose where to save the {after} copy, or cancel.	Không thể nén tệp này nhỏ hơn {after} mà không làm hỏng chữ (mục tiêu là {target}). Hãy chọn nơi lưu bản {after}, hoặc bấm Hủy.
+# VietPDF: the strings upstream's Vietnamese catalog lacked (12/12/2026).
+	 ({n} left as they are)	 ({n} giữ nguyên)
+	(page {p})	(trang {p})
+	(searching… {s} of {p} pages)	(đang tìm… {s} trên {p} trang)
+	({n} at {dpi} dpi, the largest size they can be drawn at)	({n} ở {dpi} dpi, cỡ lớn nhất có thể vẽ)
+	({s} not exported: {first})	({s} không xuất được: {first})
+	+ Dictionary	+ Từ điển
+	, Expires:	, Hết hạn:
+	1 line	1 dòng
+	1 page scanned	Đã quét 1 trang
+	3D model	Mô hình 3D
+	3D model canvas	Khung mô hình 3D
+	3D models on this page	Mô hình 3D trên trang này
+	; 1 image downsampled	; 1 ảnh được giảm độ phân giải
+	; 1 signed file kept its images	; 1 tệp đã ký được giữ nguyên ảnh
+	; cancelled — {n} files were not run	; đã hủy — {n} tệp chưa được chạy
+	; converted to {level}, but not everything complies yet ({first}); see Apply PDF standards ▸ Save as PDF/A	; đã chuyển sang {level}, nhưng chưa đạt hết ({first}); xem Áp dụng chuẩn PDF ▸ Lưu dạng PDF/A
+	; not PDF/A yet: {list} (open them in Apply PDF standards ▸ Save as PDF/A)	; chưa đạt PDF/A: {list} (mở chúng trong Áp dụng chuẩn PDF ▸ Lưu dạng PDF/A)
+	; not saved as {level}: {why}	; chưa lưu dạng {level}: {why}
+	; saved as {level}	; đã lưu dạng {level}
+	; the document is signed, so its images were left as they are	; tài liệu đã được ký, nên ảnh được giữ nguyên
+	; {n} files already had text	; {n} tệp đã có lớp chữ
+	; {n} images downsampled	; {n} ảnh được giảm độ phân giải
+	; {n} saved as PDF/A	; {n} tệp đã lưu dạng PDF/A
+	; {n} signed files kept their images	; {n} tệp đã ký được giữ nguyên ảnh
+	A 3×3 median filter against scan speckle	Bộ lọc trung vị 3×3 khử đốm trên bản quét
+	A CMap maps a character code to a CID above 65535	Một CMap ánh xạ mã ký tự sang CID lớn hơn 65535
+	A colour space is nested too deeply for the spaces under it to be checked	Một không gian màu lồng quá sâu nên không kiểm tra được các không gian bên trong
+	A document script couldn't run: {detail}	Một script của tài liệu không chạy được: {detail}
+	A folder is asked for when a multiple-file run starts	Khi chạy nhiều tệp, ứng dụng sẽ hỏi chọn thư mục
+	A form field has text that can't be kept yet.	Một trường biểu mẫu có chữ chưa thể giữ lại.
+	A graphics state has a halftone phase (HTP)	Một trạng thái đồ họa có pha halftone (HTP)
+	A graphics state has a rendering intent that isn't a name	Một trạng thái đồ họa có rendering intent không phải là tên
+	A graphics state has a transfer function (TR)	Một trạng thái đồ họa có hàm truyền (TR)
+	A graphics state has a transfer function (TR2) other than Default	Một trạng thái đồ họa có hàm truyền (TR2) khác Default
+	A graphics state has the rendering intent {}, which isn't a standard one	Một trạng thái đồ họa có rendering intent {}, không phải giá trị chuẩn
+	A graphics state uses the blend mode {}, which ISO 32000-1 doesn't define	Một trạng thái đồ họa dùng chế độ hòa trộn {}, không được ISO 32000-1 định nghĩa
+	A halftone has a HalftoneName	Một halftone có HalftoneName
+	A halftone has a transfer function, which only a non-primary colorant's halftone may have	Một halftone có hàm truyền, điều chỉ halftone của màu phụ (không phải màu chính) mới được có
+	A halftone has type {}: only types 1 and 5 are allowed	Một halftone có kiểu {}: chỉ cho phép kiểu 1 và 5
+	A halftone's HalftoneType is missing or isn't an integer	HalftoneType của một halftone bị thiếu hoặc không phải số nguyên
+	A local model is not a frontier cloud model: it can be wrong, and a long answer takes its time on CPU. Check anything critical, and mind a model's size against this machine before downloading it.	Mô hình chạy trên máy không phải mô hình đám mây hàng đầu: nó có thể sai, và câu trả lời dài sẽ chạy lâu trên CPU. Hãy kiểm tra lại những gì quan trọng, và cân nhắc dung lượng mô hình so với máy này trước khi tải về.
+	A name is longer than 127 bytes	Một tên dài hơn 127 byte
+	A password-protected file is only checked to reopen when saved; its bytes are not searched again for the removed text.	Tệp có mật khẩu chỉ được kiểm tra là mở lại được khi lưu; nội dung của nó không được dò lại để tìm phần chữ đã xóa.
+	A real number is outside ±3.403 × 10³⁸, or nonzero but within ±1.175 × 10⁻³⁸	Một số thực nằm ngoài ±3.403 × 10³⁸, hoặc khác 0 nhưng nằm trong ±1.175 × 10⁻³⁸
+	A run numbers at most {n} files.	Mỗi lượt đánh số tối đa {n} tệp.
+	A script edited here can be at most 256 KiB long; that change wasn't made.	Script sửa ở đây dài tối đa 256 KiB; thay đổi đó chưa được áp dụng.
+	A signature is still waiting for its approval.	Một chữ ký vẫn đang chờ phê duyệt.
+	A string is longer than 32767 bytes	Một chuỗi dài hơn 32767 byte
+	AI chat isn't available in the web build; use the desktop app or CLI.	Bản web không có trò chuyện AI; hãy dùng ứng dụng desktop hoặc CLI.
+	API key:	Khóa API:
+	AVG CONFIDENCE	ĐỘ TIN CẬY TB
+	Accept	Chấp nhận
+	Accept entire page	Chấp nhận cả trang
+	Accept or reject the OCR review of the other document before running OCR here	Hãy chấp nhận hoặc từ chối phần soát OCR của tài liệu kia trước khi chạy OCR ở đây
+	Accessibility results	Kết quả kiểm tra trợ năng
+	Acres	Mẫu Anh
+	Action	Hành động
+	Action name	Tên hành động
+	Activate Read Out Loud	Bật Đọc to
+	Add 3D model	Thêm mô hình 3D
+	Add Bates Numbering to Files	Đánh số Bates cho các tệp
+	Add Bates numbering to files…	Đánh số Bates cho các tệp…
+	Add Tools to Hotbar	Thêm công cụ vào thanh nhanh
+	Add a second engine's reading when the first is unsure	Đọc thêm bằng engine thứ hai khi engine đầu không chắc
+	Add boundary point	Thêm điểm biên
+	Add control point	Thêm điểm khống chế
+	Add smaller unit	Thêm đơn vị nhỏ hơn
+	Add tab to group	Thêm tab vào nhóm
+	Add tab to new group	Thêm tab vào nhóm mới
+	Add the files to number.	Thêm các tệp cần đánh số.
+	Add tools to hotbar	Thêm công cụ vào thanh nhanh
+	Added text frame	Đã thêm khung chữ
+	Added {n} to your trusted certificates.	Đã thêm {n} vào danh sách chứng thư tin cậy.
+	Adds invisible text over each word and reduces scan images above the Downsample to resolution to it, for a smaller file	Thêm lớp chữ ẩn lên từng từ và giảm ảnh quét có độ phân giải cao hơn mức "Giảm độ phân giải xuống" về đúng mức đó, cho tệp nhỏ hơn
+	Adobe Acrobat Standard	Adobe Acrobat Standard
+	Advanced unit formats	Định dạng đơn vị nâng cao
+	Agents use PdfCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Agent dùng VietPDF không cần cửa sổ. Công tắc Cài đặt › AI agents của V-Launcher cho phép agent vào cửa sổ đang mở khi cờ AI-MCP của bộ ứng dụng được bật.
+	Align bottom	Căn dưới
+	Align middle	Căn giữa theo chiều dọc
+	Align top	Căn trên
+	Already trusted	Đã tin cậy
+	Always read with both engines and merge the words	Luôn đọc bằng cả hai engine và gộp các từ
+	An integer is outside the 32-bit range	Một số nguyên nằm ngoài phạm vi 32-bit
+	Angular unit	Đơn vị góc
+	Another link request is awaiting your permission. Respond to it, then try opening the document again.	Một yêu cầu mở liên kết khác đang chờ bạn cho phép. Hãy trả lời yêu cầu đó rồi thử mở lại tài liệu.
+	Answer	Trả lời
+	Applied immediately and saved for next time. Keep the font file in its current location.	Áp dụng ngay và lưu cho lần sau. Hãy giữ tệp font ở vị trí hiện tại.
+	Applies the next time PdfCraft starts. Choose OpenGL if the window flickers on a display with G-SYNC, FreeSync or another variable refresh rate.	Có hiệu lực từ lần khởi động VietPDF sau. Chọn OpenGL nếu cửa sổ bị nháy trên màn hình dùng G-SYNC, FreeSync hoặc tần số quét thay đổi khác.
+	Applying also sanitizes the document: bookmarks, named destinations, attachments, document information, metadata and XFA form data are deleted, and hidden layers are locked hidden for good.	Khi áp dụng, tài liệu cũng được làm sạch: bookmark, đích đến có tên, tệp đính kèm, thông tin tài liệu, metadata và dữ liệu biểu mẫu XFA bị xóa, các lớp đang ẩn bị khóa ẩn vĩnh viễn.
+	Approve the signature on the device (for mSzafir: in CloudSigner's window and the mSzafir app)…	Hãy phê duyệt chữ ký trên thiết bị (với mSzafir: trong cửa sổ CloudSigner và ứng dụng mSzafir)…
+	Are you Sure you want to delete these {n} pages?	Bạn có chắc muốn xóa {n} trang này?
+	Are you Sure you want to delete this page?	Bạn có chắc muốn xóa trang này?
+	Area unit	Đơn vị diện tích
+	Area units	Đơn vị diện tích
+	Area…	Diện tích…
+	Ask	Hỏi
+	Ask AI to change the formatting	Nhờ AI đổi định dạng
+	Ask anything	Hỏi bất cứ điều gì
+	Ask in any language	Hỏi bằng bất kỳ ngôn ngữ nào
+	Ask to make PdfCraft the default PDF app	Hỏi để đặt VietPDF làm ứng dụng PDF mặc định
+	Ask to scan more pages	Hỏi để quét thêm trang
+	Assistant	Trợ lý
+	At most (MB)	Tối đa (MB)
+	Auto Detect	Tự nhận diện
+	Auto-rotate	Tự xoay
+	Automatic text direction	Tự nhận hướng chữ
+	Azimuth	Góc phương vị
+	Back to measurement	Quay lại đo
+	Background color & tint settings	Cài đặt màu nền và sắc độ
+	Background image	Ảnh nền
+	Background opacity:	Độ mờ nền:
+	Background removal	Xóa nền
+	Beside each original	Bên cạnh mỗi tệp gốc
+	Best for: a step up in quality, still light	Phù hợp: chất lượng cao hơn một bậc, vẫn nhẹ
+	Best for: balanced everyday and technical work	Phù hợp: cân bằng cho việc hằng ngày và kỹ thuật
+	Best for: everyday help on the lightest machines	Phù hợp: trợ giúp hằng ngày trên máy yếu nhất
+	Best for: near-flagship answers at MoE speed	Phù hợp: câu trả lời gần mức cao nhất với tốc độ MoE
+	Best for: the deepest reasoning this family has	Phù hợp: suy luận sâu nhất của dòng mô hình này
+	Binarize	Nhị phân hóa
+	Black & White Document	Tài liệu đen trắng
+	Black and white (binarize)	Đen trắng (nhị phân hóa)
+	Bold is determined by the selected document font	In đậm phụ thuộc font tài liệu đã chọn
+	Bookmark	Dấu trang
+	Both engines, combined as the Strategy says	Cả hai engine, gộp theo Chiến lược đã chọn
+	Bottom margin	Lề dưới
+	Bottom-left	Dưới bên trái
+	Boundary coordinates run from 0 to 1 across the viewport.	Tọa độ biên chạy từ 0 đến 1 trên khung nhìn.
+	Boundary point	Điểm biên
+	Box edge marks: bleed has one tick, trim has two, and art has three.	Dấu mép hộp: bleed có một vạch, trim có hai, art có ba.
+	Built-in	Có sẵn
+	By name at time, date	Bởi tên lúc giờ, ngày
+	CONFIDENCE	ĐỘ TIN CẬY
+	Calculation	Tính toán
+	Calculation order links	Liên kết thứ tự tính toán
+	Camera image	Ảnh từ camera
+	Cancel caption placement	Hủy đặt chú thích
+	Cancel re-read	Hủy đọc lại
+	Cancelled — {n} words were read on {m} of {t} pages; the rest were not read	Đã hủy — đã đọc {n} từ trên {m}/{t} trang; phần còn lại chưa đọc
+	Card size	Cỡ thẻ
+	Centimetres	Centimet
+	Certificate chain	Chuỗi chứng thư
+	Certificate details	Chi tiết chứng thư
+	Certificates in {file}	Chứng thư trong {file}
+	Change drawing scale	Đổi tỉ lệ bản vẽ
+	Change marked text	Đổi chữ đã đánh dấu
+	Change role map	Đổi bảng ánh xạ vai trò
+	Check for updates when PdfCraft starts	Kiểm tra cập nhật khi VietPDF khởi động
+	Checked when applied: 1 region found clear of the removed text. Text that exists only as pixels of an image is not searched.	Đã kiểm tra khi áp dụng: 1 vùng không còn phần chữ đã xóa. Chữ chỉ có dưới dạng điểm ảnh của hình không được dò.
+	Checked when applied: {n} regions found clear of the removed text. Text that exists only as pixels of an image is not searched.	Đã kiểm tra khi áp dụng: {n} vùng không còn phần chữ đã xóa. Chữ chỉ có dưới dạng điểm ảnh của hình không được dò.
+	Checking Options ({on} of {all} in all categories)	Tùy chọn kiểm tra ({on}/{all} trong mọi nhóm)
+	Checking for a newer version…	Đang kiểm tra phiên bản mới…
+	Chinese (Simplified) and English	Tiếng Trung (giản thể) và tiếng Anh
+	Choices	Lựa chọn
+	Choose PdfCraft for .pdf files in Windows Settings.	Chọn VietPDF cho tệp .pdf trong Cài đặt Windows.
+	Choose a control point inside the viewport.	Chọn một điểm khống chế bên trong khung nhìn.
+	Choose a folder for the numbered copies	Chọn thư mục cho các bản đã đánh số
+	Choose a photo	Chọn ảnh
+	Choose a point, then the two endpoints of a reference line.	Chọn một điểm, rồi hai đầu của một đoạn tham chiếu.
+	Choose a tool to start measuring.	Chọn một công cụ để bắt đầu đo.
+	Choose a visible point on the model.	Chọn một điểm nhìn thấy được trên mô hình.
+	Choose advanced unit formats first.	Hãy chọn định dạng đơn vị nâng cao trước.
+	Choose an endpoint, the angle vertex, then the other endpoint.	Chọn một đầu, đỉnh góc, rồi đầu còn lại.
+	Choose background image…	Chọn ảnh nền…
+	Choose font…	Chọn font…
+	Choose paper by PDF page size	Chọn khổ giấy theo kích thước trang PDF
+	Choose raw file…	Chọn tệp raw…
+	Choose reference…	Chọn tham chiếu…
+	Choose the two endpoints.	Chọn hai đầu mút.
+	Choose three points on the circle.	Chọn ba điểm trên đường tròn.
+	Choose where the number goes.	Chọn vị trí đặt số.
+	Cleaning up scans	Đang làm sạch bản quét
+	Cleans up the scanned pictures in place: recognized text, comments and links on the pages stay as they are.	Làm sạch ảnh quét ngay tại chỗ: chữ đã nhận dạng, bình luận và liên kết trên trang được giữ nguyên.
+	Clear guides	Xóa đường gióng
+	Clear points	Xóa các điểm
+	Click Continue to enter token PIN and sign.	Bấm Tiếp tục để nhập PIN token và ký.
+	Click a word to inspect it; drag a rectangle to re-read part of the page	Bấm vào một từ để xem chi tiết; kéo khung chữ nhật để đọc lại một phần trang
+	Click each vertex. Enter finishes the perimeter.	Bấm vào từng đỉnh. Enter để kết thúc chu vi.
+	Click the boundary. Enter or the first point closes the area.	Bấm theo đường biên. Enter hoặc bấm lại điểm đầu để khép vùng.
+	Click the control point on the map.	Bấm vào điểm khống chế trên bản đồ.
+	Click the ends of a known reference length.	Bấm vào hai đầu của một đoạn có chiều dài đã biết.
+	Click the preview to place the caption on its measurement plane.	Bấm vào bản xem trước để đặt chú thích lên mặt phẳng đo.
+	Click two points to measure a distance.	Bấm hai điểm để đo khoảng cách.
+	Close group	Đóng nhóm
+	Close menu	Đóng menu
+	Close other tabs	Đóng các tab khác
+	Close tabs to the right	Đóng các tab bên phải
+	Code set	Bộ mã
+	Color Document	Tài liệu màu
+	Color Photo	Ảnh màu
+	Columns and rows must each be 1 to 99.	Số cột và số hàng mỗi loại phải từ 1 đến 99.
+	Comb characters:	Số ô ký tự:
+	Combine engines	Kết hợp engine
+	Comment under the pointer	Bình luận dưới con trỏ
+	Comments of this kind have no tool to set defaults for	Loại bình luận này không có công cụ để đặt mặc định
+	Comments to send	Bình luận cần gửi
+	Compress and export	Nén và xuất
+	Confidence weighted	Theo trọng số độ tin cậy
+	Control point	Điểm khống chế
+	Control points	Các điểm khống chế
+	Conversion factor	Hệ số chuyển đổi
+	Converts PDF user coordinates to easting, northing and elevation.	Đổi tọa độ người dùng PDF sang tọa độ đông, bắc và độ cao.
+	Converts the result to PDF/A-2b for archiving and says what still keeps it from complying	Chuyển kết quả sang PDF/A-2b để lưu trữ và cho biết điều gì còn khiến nó chưa đạt chuẩn
+	Copied!	Đã sao chép!
+	Copies beside the originals need a name ending, so they don't replace them.	Bản sao đặt cạnh tệp gốc cần đuôi tên riêng để không ghi đè tệp gốc.
+	Copy example	Sao chép ví dụ
+	Copy field into grid	Sao chép trường thành lưới
+	Copy into Grid	Sao chép thành lưới
+	Copy into Grid…	Sao chép thành lưới…
+	Copy name ending	Đuôi tên bản sao
+	Copy path	Sao chép đường dẫn
+	Copy version info	Sao chép thông tin phiên bản
+	Correct recognized text…	Sửa chữ đã nhận dạng…
+	Corrected text	Chữ đã sửa
+	Corrected text (Enter commits)	Chữ đã sửa (Enter để xác nhận)
+	Couldn't check for updates: {e}	Không thể kiểm tra cập nhật: {e}
+	Couldn't download the text recognition models: {e}	Không tải được mô hình nhận dạng chữ: {e}
+	Couldn't enhance the scanned pages	Không thể làm nét các trang quét
+	Couldn't import the certificates: {e}	Không nhập được chứng thư: {e}
+	Couldn't insert from clipboard: {e}	Không chèn được từ bộ nhớ tạm: {e}
+	Couldn't open Windows default app settings: {error}	Không mở được cài đặt ứng dụng mặc định của Windows: {error}
+	Couldn't open the email draft: {e}	Không mở được thư nháp email: {e}
+	Couldn't prepare the email draft: {e}	Không chuẩn bị được thư nháp email: {e}
+	Couldn't send the form: {error}	Không gửi được biểu mẫu: {error}
+	Couldn't start scanning	Không thể bắt đầu quét
+	Craft AI runs a local Gemma model on this machine. Nothing you write here leaves it: no account, no cloud service, no telemetry — the panel talks to a model runtime on 127.0.0.1.	Craft AI chạy mô hình Gemma ngay trên máy này. Những gì bạn viết ở đây không rời khỏi máy: không tài khoản, không dịch vụ đám mây, không gửi dữ liệu thống kê — bảng này chỉ nói chuyện với runtime mô hình ở 127.0.0.1.
+	Craft AI runs in the native app — it needs a local model runtime.	Craft AI chạy trong ứng dụng desktop — cần một runtime mô hình trên máy.
+	Craft AI talks to a model runtime on this machine — Ollama, LM Studio or llama.cpp's server — and never to a cloud service. Start one, then Refresh.	Craft AI nói chuyện với runtime mô hình trên máy này — Ollama, LM Studio hoặc máy chủ của llama.cpp — và không bao giờ với dịch vụ đám mây. Hãy khởi động một runtime rồi bấm Làm mới.
+	Create PDF from Images	Tạo PDF từ ảnh
+	Create PDF from Scanner	Tạo PDF từ máy quét
+	Create PDF from scanner…	Tạo PDF từ máy quét…
+	Creep:	Độ lệch gáy:
+	Cursor Coordinates	Tọa độ con trỏ
+	Custom Color	Màu tùy chỉnh
+	Custom calculation script:	Script tính toán tùy chỉnh:
+	Custom properties	Thuộc tính tùy chỉnh
+	Custom role	Vai trò tùy chỉnh
+	Custom scale	Tỉ lệ tùy chỉnh
+	Custom stamp	Con dấu tùy chỉnh
+	Custom stamps	Con dấu tùy chỉnh
+	Custom text	Chữ tùy chỉnh
+	Custom zoom (%)	Thu phóng tùy chỉnh (%)
+	DPI	DPI
+	Dark Grey	Xám đậm
+	Dark page	Trang tối
+	Datum accuracy	Độ chính xác hệ quy chiếu
+	Deactivate Read Out Loud	Tắt Đọc to
+	Decimal	Thập phân
+	Decimal separator	Dấu thập phân
+	Decorative border	Viền trang trí
+	Default (p11-kit, then OpenSC)	Mặc định (p11-kit, rồi OpenSC)
+	Default paper size	Khổ giấy mặc định
+	Default view	Chế độ xem mặc định
+	Degrees	Độ
+	Delete file	Xóa tệp
+	Delete graphic	Xóa hình
+	Delete guide	Xóa đường gióng
+	Delete measurement	Xóa phép đo
+	Delete page?	Xóa trang?
+	Denoise	Khử nhiễu
+	Denominator	Mẫu số
+	Deskew	Chỉnh nghiêng
+	Despeckle	Khử đốm
+	Details:	Chi tiết:
+	Detecting paper…	Đang nhận diện khổ giấy…
+	Diameter	Đường kính
+	Differences	Khác biệt
+	Digital IDs	ID số
+	Disk {size}	Ổ đĩa {size}
+	Distance unit	Đơn vị khoảng cách
+	Distance units	Đơn vị khoảng cách
+	Distribute horizontally	Phân bố đều theo chiều ngang
+	Distribute vertically	Phân bố đều theo chiều dọc
+	Do not ask again	Không hỏi lại
+	Dock navigation rail on Left	Neo thanh điều hướng bên trái
+	Dock navigation rail on Right	Neo thanh điều hướng bên phải
+	Document feeder	Khay nạp giấy
+	Document feeder (both sides)	Khay nạp giấy (hai mặt)
+	Document view	Chế độ xem tài liệu
+	Double-click also finishes a perimeter or area.	Bấm đúp cũng kết thúc chu vi hoặc diện tích.
+	Download with Ollama	Tải bằng Ollama
+	Downloaded measurements.	Đã tải các phép đo.
+	Downloading the text recognition models…	Đang tải mô hình nhận dạng chữ…
+	Downloading… {pct}% — {note}	Đang tải… {pct}% — {note}
+	Downsample images	Giảm độ phân giải ảnh
+	Drag a guide out of a ruler onto a page; hold Shift as you drop it to put it on every page. Drag it back onto a ruler to remove it, or right-click it for its colour, thickness and label. Guides and the grid are never saved in the PDF.	Kéo một đường gióng từ thước ra trang; giữ Shift khi thả để đặt lên mọi trang. Kéo ngược về thước để xóa, hoặc bấm chuột phải để đổi màu, độ dày và nhãn. Đường gióng và lưới không bao giờ được lưu vào PDF.
+	Drag a guide to move it. Drag it back onto a ruler, or off the page, to remove it.	Kéo đường gióng để di chuyển. Kéo ngược về thước hoặc ra ngoài trang để xóa.
+	Drag a rectangle around the area to print	Kéo khung chữ nhật quanh vùng cần in
+	Drag from a ruler onto a page to place a guide: from the top ruler for a horizontal one, from the left ruler for a vertical one. Hold Shift as you drop it to put it on every page.	Kéo từ thước ra trang để đặt đường gióng: từ thước trên cho đường ngang, từ thước trái cho đường dọc. Giữ Shift khi thả để đặt lên mọi trang.
+	Drag hotbar	Kéo thanh nhanh
+	Drag to move; double-click to put it back	Kéo để di chuyển; bấm đúp để đưa về chỗ cũ
+	Drag to orbit. Right or middle drag pans. Scroll zooms. Click the model to measure.	Kéo để xoay quanh. Kéo chuột phải hoặc giữa để di chuyển. Cuộn để thu phóng. Bấm vào mô hình để đo.
+	Drop to add the files	Thả để thêm các tệp
+	Drop to open the files	Thả để mở các tệp
+	Duplicate tab	Nhân bản tab
+	ENGINE · STRATEGY	ENGINE · CHIẾN LƯỢC
+	EPSG code	Mã EPSG
+	Each page prints on the standard sheet it matches (A4, US Letter, …); pages of another size print on the paper above. Only with Size.	Mỗi trang in trên tờ giấy chuẩn khớp với nó (A4, US Letter, …); trang có kích thước khác in trên khổ giấy ở trên. Chỉ khi chọn Kích thước.
+	Each set is a text file in	Mỗi bộ là một tệp văn bản trong
+	Each set is a text file in the guide-set folder (Preferences ▸ Units and guides ▸ Open folder). Edit it in any text editor, send it to others, or drop theirs into the folder, then click Reload. Distances are measured from the edge you name, so a set fits other page sizes.	Mỗi bộ là một tệp văn bản trong thư mục bộ đường gióng (Tùy chọn ▸ Đơn vị và đường gióng ▸ Mở thư mục). Sửa bằng trình soạn thảo bất kỳ, gửi cho người khác, hoặc thả tệp của họ vào thư mục rồi bấm Tải lại. Khoảng cách đo từ mép bạn chỉ định, nên một bộ dùng được cho khổ trang khác.
+	Easting	Tọa độ đông
+	Edge shadow removal	Xóa bóng mép trang
+	Edge snapping	Bắt dính mép
+	Edit attachment description	Sửa mô tả tệp đính kèm
+	Edit description	Sửa mô tả
+	Edit in document	Sửa trong tài liệu
+	Edit measurement	Sửa phép đo
+	Edit measurement viewport	Sửa khung nhìn đo
+	Edit toolbar	Sửa thanh công cụ
+	Editable text	Chữ sửa được
+	Email draft saved to {path}	Đã lưu thư nháp email vào {path}
+	Enable snapping	Bật bắt dính
+	Engine	Engine
+	Enhance	Làm nét
+	Enhance Scanned File	Làm nét tệp quét
+	Enhance scanned file…	Làm nét tệp quét…
+	Enhancing scans… image {d} of {t}	Đang làm nét bản quét… ảnh {d}/{t}
+	Enhancing the scanned pages was cancelled	Đã hủy làm nét các trang quét
+	Enter known map coordinates for at least three page positions.	Nhập tọa độ bản đồ đã biết cho ít nhất ba vị trí trên trang.
+	Enter token PIN	Nhập PIN token
+	Enter valid page numbers	Nhập số trang hợp lệ
+	Entire PDF document to send: {bytes} bytes	Toàn bộ tài liệu PDF sẽ gửi: {bytes} byte
+	Esc leaves full screen	Esc để thoát toàn màn hình
+	Evens out the paper so a grey or yellowed background turns white, and darkens faint strokes. 0 is off.	Làm đều màu giấy để nền xám hoặc ố vàng thành trắng, và làm đậm nét mờ. 0 là tắt.
+	Every line set in the style chosen for a level becomes a bookmark of that level, under a new first bookmark.	Mỗi dòng theo kiểu chữ đã chọn cho một cấp sẽ thành bookmark cấp đó, nằm dưới một bookmark đầu tiên mới.
+	Example set file	Tệp bộ mẫu
+	Explorer selection exceeds the {size} MiB memory limit.	Vùng chọn trong Explorer vượt giới hạn bộ nhớ {size} MiB.
+	Explorer selection is limited to {count} files.	Vùng chọn trong Explorer tối đa {count} tệp.
+	Exporting	Đang xuất
+	Extend the docked toolbar along the entire side. Choose a side above to enable.	Kéo dài thanh công cụ neo theo cả cạnh. Chọn một cạnh ở trên để bật.
+	Extend to page margin	Kéo tới lề trang
+	Extension length (points)	Độ dài kéo dài (point)
+	Eye strain background: {mode} (click to cycle, right-click for tint settings)	Nền chống mỏi mắt: {mode} (bấm để chuyển, chuột phải để chỉnh sắc độ)
+	F8: next word to review; Shift+F8 goes back	F8: từ tiếp theo cần soát; Shift+F8 để quay lại
+	Feet	Feet
+	Feet and inches	Feet và inch
+	Feet and inches uses ft as the scale unit.	Feet và inch dùng ft làm đơn vị tỉ lệ.
+	Field names with + - * / and parentheses; put \\\\ before spaces in names.	Tên trường với + - * / và dấu ngoặc; đặt \\\\ trước khoảng trắng trong tên.
+	Figure	Hình
+	Files, numbered in this order	Các tệp, đánh số theo thứ tự này
+	Filters	Bộ lọc
+	Find text in the toolbar	Tìm chữ trên thanh công cụ
+	Finish composing text before applying this action.	Hãy soạn xong chữ trước khi áp dụng thao tác này.
+	Finish measurement	Kết thúc đo
+	Finished measurements appear here and are saved in the PDF.	Các phép đo đã xong hiện ở đây và được lưu trong PDF.
+	Fit model	Vừa khung mô hình
+	Fit text on one line	Dồn chữ vào một dòng
+	Fits this machine	Phù hợp với máy này
+	Flatbed	Máy quét phẳng
+	Flatten curved page	Làm phẳng trang bị cong
+	Flip text up	Lật chữ lên
+	Float	Nổi
+	Float (drag anywhere)	Nổi (kéo đi bất kỳ đâu)
+	For scripts and AI agents	Cho script và AI agent
+	For the rulers, the grid, page sizes and margins. Clicking the corner between the rulers steps to the next unit.	Cho thước, lưới, khổ trang và lề. Bấm vào góc giữa hai thước để chuyển sang đơn vị tiếp theo.
+	Force OCR (override skip options)	Bắt buộc OCR (bỏ qua các tùy chọn bỏ qua)
+	Form field advice	Gợi ý về trường biểu mẫu
+	Form mode	Chế độ biểu mẫu
+	Form sent to {url} (HTTP {status}).	Đã gửi biểu mẫu tới {url} (HTTP {status}).
+	Form submission is not available in the browser.	Bản trình duyệt không gửi được biểu mẫu.
+	Form values to send: {count}	Số giá trị biểu mẫu sẽ gửi: {count}
+	Format Studio	Format Studio
+	Format Studio…	Format Studio…
+	Fraction	Phân số
+	Freehand-Highlight	Tô sáng tự do
+	From page	Từ trang
+	Full screen fills the screen with one page at a time	Toàn màn hình hiển thị từng trang một
+	Full screen mode ({key}); Esc leaves it	Chế độ toàn màn hình ({key}); Esc để thoát
+	Full screen mode with menu bar	Toàn màn hình có thanh menu
+	Full-side strip	Dải kéo hết cạnh
+	General & Interface	Chung & Giao diện
+	Generate styled PDF	Tạo PDF có định dạng
+	Geographic	Địa lý
+	Geospatial map	Bản đồ địa lý
+	Grads	Grad
+	Graphic:	Hình:
+	Grayscale Document	Tài liệu thang xám
+	Grey	Xám
+	Grid lines	Đường lưới
+	Grid offset from left edge	Độ lệch lưới từ mép trái
+	Grid offset from top edge	Độ lệch lưới từ mép trên
+	Group name	Tên nhóm
+	Guide properties	Thuộc tính đường gióng
+	Guide set “{name}” hidden	Đã ẩn bộ đường gióng “{name}”
+	Guide set “{name}” shown	Đã hiện bộ đường gióng “{name}”
+	Guide sets	Bộ đường gióng
+	Guide sets can't be saved in the web version	Bản web không lưu được bộ đường gióng
+	Guides with a colour or thickness of their own (right-click a guide, or set it in a guide-set file) keep it.	Đường gióng có màu hoặc độ dày riêng (bấm chuột phải vào đường gióng, hoặc đặt trong tệp bộ đường gióng) sẽ giữ nguyên.
+	HIGH (>= 90%)	CAO (>= 90%)
+	Header and footer text	Chữ đầu trang và chân trang
+	Hebrew	Tiếng Do Thái
+	Hectares	Hecta
+	Height between lines	Khoảng cách giữa các dòng
+	Held for a capture	Đang giữ để chụp
+	Hide community card	Ẩn thẻ cộng đồng
+	Hide controls	Ẩn điều khiển
+	Hide guide sets	Ẩn bộ đường gióng
+	Highlight Style	Kiểu tô sáng
+	Horizontal coordinates	Tọa độ ngang
+	Horizontal offset from centre	Độ lệch ngang so với tâm
+	Hotbar settings	Cài đặt thanh nhanh
+	Hotbar settings / add tools	Cài đặt thanh nhanh / thêm công cụ
+	Hotbar tools	Công cụ trên thanh nhanh
+	I understand that the redacted content is removed for good	Tôi hiểu rằng nội dung bị bôi đen sẽ bị xóa vĩnh viễn
+	ICP-Brasil Seal	Con dấu ICP-Brasil
+	Import Certificates	Nhập chứng thư
+	Import bookmarks	Nhập bookmark
+	Import certificates…	Nhập chứng thư…
+	In a bar at the top	Trên thanh ở phía trên
+	In a folder I choose	Trong thư mục tôi chọn
+	In multiple files: a file with any text is its own skipped bucket, and nothing is written for it	Khi chạy nhiều tệp: tệp đã có chữ được xếp riêng vào nhóm bỏ qua, và không ghi gì cho tệp đó
+	In new window	Trong cửa sổ mới
+	In the rail	Trên thanh điều hướng
+	Include the grid settings	Kèm cài đặt lưới
+	Inherit Zoom	Giữ mức thu phóng
+	Insert from clipboard	Chèn từ bộ nhớ tạm
+	Insert pages from clipboard	Chèn trang từ bộ nhớ tạm
+	Insert pages from the clipboard	Chèn trang từ bộ nhớ tạm
+	Interactive JavaScript menus require the desktop application	Menu JavaScript tương tác cần ứng dụng desktop
+	Invert middle-button drag	Đảo chiều kéo bằng nút giữa
+	Issued by {issuer}	Cấp bởi {issuer}
+	Issued by:	Cấp bởi:
+	Italic is determined by the selected document font	In nghiêng phụ thuộc font tài liệu đã chọn
+	Its certificate chains to {} in the trust list “{}”.	Chuỗi chứng thư của nó dẫn tới {} trong danh sách tin cậy “{}”.
+	Its {standard} identification couldn't be kept, so the file no longer says it conforms to {standard}.	Không giữ được thông tin nhận dạng {standard}, nên tệp không còn ghi là đạt chuẩn {standard}.
+	Its {standard} identification was written back on its own.	Thông tin nhận dạng {standard} đã được tự ghi lại.
+	Joins line breaks and reduces the font size only if needed to fit the box.	Nối các ngắt dòng và chỉ giảm cỡ chữ khi cần để vừa khung.
+	Keep trailing zeros or denominator	Giữ số 0 ở cuối hoặc mẫu số
+	Keychain  ·	Keychain  ·
+	Kilometres	Kilômét
+	LOW (< 70%)	THẤP (< 70%)
+	LOW-CONFIDENCE WORDS	TỪ CÓ ĐỘ TIN CẬY THẤP
+	Larger drawing tools. Use two fingers to move or zoom; use Hand to move with one finger.	Công cụ vẽ lớn hơn. Dùng hai ngón để di chuyển hoặc thu phóng; dùng Bàn tay để di chuyển bằng một ngón.
+	Latitude	Vĩ độ
+	Layout & Sizing	Bố cục & Kích thước
+	Left image	Ảnh bên trái
+	Left margin	Lề trái
+	Left to right (LTR)	Trái sang phải (LTR)
+	Level {n}	Cấp {n}
+	Lightens shadows along the edges of the scan, such as a book's gutter or a copier's dark border	Làm sáng bóng tối dọc mép bản quét, như gáy sách hoặc viền đen của máy photocopy
+	Limit characters:	Giới hạn ký tự:
+	Limits	Giới hạn
+	Line Style	Kiểu đường
+	Line Thickness	Độ dày đường
+	Line ending {n}	Đầu mút {n}
+	Link Type	Loại liên kết
+	List PKCS #11 token (smart card, HSM) signing identities	Liệt kê danh tính ký trên token PKCS #11 (thẻ thông minh, HSM)
+	Local and private	Cục bộ và riêng tư
+	Longitude	Kinh độ
+	Look	Giao diện
+	Looking for a local model runtime…	Đang tìm runtime mô hình trên máy…
+	Loupe Tool	Công cụ kính lúp
+	Loupe tool	Công cụ kính lúp
+	MEDIUM (70-89%)	TRUNG BÌNH (70-89%)
+	Make PdfCraft your default PDF app?	Đặt VietPDF làm ứng dụng PDF mặc định?
+	Make default paper size	Đặt làm khổ giấy mặc định
+	Make searchable (recognize text)	Cho phép tìm kiếm (nhận dạng chữ)
+	Map accuracy	Độ chính xác bản đồ
+	Map boundary	Biên bản đồ
+	Map coordinate system	Hệ tọa độ bản đồ
+	Map coordinates	Tọa độ bản đồ
+	Map registration needs control points.	Đăng ký bản đồ cần các điểm khống chế.
+	Maps to standard role	Ánh xạ tới vai trò chuẩn
+	Mark the selected text instead	Đánh dấu phần chữ đã chọn thay vào đó
+	Mark this page as reviewed (Ctrl+T)	Đánh dấu trang này đã soát (Ctrl+T)
+	Marked content	Nội dung được đánh dấu
+	Markup text	Chữ chú thích
+	Measure 3D	Đo 3D
+	Measure 3D model	Đo mô hình 3D
+	Measure diameter	Đo đường kính
+	Measure radius	Đo bán kính
+	Measurement error	Lỗi đo
+	Measuring…	Đang đo…
+	Metadata stream {object} writes the namespace {namespace} with the prefix {written}, not {prefix}	Luồng metadata {object} ghi namespace {namespace} với tiền tố {written}, không phải {prefix}
+	Metadata stream {object} writes the namespace {namespace} without a prefix, not with {prefix}	Luồng metadata {object} ghi namespace {namespace} không có tiền tố, không phải {prefix}
+	Metres	Mét
+	Miles	Dặm
+	Millimetres	Milimét
+	Model:	Mô hình:
+	Modes	Chế độ
+	Move the format bar	Di chuyển thanh định dạng
+	Move to another group	Chuyển sang nhóm khác
+	Move unit down	Chuyển đơn vị xuống
+	Move unit up	Chuyển đơn vị lên
+	Moves each sheet's pages toward the fold by this much more than the sheet outside it, so the margins match once the booklet is folded and trimmed.	Đẩy các trang của mỗi tờ vào phía nếp gấp nhiều hơn tờ bên ngoài một khoảng này, để lề đều nhau khi tập sách được gấp và xén.
+	My stamps	Con dấu của tôi
+	Nautical miles	Hải lý
+	Navigation rail side	Phía của thanh điều hướng
+	Needs a module such as OpenSC or p11-kit installed. The token's own PIN pad is used when it has one.	Cần cài một module như OpenSC hoặc p11-kit. Nếu token có bàn phím PIN riêng thì dùng bàn phím đó.
+	Needs {disk} GB of disk	Cần {disk} GB ổ đĩa
+	Needs {ram} GB of RAM	Cần {ram} GB RAM
+	Network address	Địa chỉ mạng
+	New bookmarks from text styles	Tạo bookmark mới từ kiểu chữ
+	New bookmarks from text styles…	Tạo bookmark mới từ kiểu chữ…
+	New group	Nhóm mới
+	New tab in group	Tab mới trong nhóm
+	New viewport	Khung nhìn mới
+	New window	Cửa sổ mới
+	Next uncertain	Từ chưa chắc tiếp theo
+	Night	Ban đêm
+	No free file name for {name}	Không còn tên tệp trống cho {name}
+	No guide set has the shortcut {n}	Không có bộ đường gióng nào dùng phím tắt {n}
+	No local model runtime found.	Không tìm thấy runtime mô hình trên máy.
+	No model installed yet — see the Models tab.	Chưa cài mô hình nào — xem thẻ Mô hình.
+	No raw file yet	Chưa có tệp raw
+	No reference yet	Chưa có tham chiếu
+	No saved measurements in this view.	Chế độ xem này chưa có phép đo nào được lưu.
+	No saved sets yet	Chưa có bộ nào được lưu
+	No saved sets yet. Right-click a ruler ▸ Save guides as a set…, or put a set file in the folder.	Chưa có bộ nào được lưu. Bấm chuột phải vào thước ▸ Lưu đường gióng thành bộ…, hoặc đặt tệp bộ vào thư mục.
+	No scanned pages were cleaned up.	Không có trang quét nào được làm sạch.
+	No scanner found	Không tìm thấy máy quét
+	No scanners were found. Check that the scanner is on and connected, or enter its network address.	Không tìm thấy máy quét. Hãy kiểm tra máy quét đã bật và kết nối, hoặc nhập địa chỉ mạng của nó.
+	Normal page	Trang thường
+	Northing	Tọa độ bắc
+	Nothing was numbered: {reason}	Chưa đánh số tệp nào: {reason}
+	Number format	Định dạng số
+	Numbered copies are written; the original files are not changed.	Các bản đánh số được ghi ra; tệp gốc không bị thay đổi.
+	OCR complete — no text recognized on this page.	Đã OCR xong — không nhận dạng được chữ trên trang này.
+	OCR options	Tùy chọn OCR
+	OCR results rejected.	Đã từ chối kết quả OCR.
+	On every page	Trên mọi trang
+	One download serves every ArtCraft app: the model lands in a shared folder all of them read.	Tải một lần dùng cho mọi ứng dụng VietSoft: mô hình được đặt trong thư mục chung mà tất cả cùng đọc.
+	Only send if you trust this document and destination. GET puts form values in the URL.	Chỉ gửi khi bạn tin tài liệu và nơi nhận. GET đặt giá trị biểu mẫu vào URL.
+	Only send if you trust this document and destination. The entire PDF leaves this computer.	Chỉ gửi khi bạn tin tài liệu và nơi nhận. Toàn bộ tệp PDF sẽ rời khỏi máy này.
+	Only send if you trust this document and destination. The form values leave this computer.	Chỉ gửi khi bạn tin tài liệu và nơi nhận. Các giá trị biểu mẫu sẽ rời khỏi máy này.
+	Only text fields and check boxes with one export value can be copied into a grid	Chỉ trường chữ và hộp kiểm có một giá trị xuất mới sao chép thành lưới được
+	Only web (http, https) and email addresses open, and PdfCraft asks first, as for other links.	Chỉ mở địa chỉ web (http, https) và email, và VietPDF hỏi trước như với các liên kết khác.
+	Open Units and guides	Mở Đơn vị và đường gióng
+	Open default app settings	Mở cài đặt ứng dụng mặc định
+	Open from cloud	Mở từ đám mây
+	Open from cloud…	Mở từ đám mây…
+	Open local file…	Mở tệp trên máy…
+	Open web and email addresses written in the page text	Mở địa chỉ web và email có trong chữ của trang
+	Opening local files from JavaScript is unavailable on the web	Bản web không cho JavaScript mở tệp trên máy
+	Operation:	Thao tác:
+	Optimizing	Đang tối ưu
+	Optimizing… reading page {d} of {t}	Đang tối ưu… đọc trang {d}/{t}
+	Optimizing… reading the pages	Đang tối ưu… đọc các trang
+	Organize pages plan	Kế hoạch sắp xếp trang
+	Origin:	Gốc tọa độ:
+	Original: {n} pages. Replacement: pages {a} to {b} of {m}.	Bản gốc: {n} trang. Thay bằng: trang {a} đến {b} của {m}.
+	Outline over page	Viền trên trang
+	Outline view	Chế độ xem dàn ý
+	Overlay text source	Nguồn chữ phủ
+	PAGE	TRANG
+	PDF and text	PDF và chữ
+	PDF attachments	Tệp PDF đính kèm
+	PDF/A and PDF/UA	PDF/A và PDF/UA
+	PDF/A and standards advice	Gợi ý về PDF/A và các chuẩn
+	PDF/A problems	Lỗi PDF/A
+	PKCS #11 token  ·  	Token PKCS #11  ·
+	Page Background & Tint	Nền & sắc độ trang
+	Page Properties	Thuộc tính trang
+	Page Setup…	Thiết lập trang…
+	Page X	Trang X
+	Page Y	Trang Y
+	Page actions	Hành động của trang
+	Page background: {mode} (click to cycle, right-click for tint settings)	Nền trang: {mode} (bấm để chuyển, chuột phải để chỉnh sắc độ)
+	Page content	Nội dung trang
+	Page length	Chiều dài trang
+	Page navigation controls	Điều khiển chuyển trang
+	Page navigation controls moved to the rail	Đã chuyển điều khiển chuyển trang sang thanh điều hướng
+	Page navigation controls moved to the top bar	Đã chuyển điều khiển chuyển trang lên thanh trên
+	Page number format	Định dạng số trang
+	Page order	Thứ tự trang
+	Page properties…	Thuộc tính trang…
+	Page setup dialog is not available on this system.	Hệ thống này không có hộp thoại thiết lập trang.
+	Page templates	Mẫu trang
+	Page verified	Đã xác minh trang
+	Page {pages}	Trang {pages}
+	Page {page}: {reading} {label}	Trang {page}: {reading} {label}
+	Page {page}: {reason}	Trang {page}: {reason}
+	Page {page}: {what}.	Trang {page}: {what}.
+	Page {} has a boundary smaller than 3 or larger than 14400 units	Trang {} có khung nhỏ hơn 3 hoặc lớn hơn 14400 đơn vị
+	Page {} has transparency but no device-independent blending colour space or PDF/A output intent	Trang {} có độ trong suốt nhưng không có không gian màu hòa trộn độc lập thiết bị hoặc output intent PDF/A
+	Pages to read	Các trang cần đọc
+	Pages with renderable text are left alone and reported as skipped	Trang đã có chữ hiển thị được sẽ được bỏ qua và báo là đã bỏ qua
+	Pages {pages}	Trang {pages}
+	Panning or auto-scrolling with the middle (wheel) button moves the page the other way.	Khi kéo hoặc tự cuộn bằng nút giữa (con lăn), trang sẽ di chuyển theo chiều ngược lại.
+	Paper size	Khổ giấy
+	Paste an OpenRouter key	Dán khóa OpenRouter
+	Pause / resume reading	Tạm dừng / tiếp tục đọc
+	Pause reading	Tạm dừng đọc
+	Paused (page {page})	Đã tạm dừng (trang {page})
+	PdfCraft {c} is up to date.	VietPDF {c} đã là bản mới nhất.
+	PdfCraft's checks found no problems for {level}. This is not a validator result.	Các kiểm tra của VietPDF không thấy lỗi nào với {level}. Đây không phải kết quả của trình xác thực chuẩn.
+	PdfCraft's checks now find no problems for {level}. This is not a validator result. Save to keep the changes.	Các kiểm tra của VietPDF giờ không còn thấy lỗi nào với {level}. Đây không phải kết quả của trình xác thực chuẩn. Hãy lưu để giữ thay đổi.
+	Perpendicular	Vuông góc
+	Pick page position	Chọn vị trí trên trang
+	Picture	Hình ảnh
+	Pictures	Hình ảnh
+	Pin tab	Ghim tab
+	Pitch:	Góc nghiêng:
+	Place caption	Đặt chú thích
+	Please enter the token PIN to sign.	Vui lòng nhập PIN token để ký.
+	Precision	Độ chính xác
+	Prepare email draft	Soạn thư nháp email
+	Prepare grouped text	Chuẩn bị chữ đã nhóm
+	Preset Swatches	Mẫu màu có sẵn
+	Previous uncertain	Từ chưa chắc trước đó
+	Primary only	Chỉ engine chính
+	Print pages	In trang
+	Prints only the area you dragged on the page, fitted to the sheet without stretching.	Chỉ in vùng bạn đã kéo trên trang, co vừa tờ giấy mà không kéo giãn.
+	Projected	Phép chiếu
+	Projected coordinate matrix	Ma trận tọa độ phép chiếu
+	Pure Black	Đen tuyền
+	Quantity	Đại lượng
+	RAM {gb} GB	RAM {gb} GB
+	ROVER vote	Bỏ phiếu ROVER
+	Radius / diameter	Bán kính / đường kính
+	Raw:	Raw:
+	Re-OCR entire page	OCR lại cả trang
+	Re-OCR this region	OCR lại vùng này
+	Re-reading the page…	Đang đọc lại trang…
+	Re-reading the region…	Đang đọc lại vùng…
+	Read Out Loud	Đọc to
+	Read Out Loud ({key})	Đọc to ({key})
+	Read Out Loud ready	Đọc to đã sẵn sàng
+	Read this page only	Chỉ đọc trang này
+	Read to end of document	Đọc đến cuối tài liệu
+	Read {n} words on {m} of {t} pages	Đã đọc {n} từ trên {m}/{t} trang
+	Reading Preferences	Tùy chọn đọc
+	Reading options…	Tùy chọn đọc…
+	Reading page {page}…	Đang đọc trang {page}…
+	Reading preferences…	Tùy chọn đọc…
+	Reading the drawing for snapping…	Đang đọc bản vẽ để bắt dính…
+	Reading the raw document…	Đang đọc tài liệu raw…
+	Reading theme	Giao diện đọc
+	Reads pages and files even where the skip options would leave them alone	Đọc cả trang và tệp mà các tùy chọn bỏ qua lẽ ra sẽ bỏ qua
+	Real distance	Khoảng cách thực
+	Real length	Chiều dài thực
+	Recognized text	Chữ đã nhận dạng
+	Recognized text applied ({n} words, one undoable step)	Đã áp dụng chữ nhận dạng ({n} từ, hoàn tác được trong một bước)
+	Recognizing text	Đang nhận dạng chữ
+	Redacted area	Vùng đã bôi đen
+	Redaction checklist	Danh sách kiểm tra bôi đen
+	Reference captured. Enter its real length below.	Đã lấy tham chiếu. Hãy nhập chiều dài thực ở dưới.
+	Reference length (page points)	Chiều dài tham chiếu (point trên trang)
+	Reference length must be positive.	Chiều dài tham chiếu phải lớn hơn 0.
+	Reference preview	Xem trước tham chiếu
+	Reference:	Tham chiếu:
+	Registration residual	Sai số đăng ký
+	Reject	Từ chối
+	Reject entire page	Từ chối cả trang
+	Remove boundary point	Xóa điểm biên
+	Remove control point	Xóa điểm khống chế
+	Remove from group	Gỡ khỏi nhóm
+	Remove from hotbar	Gỡ khỏi thanh nhanh
+	Remove measurement viewport	Xóa khung nhìn đo
+	Remove scan speckle	Khử đốm bản quét
+	Remove unit	Xóa đơn vị
+	Remove viewport	Xóa khung nhìn
+	Removes isolated dark specks such as dust and scanner noise. The only filter black and white scans take.	Xóa các đốm đen rời rạc như bụi và nhiễu máy quét. Đây là bộ lọc duy nhất dùng cho bản quét đen trắng.
+	Replace it	Thay thế
+	Replace this document's guides with the set's, to move and change them	Thay đường gióng của tài liệu này bằng đường gióng của bộ, để di chuyển và sửa
+	Replaces this header and footer, and no other.	Chỉ thay đầu trang và chân trang này, không thay cái khác.
+	Reset caption	Đặt lại chú thích
+	Reset side panels	Đặt lại bảng bên
+	Restore defaults	Khôi phục mặc định
+	Restyle raw document	Định dạng lại tài liệu raw
+	Restyle text	Định dạng lại chữ
+	Resume reading	Tiếp tục đọc
+	Right margin	Lề phải
+	Right to left (RTL)	Phải sang trái (RTL)
+	Right-click a guide for a colour, Properties… (colour, thickness, label, every page) and Delete. Double-click opens Properties too.	Bấm chuột phải vào đường gióng để đổi màu, Thuộc tính… (màu, độ dày, nhãn, mọi trang) và Xóa. Bấm đúp cũng mở Thuộc tính.
+	Right-click a ruler ▸ Save guides as a set… keeps the guides, the unit and, if you like, the grid under a name and a shortcut. {first} … {last} shows and hides a set over any document; Edit in document turns it back into guides you can move.	Bấm chuột phải vào thước ▸ Lưu đường gióng thành bộ… để lưu đường gióng, đơn vị và, nếu muốn, cả lưới dưới một tên và một phím tắt. {first} … {last} bật tắt một bộ trên tài liệu bất kỳ; Sửa trong tài liệu biến bộ đó lại thành đường gióng di chuyển được.
+	Role map	Bảng ánh xạ vai trò
+	Rounded	Bo tròn
+	Rulers, guides and grid	Thước, đường gióng và lưới
+	Rules	Quy tắc
+	Run OCR	Chạy OCR
+	Runtime	Runtime
+	Sauvola binarization: ink to black, paper to white	Nhị phân hóa Sauvola: mực thành đen, giấy thành trắng
+	Save as to cloud	Lưu thành bản mới lên đám mây
+	Save as to cloud…	Lưu thành bản mới lên đám mây…
+	Save changes to “{name}” before quitting?	Lưu thay đổi của “{name}” trước khi thoát?
+	Save copies	Lưu bản sao
+	Save email draft…	Lưu thư nháp email…
+	Save guides as a set	Lưu đường gióng thành bộ
+	Save guides as a set…	Lưu đường gióng thành bộ…
+	Save measurement	Lưu phép đo
+	Save model file	Lưu tệp mô hình
+	Save the result under a new name: saving rewrites the whole file so no trace of the removed content stays in it, and the original file stays as it is.	Hãy lưu kết quả dưới tên mới: khi lưu, toàn bộ tệp được ghi lại để không còn dấu vết nào của nội dung đã xóa, còn tệp gốc giữ nguyên.
+	Saved guide set to {path}	Đã lưu bộ đường gióng vào {path}
+	Saved in the shared folder	Đã lưu trong thư mục chung
+	Saved measurements keep their original scale.	Các phép đo đã lưu giữ nguyên tỉ lệ ban đầu.
+	Saved measurements: {n}	Phép đo đã lưu: {n}
+	Saved signatures	Chữ ký đã lưu
+	Saves the guides, the unit and, if ticked, the grid as one set: a text file in the guide-set folder that can be edited, copied and shared.	Lưu đường gióng, đơn vị và, nếu đánh dấu, cả lưới thành một bộ: một tệp văn bản trong thư mục bộ đường gióng, có thể sửa, sao chép và chia sẻ.
+	Saving… {pct}%	Đang lưu… {pct}%
+	Scale description	Mô tả tỉ lệ
+	Scan next page	Quét trang tiếp theo
+	Scanned pages are already being enhanced	Các trang quét đang được làm nét
+	Scanner's full area	Toàn bộ vùng quét của máy
+	Scanning isn't available in the web version	Bản web không quét được
+	Scanning was stopped	Đã dừng quét
+	Scripted submission to {u} is not supported yet.	Chưa hỗ trợ script gửi tới {u}.
+	Search all tools…	Tìm mọi công cụ…
+	Search for	Tìm
+	Search settings…	Tìm trong cài đặt…
+	Searching…	Đang tìm…
+	Select a word on the page to inspect it	Chọn một từ trên trang để xem chi tiết
+	Select one field to copy it into a grid	Chọn một trường để sao chép thành lưới
+	Select the text it should mark first	Hãy chọn phần chữ cần đánh dấu trước
+	Selected area	Vùng đã chọn
+	Selected link	Liên kết đã chọn
+	Selected object	Đối tượng đã chọn
+	Selected objects	Các đối tượng đã chọn
+	Selected points: {n}	Số điểm đã chọn: {n}
+	Selected unit	Đơn vị đã chọn
+	Selects paper size and orientation from the printer driver. For paper tray, print quality or other driver defaults, use Properties…	Chọn khổ giấy và hướng giấy từ driver máy in. Với khay giấy, chất lượng in hoặc mặc định khác của driver, hãy dùng Thuộc tính…
+	Sending…	Đang gửi…
+	Sensitivity (screen pixels)	Độ nhạy (điểm ảnh màn hình)
+	Separate display coordinate system	Hệ tọa độ hiển thị riêng
+	Separate vertical units	Đơn vị dọc riêng
+	Separation colour spaces named {} differ in their alternate space or tint transform	Các không gian màu Separation tên {} khác nhau về không gian thay thế hoặc phép biến đổi sắc độ
+	Set role mapping	Đặt ánh xạ vai trò
+	Several files have the same name, so their results would overwrite each other; nothing was written: {list}	Có nhiều tệp trùng tên nên kết quả sẽ ghi đè lên nhau; chưa ghi tệp nào: {list}
+	Shift drags freely	Giữ Shift để kéo tự do
+	Shift+F8: the previous word to review	Shift+F8: từ cần soát trước đó
+	Show circle	Hiện đường tròn
+	Show controls	Hiện điều khiển
+	Show grid	Hiện lưới
+	Show guides	Hiện đường gióng
+	Show in Explorer	Hiện trong Explorer
+	Show in Finder	Hiện trong Finder
+	Show in folder	Hiện trong thư mục
+	Show or hide the Tools panel	Hiện hoặc ẩn bảng Công cụ
+	Show or hide the side panel	Hiện hoặc ẩn bảng bên
+	Show tab numbers	Hiện số thứ tự tab
+	Show when displaying on screen	Hiện khi xem trên màn hình
+	Show when printing	Hiện khi in
+	Signature actions	Thao tác với chữ ký
+	Signature photo	Ảnh chụp chữ ký
+	Signature preview	Xem trước chữ ký
+	Signatures made under a trusted certificate are shown as valid. Trust only certificates from a source you trust, and compare each fingerprint with the one its authority publishes.	Chữ ký làm bằng chứng thư tin cậy sẽ hiện là hợp lệ. Chỉ tin chứng thư từ nguồn bạn tin cậy, và so sánh từng dấu vân tay với dấu vân tay mà tổ chức cấp công bố.
+	Signed and saved to {path}. The document changed while the signature was being approved; those changes aren't in the signed file.	Đã ký và lưu vào {path}. Tài liệu đã thay đổi trong lúc chờ phê duyệt chữ ký; các thay đổi đó không có trong tệp đã ký.
+	Signing	Đang ký
+	Silhouettes	Hình bóng
+	Skip	Bỏ qua
+	Skip files that already have text	Bỏ qua tệp đã có chữ
+	Skip pages that already have text	Bỏ qua trang đã có chữ
+	Snap	Bắt dính
+	Snap to grid	Bắt dính vào lưới
+	Snapshot area	Vùng chụp
+	Soft night	Ban đêm dịu
+	Some content could not be read for device colour	Một số nội dung không đọc được để chuyển màu thiết bị
+	Some soft masks or pattern paints need a visibility check before snapping.	Một số mặt nạ mềm hoặc màu tô mẫu cần kiểm tra hiển thị trước khi bắt dính.
+	Source page	Trang nguồn
+	Spacing, offset, subdivisions, colour and thickness are in Preferences ▸ Units and guides.	Khoảng cách, độ lệch, số phần chia, màu và độ dày nằm trong Tùy chọn ▸ Đơn vị và đường gióng.
+	Special:	Đặc biệt:
+	Speed:	Tốc độ:
+	Split by	Tách theo
+	Split view documents	Tài liệu xem chia đôi
+	Square US survey feet	Feet vuông khảo sát Mỹ
+	Square kilometres	Kilômét vuông
+	Square metres	Mét vuông
+	Square miles	Dặm vuông
+	Standard fonts; text outside Windows-1252 isn't supported yet.	Font chuẩn; chưa hỗ trợ chữ ngoài bảng mã Windows-1252.
+	Start number	Số bắt đầu
+	Step to add	Bước để thêm
+	Stick to a side:	Bám vào một cạnh:
+	Stop reading	Dừng đọc
+	Straighten a page that is curved, folded or photographed at an angle, so its lines of text run straight	Làm thẳng trang bị cong, gấp hoặc chụp nghiêng, để các dòng chữ chạy thẳng
+	Straighten pages scanned sideways or upside down	Xoay thẳng trang bị quét nằm ngang hoặc lộn ngược
+	Straighten skewed text lines	Chỉnh thẳng dòng chữ bị nghiêng
+	Straightens skewed text lines before reading	Chỉnh thẳng dòng chữ bị nghiêng trước khi đọc
+	Strategy	Chiến lược
+	Submit FDF data	Gửi dữ liệu FDF
+	Submit PDF document	Gửi tài liệu PDF
+	Submit XFDF data	Gửi dữ liệu XFDF
+	Submit a form with GET	Gửi biểu mẫu bằng GET
+	Subtle background	Nền nhẹ
+	Suffix	Hậu tố
+	Suggestions	Gợi ý
+	Supported files	Tệp được hỗ trợ
+	Surfaces	Bề mặt
+	Switch page theme	Đổi giao diện trang
+	Switch to List view to change the pages it takes	Chuyển sang chế độ Danh sách để đổi các trang được lấy
+	System default	Mặc định của hệ thống
+	Tab Order	Thứ tự Tab
+	Tab group	Nhóm tab
+	Table cells	Ô bảng
+	Tag properties	Thuộc tính thẻ
+	Task	Tác vụ
+	Tesseract	Tesseract
+	Test voice	Thử giọng đọc
+	Text box actions	Thao tác với hộp chữ
+	Text box width	Độ rộng hộp chữ
+	Text box width in millimetres	Độ rộng hộp chữ tính bằng milimét
+	Text height (points)	Chiều cao chữ (point)
+	That is the source file; choose another destination	Đó là tệp nguồn; hãy chọn nơi lưu khác
+	That isn't a scanner address	Đó không phải địa chỉ máy quét
+	The PKCS #11 tokens' digital IDs couldn't be listed: {e}	Không liệt kê được ID số trên token PKCS #11: {e}
+	The XMP extension schema container in metadata stream {object} holds no rdf:Bag	Vùng chứa schema mở rộng XMP trong luồng metadata {object} không có rdf:Bag
+	The XMP extension schema container in metadata stream {object} holds {found}, not one rdf:Bag	Vùng chứa schema mở rộng XMP trong luồng metadata {object} chứa {found}, không phải một rdf:Bag
+	The XMP extension schema {schema} in metadata stream {object} describes {item} with an empty {entry} entry	Schema mở rộng XMP {schema} trong luồng metadata {object} mô tả {item} với mục {entry} rỗng
+	The XMP extension schema {schema} in metadata stream {object} describes {item} without a {entry} entry	Schema mở rộng XMP {schema} trong luồng metadata {object} mô tả {item} mà không có mục {entry}
+	The XMP extension schema {schema} in metadata stream {object} has an empty {entry} entry	Schema mở rộng XMP {schema} trong luồng metadata {object} có mục {entry} rỗng
+	The XMP extension schema {schema} in metadata stream {object} has no {entry} entry	Schema mở rộng XMP {schema} trong luồng metadata {object} không có mục {entry}
+	The XMP property {property} in metadata stream {object} should have the value type {type}	Thuộc tính XMP {property} trong luồng metadata {object} nên có kiểu giá trị {type}
+	The XMP property {property} in metadata stream {object}, written {written}, should have the value type {type}	Thuộc tính XMP {property} trong luồng metadata {object}, ghi là {written}, nên có kiểu giá trị {type}
+	The answer proposes formatting changes.	Câu trả lời đề xuất thay đổi định dạng.
+	The answer stopped unexpectedly.	Câu trả lời bị dừng đột ngột.
+	The browser's print dialog decides copies, two-sided printing and colour.	Hộp thoại in của trình duyệt quyết định số bản, in hai mặt và màu.
+	The built-in engine (pure Rust)	Engine có sẵn (Rust thuần)
+	The creep moves the innermost sheet's pages too far for this many pages. Reduce Creep.	Độ lệch gáy đẩy các trang của tờ trong cùng đi quá xa với số trang này. Hãy giảm Độ lệch gáy.
+	The date language can't be used.	Không dùng được ngôn ngữ ngày tháng này.
+	The date pattern can't be used.	Không dùng được mẫu ngày tháng này.
+	The display datum transformation is approximate.	Phép chuyển hệ quy chiếu hiển thị chỉ là gần đúng.
+	The dock does not allow that change to this panel	Khu neo không cho phép thay đổi đó với bảng này
+	The document changed while its text was being recognized, so nothing was added. Run Recognize text again.	Tài liệu đã thay đổi trong lúc nhận dạng chữ nên chưa thêm gì. Hãy chạy lại Nhận dạng chữ.
+	The document changed. Reopen Document Properties to edit the current version.	Tài liệu đã thay đổi. Hãy mở lại Thuộc tính tài liệu để sửa phiên bản hiện tại.
+	The document refused these properties. Correct them and try again.	Tài liệu không nhận các thuộc tính này. Hãy sửa lại rồi thử lần nữa.
+	The document was changed in another window. Check your text, then apply it again.	Tài liệu đã được sửa ở cửa sổ khác. Hãy kiểm tra lại chữ của bạn rồi áp dụng lại.
+	The document's XMP metadata held the redacted text and was removed.	Metadata XMP của tài liệu chứa phần chữ bị bôi đen nên đã bị xóa.
+	The draft contains PDF attachments. Open it with a mail app that supports .eml drafts; in Outlook.com, create a message and attach the saved PDFs yourself.	Thư nháp có tệp PDF đính kèm. Hãy mở bằng ứng dụng thư hỗ trợ thư nháp .eml; với Outlook.com, hãy tạo thư mới và tự đính kèm các tệp PDF đã lưu.
+	The edited text is set in {font} instead of its own font.	Chữ đã sửa được đặt bằng font {font} thay vì font gốc của nó.
+	The field table could not be added.	Không thêm được bảng trường.
+	The file doesn't start with a %PDF-1.0 to %PDF-1.7 header line	Tệp không bắt đầu bằng dòng tiêu đề từ %PDF-1.0 đến %PDF-1.7
+	The file header isn't followed by a comment of four bytes above 127	Sau tiêu đề tệp không có dòng chú thích gồm bốn byte lớn hơn 127
+	The file identifier (ID) in the trailer isn't two non-empty strings	Mã định danh tệp (ID) trong trailer không phải hai chuỗi khác rỗng
+	The first page is numbered {label}.	Trang đầu được đánh số {label}.
+	The font must include Latin letters and numbers for interface controls.	Font phải có chữ cái Latin và chữ số để hiển thị các điều khiển giao diện.
+	The form's purpose and its fields (names, types, tab order)	Mục đích của biểu mẫu và các trường (tên, loại, thứ tự tab)
+	The halftone for the colorant {} has no transfer function	Halftone của màu {} không có hàm truyền
+	The height follows the text. Widen the box or use one line to reduce it.	Chiều cao đi theo chữ. Hãy nới rộng khung hoặc dùng một dòng để giảm chiều cao.
+	The measurement list reached its safety limit.	Danh sách phép đo đã chạm giới hạn an toàn.
+	The model viewport is too narrow to display.	Khung nhìn mô hình quá hẹp để hiển thị.
+	The name ending can't contain / \\ : * ? " < > |	Đuôi tên không được chứa / \\ : * ? " < > |
+	The number of digits must be from 1 to 12.	Số chữ số phải từ 1 đến 12.
+	The objects are already aligned.	Các đối tượng đã thẳng hàng.
+	The output folder already holds files of these names; nothing was written: {list}	Thư mục đầu ra đã có tệp trùng các tên này; chưa ghi tệp nào: {list}
+	The page can't be previewed	Không xem trước được trang
+	The page was read again; its words were replaced (undo in the panel)	Đã đọc lại trang; các từ đã được thay (hoàn tác trong bảng)
+	The page's words were applied as one undoable step ({n} words)	Đã áp dụng các từ của trang trong một bước hoàn tác được ({n} từ)
+	The page's words were cleared (undo in the panel)	Đã xóa các từ của trang (hoàn tác trong bảng)
+	The photo could not be read.	Không đọc được ảnh chụp.
+	The prefix and suffix can have at most 128 characters, and no # or >>.	Tiền tố và hậu tố tối đa 128 ký tự, không chứa # hoặc >>.
+	The printer's paper sizes are still being read	Vẫn đang đọc các khổ giấy của máy in
+	The raw text was truncated to what fits.	Chữ raw đã bị cắt bớt cho vừa.
+	The re-read found no text; the existing words are unchanged	Đọc lại không thấy chữ; các từ hiện có giữ nguyên
+	The re-read was cancelled; the words are unchanged	Đã hủy đọc lại; các từ giữ nguyên
+	The region was read again; its words were replaced (undo in the panel)	Đã đọc lại vùng; các từ đã được thay (hoàn tác trong bảng)
+	The searchable copies are written here under the source names	Các bản tìm kiếm được sẽ ghi ở đây với tên của tệp nguồn
+	The selected scale could not be read.	Không đọc được tỉ lệ đã chọn.
+	The selected word is gone; choose another	Từ đã chọn không còn nữa; hãy chọn từ khác
+	The shared folder:	Thư mục chung:
+	The spot colour {} of a DeviceN colour space isn't in its Colorants dictionary	Màu pha {} của không gian màu DeviceN không có trong từ điển Colorants
+	The standard it must meet and where the file goes	Chuẩn tệp cần đạt và tệp sẽ được gửi đi đâu
+	The start number must be at least 1.	Số bắt đầu phải từ 1 trở lên.
+	The tesseract program, run as an external process	Chương trình tesseract, chạy như tiến trình bên ngoài
+	The text's own font can't show {chars}, so the edited text is set in {font}.	Font gốc của chữ không hiển thị được {chars}, nên chữ đã sửa được đặt bằng font {font}.
+	The token PIN is incorrect.	PIN token không đúng.
+	The token PIN is locked. PUK is required.	PIN token đã bị khóa. Cần mã PUK.
+	The token has its own PIN pad or biometric reader; it will ask for the PIN itself.	Token có bàn phím PIN hoặc đầu đọc sinh trắc riêng; token sẽ tự hỏi PIN.
+	The trailer has no file identifier (ID)	Trailer không có mã định danh tệp (ID)
+	There is no document to print.	Không có tài liệu nào để in.
+	These objects could not be aligned.	Không căn chỉnh được các đối tượng này.
+	Thinking… {s}s	Đang suy nghĩ… {s} giây
+	This cannot be undone: applying redactions clears the undo history.	Không hoàn tác được: áp dụng bôi đen sẽ xóa lịch sử hoàn tác.
+	This document does not allow measurement edits.	Tài liệu này không cho sửa phép đo.
+	This document has no guides to save	Tài liệu này không có đường gióng nào để lưu
+	This document has no text to make bookmarks from.	Tài liệu này không có chữ để tạo bookmark.
+	This document lists no layers to show.	Tài liệu này không có lớp nào để hiển thị.
+	This field is read-only, so it can't be signed.	Trường này chỉ đọc nên không ký được.
+	This font file cannot be used. Choose a readable TTF, OTF or TTC file.	Không dùng được tệp font này. Hãy chọn tệp TTF, OTF hoặc TTC đọc được.
+	This form's submission format or field selection is not supported yet.	Chưa hỗ trợ định dạng gửi hoặc cách chọn trường của biểu mẫu này.
+	This is the last try before the token's PIN locks. A wrong PIN here may lock it permanently.	Đây là lần thử cuối trước khi PIN của token bị khóa. Nhập sai PIN ở đây có thể khóa token vĩnh viễn.
+	This machine: {ram} GB RAM, {disk} GB free	Máy này: RAM {ram} GB, trống {disk} GB
+	This page couldn't be displayed.\\n{e}	Không hiển thị được trang này.\\n{e}
+	This page has no 3D models.	Trang này không có mô hình 3D.
+	This script is too long to edit here ({kib} KiB); its start is shown. It is kept as it is.	Script này quá dài để sửa ở đây ({kib} KiB); chỉ hiện phần đầu. Script được giữ nguyên.
+	This signature carries certification permissions, but the document does not name it as its certification, so it is checked as an approval signature.	Chữ ký này mang quyền chứng nhận, nhưng tài liệu không ghi nó là chữ ký chứng nhận, nên được kiểm tra như chữ ký phê duyệt.
+	This token's PIN is locked. Signing will not work until it is unlocked.	PIN của token này đã bị khóa. Không ký được cho tới khi mở khóa.
+	This token's PIN is low on tries remaining.	PIN của token này sắp hết lượt thử.
+	Thousands separator	Dấu phân cách hàng nghìn
+	Tint Strength	Độ đậm sắc độ
+	To page	Đến trang
+	Too many windows for this document	Tài liệu này mở quá nhiều cửa sổ
+	Toolbar	Thanh công cụ
+	Toolbar size	Cỡ thanh công cụ
+	Top margin	Lề trên
+	Top-left	Trên bên trái
+	Touch and pen	Cảm ứng và bút
+	Translating…	Đang dịch…
+	Truncated	Đã cắt bớt
+	Trust selected ({n})	Tin cậy mục đã chọn ({n})
+	Turn off so that only Ctrl+L (⌘L on macOS) leaves full screen, as for a kiosk display.	Tắt để chỉ Ctrl+L (⌘L trên macOS) mới thoát toàn màn hình, như màn hình kiosk.
+	Turn off to keep the page display, such as continuous scrolling, in full screen.	Tắt để giữ cách hiển thị trang, như cuộn liên tục, khi ở toàn màn hình.
+	Turns pages scanned sideways or upside down upright before reading	Xoay thẳng trang bị quét nằm ngang hoặc lộn ngược trước khi đọc
+	US survey feet	Feet khảo sát Mỹ
+	Undo the last review change (Ctrl+Z)	Hoàn tác thay đổi soát gần nhất (Ctrl+Z)
+	Unit before value	Đơn vị trước giá trị
+	Unit display format	Định dạng hiển thị đơn vị
+	Unit prefix	Tiền tố đơn vị
+	Unit suffix	Hậu tố đơn vị
+	Unit:	Đơn vị:
+	Units and guides	Đơn vị và đường gióng
+	Units per model unit	Số đơn vị trên một đơn vị mô hình
+	Units run from largest to smallest. Later factors convert the remainder.	Đơn vị xếp từ lớn đến nhỏ. Các hệ số sau quy đổi phần còn lại.
+	Unpin tab	Bỏ ghim tab
+	Unspecified	Không xác định
+	Unsupported measurements: {n}	Phép đo không được hỗ trợ: {n}
+	Update measurement	Cập nhật phép đo
+	Updating 3D view…	Đang cập nhật khung nhìn 3D…
+	Use Column Order	Theo thứ tự cột
+	Use Document Structure	Theo cấu trúc tài liệu
+	Use Row Order	Theo thứ tự hàng
+	Use WKT definition	Dùng định nghĩa WKT
+	Use default font	Dùng font mặc định
+	Use projected coordinate matrix	Dùng ma trận tọa độ phép chiếu
+	Use the chosen engine's reading alone	Chỉ dùng kết quả đọc của engine đã chọn
+	Use the default look	Dùng giao diện mặc định
+	VERIFIED %	% ĐÃ XÁC MINH
+	Valid from {from} to {to}	Hiệu lực từ {from} đến {to}
+	Validation	Xác thực
+	Verified	Đã xác minh
+	Vertex snapping	Bắt dính đỉnh
+	Vertical coordinates	Tọa độ dọc
+	Vertical layout	Bố cục dọc
+	Vertical offset from centre	Độ lệch dọc so với tâm
+	Vertical to horizontal conversion	Chuyển dọc sang ngang
+	Vertices	Các đỉnh
+	View ▸ Grid ({grid}) draws a grid over the pages; View ▸ Snap to grid ({snap}) makes a dragged guide snap to it.	Xem ▸ Lưới ({grid}) vẽ lưới lên trang; Xem ▸ Bắt dính vào lưới ({snap}) làm đường gióng khi kéo bắt dính vào lưới.
+	View ▸ Guides ({guides}) hides and shows them; View ▸ Clear guides removes this document's guides. Guides are never saved in the PDF.	Xem ▸ Đường gióng ({guides}) ẩn hiện đường gióng; Xem ▸ Xóa đường gióng xóa đường gióng của tài liệu này. Đường gióng không bao giờ được lưu vào PDF.
+	View ▸ Rulers ({rulers}) shows a ruler above and beside the pages. Click the corner between them to step to the next unit, or right-click a ruler to choose one.	Xem ▸ Thước ({rulers}) hiện thước phía trên và bên cạnh trang. Bấm vào góc giữa hai thước để chuyển đơn vị, hoặc bấm chuột phải vào thước để chọn.
+	Viewport width and height must be positive.	Chiều rộng và chiều cao khung nhìn phải lớn hơn 0.
+	Voice and Speech	Giọng đọc và lời nói
+	Voice:	Giọng:
+	Volume:	Âm lượng:
+	WKT definition	Định nghĩa WKT
+	Warm Sepia	Nâu ấm
+	What must go, and what the document is	Những gì cần xóa, và tài liệu là gì
+	What you want to end up with (order, extract, split, combine)	Kết quả bạn muốn (sắp xếp, trích, tách, gộp)
+	Where the file is going and what matters (size, quality, compatibility)	Tệp sẽ gửi đi đâu và điều gì quan trọng (dung lượng, chất lượng, tương thích)
+	Which header and footer:	Đầu trang và chân trang nào:
+	Width between lines	Độ rộng giữa các dòng
+	Windows store  ·	Kho Windows  ·
+	With the control channel on, ui.state lists every guide (in the set format, and where it lies on screen) and the sets with their files and errors. ui.set document-guides <set as JSON or TOML> replaces the document's guides, guide-set <name>:on|off|toggle shows a set, guide-set-file <set> saves one, and guides, grid and snap-to-grid take on or off.	Khi bật kênh điều khiển, ui.state liệt kê mọi đường gióng (theo định dạng bộ, và vị trí trên màn hình) cùng các bộ với tệp và lỗi của chúng. ui.set document-guides <bộ dạng JSON hoặc TOML> thay đường gióng của tài liệu, guide-set <tên>:on|off|toggle bật tắt một bộ, guide-set-file <bộ> lưu một bộ, còn guides, grid và snap-to-grid nhận on hoặc off.
+	Word	Từ
+	Working	Đang xử lý
+	Writes a new document of visible text; the scan is not changed	Ghi ra tài liệu mới gồm chữ nhìn thấy được; bản quét không bị thay đổi
+	Wrote {name}	Đã ghi {name}
+	You have version {c}. All releases are listed at {page}.	Bạn đang dùng phiên bản {c}. Mọi bản phát hành có tại {page}.
+	a Type 3 font has no widths, so its glyphs are spaced by their procedures	một font Type 3 không có độ rộng, nên glyph được giãn cách theo thủ tục vẽ của chúng
+	a colour couldn't be computed, so part of the page is painted in a fallback colour	không tính được một màu, nên một phần trang được tô bằng màu dự phòng
+	an image's colour table is malformed, so it may be drawn wrongly or not at all	bảng màu của một ảnh bị lỗi, nên ảnh có thể hiển thị sai hoặc không hiển thị
+	an older header and footer (replaced with all others on those pages)	đầu trang và chân trang cũ hơn (được thay cùng các cái khác trên những trang đó)
+	bold	đậm
+	corrected	đã sửa
+	couldn't number {name}: {e}	không đánh số được {name}: {e}
+	couldn't open {name}: {e}	không mở được {name}: {e}
+	couldn't read {name}: {e}	không đọc được {name}: {e}
+	e.g. 192.168.1.20	ví dụ 192.168.1.20
+	e.g. bigger headings, numbered pages	ví dụ tiêu đề lớn hơn, đánh số trang
+	guides	đường gióng
+	italic	nghiêng
+	locked field	trường bị khóa
+	on page {p}	trên trang {p}
+	part of the content isn't drawn	một phần nội dung không được vẽ
+	pt	pt
+	removed	đã xóa
+	skipped	đã bỏ qua
+	still checking whether the tesseract program can run; try again in a moment	vẫn đang kiểm tra chương trình tesseract có chạy được không; hãy thử lại sau giây lát
+	the copy {name} would replace an original	bản sao {name} sẽ ghi đè một tệp gốc
+	the file has no content	tệp không có nội dung
+	the file says {size}	tệp ghi là {size}
+	the files come to more than {n} MB at {name}	các tệp vượt quá {n} MB tại {name}
+	the new document could not be opened	không mở được tài liệu mới
+	the numbers run out at {name}	hết số tại {name}
+	the page flattening model is not installed (reinstall PdfCraft, or set PDFCRAFT_MODELS to the folder that holds it)	chưa cài mô hình làm phẳng trang (cài lại VietPDF, hoặc đặt PDFCRAFT_MODELS tới thư mục chứa mô hình)
+	the range selects more than {limit} pages	phạm vi chọn quá {limit} trang
+	the tesseract engine is not available in the web build	bản web không có engine tesseract
+	the tesseract program was not found (install it, or add it to the PATH)	không tìm thấy chương trình tesseract (hãy cài, hoặc thêm vào PATH)
+	thick	dày
+	to (of {n})	đến (trong {n})
+	two copies would be named {name}	hai bản sao sẽ trùng tên {name}
+	unreviewed	chưa soát
+	verified	đã xác minh
+	{first} … {last} shows and hides the set with that shortcut. Set files can be edited in any text editor and shared with others; click Reload after changing them.	{first} … {last} bật tắt bộ có phím tắt đó. Tệp bộ có thể sửa bằng trình soạn thảo bất kỳ và chia sẻ cho người khác; bấm Tải lại sau khi sửa.
+	{font}, {size} pt	{font}, {size} pt
+	{list} and {last}	{list} và {last}
+	{name} (pinned)	{name} (đã ghim)
+	{name} already exists	{name} đã tồn tại
+	{name} can't be copied into a grid: only text fields and check boxes with one export value can	Không sao chép {name} thành lưới được: chỉ trường chữ và hộp kiểm có một giá trị xuất mới được
+	{name} has no pages	{name} không có trang nào
+	{name} is password-protected	{name} có mật khẩu
+	{name} is signed, and numbering it would break the signature	{name} đã được ký, đánh số sẽ làm hỏng chữ ký
+	{name}: Click to collapse, right-click to edit	{name}: Bấm để thu gọn, chuột phải để sửa
+	{name}: Click to expand	{name}: Bấm để mở rộng
+	{name}: {n} low-confidence word(s) on pages {pages}	{name}: {n} từ có độ tin cậy thấp trên trang {pages}
+	{n} lines	{n} dòng
+	{n} pages have render warnings, page {page} first: {what}.	{n} trang có cảnh báo khi hiển thị, đầu tiên là trang {page}: {what}.
+	{n} pages scanned	Đã quét {n} trang
+	{n} word(s) to review	{n} từ cần soát
+	{s} actions run in the JavaScript engine (M6)	{s} thao tác chạy trong engine JavaScript (M6)
+	· not fixable here	· không sửa được ở đây
+	· password-protected	· có mật khẩu
+	…or paste the raw text here; # headings, - bullets	…hoặc dán chữ raw vào đây; # cho tiêu đề, - cho gạch đầu dòng
+@plural	Cleaned up the scan on {n} page.|Cleaned up the scans on {n} pages.	Đã làm sạch bản quét trên {n} trang.
+@plural	{n} image was left as it was (page {p}: {why}).|{n} images were left as they were (page {p}: {why}, …).	{n} ảnh được giữ nguyên (trang {p}: {why}, …).
+@plural	{n} page is not a scan.|{n} pages are not scans.	{n} trang không phải bản quét.
