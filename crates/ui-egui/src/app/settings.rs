@@ -293,6 +293,18 @@ pub fn nightly_profile_root() -> Option<&'static std::path::Path> {
     }
 }
 
+/// VietPDF: the data folder V-Launcher gives the app it opens (`FECO_APP_DATA_DIR`, kept across
+/// updates), when it names an absolute path. Settings and recovery then live there instead of the
+/// platform folder. `None` when the app was started some other way.
+pub fn launcher_data_dir() -> Option<PathBuf> {
+    launcher_data_dir_from(std::env::var_os("FECO_APP_DATA_DIR"))
+}
+
+/// [`launcher_data_dir`] for a given value of the variable.
+pub fn launcher_data_dir_from(value: Option<std::ffi::OsString>) -> Option<PathBuf> {
+    value.filter(|v| !v.is_empty()).map(PathBuf::from).filter(|p| p.is_absolute())
+}
+
 /// Whether this process runs in the isolated Nightly channel.
 pub fn is_nightly() -> bool {
     nightly_profile_root().is_some()
@@ -307,9 +319,10 @@ pub fn resolution() -> &'static craft::settings::Resolved {
     static RESOLVED: std::sync::OnceLock<craft::settings::Resolved> = std::sync::OnceLock::new();
     RESOLVED.get_or_init(|| {
         let portable = Portable { markers: PdfCraftSettings::PORTABLE_MARKERS, dir: PdfCraftSettings::PORTABLE_DIR };
-        let location = match nightly_profile_root() {
-            Some(root) => craft::settings::Location::Dir(root.to_path_buf()),
-            None => craft::settings::Location::Auto,
+        let location = match (nightly_profile_root(), launcher_data_dir()) {
+            (Some(root), _) => craft::settings::Location::Dir(root.to_path_buf()),
+            (None, Some(dir)) => craft::settings::Location::Dir(dir),
+            (None, None) => craft::settings::Location::Auto,
         };
         paths::resolve_named(PdfCraftSettings::APP_ID, PdfCraftSettings::FOLDER_NAME, &portable, &location, &Probe::default())
     })
@@ -790,4 +803,19 @@ fn session_text(value: &Value) -> Option<String> {
         Session::from_json(&serde_json::json!({ "documents": documents, "active": active }))
     };
     serde_json::to_string(&session).ok()
+}
+
+#[cfg(test)]
+mod launcher_data_dir_tests {
+    use super::launcher_data_dir_from;
+
+    /// Only an absolute path names V-Launcher's data folder; an empty or relative value is ignored.
+    #[test]
+    fn only_an_absolute_feco_app_data_dir_is_used() {
+        let absolute = std::env::temp_dir().join("VietPDF data");
+        assert_eq!(launcher_data_dir_from(Some(absolute.clone().into_os_string())), Some(absolute));
+        assert_eq!(launcher_data_dir_from(Some("relative/dir".into())), None);
+        assert_eq!(launcher_data_dir_from(Some("".into())), None);
+        assert_eq!(launcher_data_dir_from(None), None);
+    }
 }
