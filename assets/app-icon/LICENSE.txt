@@ -1,12 +1,9 @@
-PdfCraft app icon (pdfcraft.svg, pdfcraft-small.svg and every file derived from them in this
-directory: pdfcraft-1024.png, pdfcraft.icns, pdfcraft.ico, hicolor/).
+VietPDF app icon (pdfcraft.svg, pdfcraft-small.svg, hicolor/scalable and every file derived from
+them in this directory: pdfcraft-1024.png, pdfcraft-nightly-1024.png, pdfcraft-nightly.png,
+pdfcraft.icns, pdfcraft-nightly.icns, pdfcraft.ico, pdfcraft-nightly.ico, hicolor/).
 
-Original artwork made for this project by the project owner, drawn in ArtCraft and vectorised for
-PdfCraft (no third-party material). Licensed like the rest of PdfCraft, under either of
+The VietPDF mark from the VietSoft design system (docs/brand/vietpdf-mark.svg). It belongs to
+VietSoft and is not covered by the MIT OR Apache-2.0 licence of the source code; see
+docs/brand/LICENSE-brand.txt. The file names keep upstream's so the build scripts find them.
 
-  * Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
-  * MIT license (https://opensource.org/licenses/MIT)
-
-at your option.
-
-Regenerate the derived files with packaging/icons.sh.
+Regenerate the derived files with packaging/icons.sh from pdfcraft.svg.
