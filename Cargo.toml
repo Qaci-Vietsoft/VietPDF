@@ -87,6 +87,7 @@ pdfcraft-testkit = { path = "crates/testkit", version = "0.23.1" }
 pdfcraft-ocr = { path = "crates/ocr", version = "0.23.1" }
 pdfcraft-js = { path = "crates/js", version = "0.23.1" }
 pdfcraft-compare = { path = "crates/compare", version = "0.23.1" }
+pdfcraft-ai = { path = "crates/ai", version = "0.23.1" }
 pdfcraft-preflight = { path = "crates/preflight", version = "0.23.1" }
 pdfcraft-export = { path = "crates/export", version = "0.23.1" }
 pdfcraft-edit = { path = "crates/edit", version = "0.23.1" }

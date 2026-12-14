@@ -468,6 +468,7 @@ impl PdfCraftApp {
             #[cfg(not(target_arch = "wasm32"))]
             script_pending: None,
             js_dialog: None,
+            ai: Default::default(),
             a11y: a11y_ui::A11yState::default(),
             tags_state: Default::default(),
             a11y_skipped: Default::default(),
@@ -688,6 +689,7 @@ impl PdfCraftApp {
             || self.sign_draft.is_some()
             || self.cert_viewer.is_some()
             || self.js_dialog.is_some()
+            || self.ai.open
             || self.comment_props.is_some()
             || self.stamp_dialog.is_some()
     }

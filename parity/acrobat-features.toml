@@ -9893,11 +9893,11 @@ title = "AI provider interface (local model or own endpoint), off by default"
 area = "N"
 tier = "P2"
 milestone = "M13"
-status = "planned"
-commands = []
+status = "partial"
+commands = ["tools.ai_assistant"]
 tools = []
-evidence = []
-notes = ""
+evidence = ["crates/ai/tests/it.rs::each_provider_is_asked_in_its_own_format_and_its_answer_cites_the_pages_sent", "crates/ai/tests/it.rs::nothing_is_sent_without_a_key_a_question_or_text_and_the_key_is_never_printed"]
+notes = "VietPDF (ADR-0012): the user's own key for Claude, OpenAI or Gemini, kept in memory for the session. Not yet: local models (Ollama, LM Studio), keeping the key in the OS keychain."
 
 [[feature]]
 id = "misc.ai-summary"
@@ -9917,11 +9917,11 @@ title = "Ask questions with citations to pages"
 area = "N"
 tier = "P2"
 milestone = "M13"
-status = "planned"
-commands = []
+status = "partial"
+commands = ["tools.ai_assistant"]
 tools = []
-evidence = []
-notes = ""
+evidence = ["crates/ai/tests/it.rs::only_the_pages_about_the_question_are_chosen_with_or_without_diacritics", "crates/ui-egui/tests/it/ai_assistant.rs::the_assistant_answers_in_vietnamese_from_the_pages_it_sent_and_a_citation_goes_to_its_page"]
+notes = "VietPDF: at most 5 pages chosen locally (diacritics ignored) are sent; [Trang N] citations go to their page. Not yet: scanned pages without text (OCR first)."
 
 [[feature]]
 id = "misc.ai-conversational-edit"

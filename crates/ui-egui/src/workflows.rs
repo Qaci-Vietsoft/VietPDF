@@ -1,4 +1,5 @@
 pub(super) mod a11y_ui;
+pub(super) mod ai_assistant;
 pub(super) mod actions_ui;
 pub(super) mod combine_grid;
 pub(super) mod combine_ui;

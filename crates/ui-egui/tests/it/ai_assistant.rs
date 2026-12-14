@@ -1,0 +1,151 @@
+//! The AI assistant (VietPDF, add-ai-plugin task 3.2, WBS 4.14) against a mock service at
+//! 127.0.0.1: never a real provider, never a real key.
+
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpListener;
+use std::sync::mpsc;
+use std::time::{Duration, Instant};
+
+use egui_kittest::Harness;
+use egui_kittest::kittest::Queryable;
+use pdfcraft_ui_egui::PdfCraftApp;
+use serde_json::{Value, json};
+
+/// `pages` pages of Helvetica text, one line each.
+fn text_pages(pages: &[String]) -> Vec<u8> {
+    let n = pages.len();
+    let font = 3 + 2 * n;
+    let mut objs = vec![
+        "<< /Type /Catalog /Pages 2 0 R >>".to_owned(),
+        format!("<< /Type /Pages /Kids [{}] /Count {n} >>", (0..n).map(|i| format!("{} 0 R", 3 + 2 * i)).collect::<Vec<_>>().join(" ")),
+    ];
+    for (i, text) in pages.iter().enumerate() {
+        let content = format!("BT /F1 12 Tf 20 150 Td ({text}) Tj ET");
+        objs.push(format!(
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 200] /Contents {} 0 R /Resources << /Font << /F1 {font} 0 R >> >> >>",
+            4 + 2 * i
+        ));
+        objs.push(format!("<< /Length {} >>\nstream\n{content}\nendstream", content.len()));
+    }
+    objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>".to_owned());
+    let mut out = b"%PDF-1.7\n".to_vec();
+    let mut offsets = Vec::new();
+    for (i, o) in objs.iter().enumerate() {
+        offsets.push(out.len());
+        out.extend_from_slice(format!("{} 0 obj\n{o}\nendobj\n", i + 1).as_bytes());
+    }
+    let xref = out.len();
+    out.extend_from_slice(format!("xref\n0 {}\n0000000000 65535 f \n", objs.len() + 1).as_bytes());
+    for o in offsets {
+        out.extend_from_slice(format!("{o:010} 00000 n \n").as_bytes());
+    }
+    out.extend_from_slice(format!("trailer\n<< /Size {} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n", objs.len() + 1).as_bytes());
+    out
+}
+
+/// A service at 127.0.0.1 answering one request as Claude does; its address, and the body it received.
+fn mock_claude(answer: &str) -> (String, mpsc::Receiver<Value>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    let reply = json!({ "content": [{ "type": "text", "text": answer }] }).to_string();
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut reader = BufReader::new(stream.try_clone().unwrap());
+        let mut length = 0;
+        loop {
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            if line.trim_end().is_empty() {
+                break;
+            }
+            if let Some((k, v)) = line.split_once(':')
+                && k.eq_ignore_ascii_case("content-length")
+            {
+                length = v.trim().parse().unwrap();
+            }
+        }
+        let mut body = vec![0; length];
+        reader.read_exact(&mut body).unwrap();
+        tx.send(serde_json::from_slice(&body).unwrap()).unwrap();
+        write!(stream, "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{reply}", reply.len())
+            .unwrap();
+    });
+    (address, rx)
+}
+
+fn until(h: &mut Harness<'static, PdfCraftApp>, what: &str, done: impl Fn(&Harness<'static, PdfCraftApp>) -> bool) {
+    let start = Instant::now();
+    while !done(h) {
+        assert!(start.elapsed() < Duration::from_secs(20), "timed out waiting for {what}");
+        std::thread::sleep(Duration::from_millis(20));
+        h.run_steps(1);
+    }
+}
+
+#[test]
+fn the_assistant_answers_in_vietnamese_from_the_pages_it_sent_and_a_citation_goes_to_its_page() {
+    let pages: Vec<String> = (1..=30)
+        .map(|n| if n == 18 { "Gia thue kho la 50 trieu dong moi thang.".to_owned() } else { format!("Trang {n}: quy dinh chung ve an toan.") })
+        .collect();
+    let (base, received) = mock_claude("Giá thuê kho là 50 triệu đồng mỗi tháng [Trang 18].");
+    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(move |cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = crate::control::new_app();
+        app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+        app.open_bytes(&egui::Context::default(), "Hợp đồng thuê kho.pdf", None, text_pages(&pages)).unwrap();
+        app.ai.base_url = Some(base.clone());
+        app
+    });
+    h.run_steps(4);
+    let ctx = h.ctx.clone();
+    h.state_mut().run_command(&ctx, "tools.ai_assistant");
+    h.run_steps(2);
+    h.get_by_label("Trợ lý AI");
+    // What the user types: the key (masked), and a question with diacritics the PDF's text lacks.
+    h.state_mut().ai.api_key = "khoa-thu".into();
+    h.state_mut().ai.question = "Giá thuê kho mỗi tháng là bao nhiêu?".into();
+    h.run_steps(2);
+    h.get_by_label("Hỏi").click();
+    h.run_steps(1);
+    until(&mut h, "the answer", |h| h.state().ai.answer.is_some());
+    h.run_steps(2);
+    let sent = received.recv_timeout(Duration::from_secs(5)).unwrap();
+    let message = sent["messages"][0]["content"].as_str().unwrap();
+    assert!(message.contains("[Trang 18]") && message.contains("Gia thue kho"), "{message}");
+    assert_eq!(message.matches("[Trang ").count(), 1, "only page 18 was sent: {message}");
+    h.get_by_label_contains("Giá thuê kho là 50 triệu đồng");
+    h.get_by_label("Nội dung do AI tạo. Hãy đối chiếu với các trang được trích dẫn.");
+    assert_eq!(h.state().views[0].view.current, 0);
+    let start = Instant::now();
+    h.get_by_label("Trang 18").click();
+    h.run_steps(1);
+    assert_eq!(h.state().views[0].view.current, 17, "the citation goes to page 18");
+    assert!(start.elapsed() <= Duration::from_millis(200), "took {:?}", start.elapsed());
+}
+
+#[test]
+fn nothing_is_sent_without_a_key_and_the_key_is_not_saved() {
+    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = crate::control::new_app();
+        app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+        app.open_bytes(&egui::Context::default(), "a.pdf", None, text_pages(&["thue kho".to_owned()])).unwrap();
+        // Nothing listens here: a request would be a connection error, not this one.
+        app.ai.base_url = Some("http://127.0.0.1:9".into());
+        app
+    });
+    h.run_steps(4);
+    let ctx = h.ctx.clone();
+    h.state_mut().run_command(&ctx, "tools.ai_assistant");
+    h.state_mut().ai.question = "thuê kho".into();
+    h.run_steps(2);
+    h.get_by_label("Hỏi").click();
+    h.run_steps(1);
+    until(&mut h, "the answer", |h| h.state().ai.answer.is_some());
+    h.run_steps(2);
+    h.get_by_label("Chưa nhập khóa API cho Claude (Anthropic).");
+    h.state_mut().ai.api_key = "sk-ant-bi-mat".into();
+    let saved = format!("{:?}", h.state().settings_snapshot());
+    assert!(!saved.contains("bi-mat"), "the key is not in the settings");
+}

@@ -178,6 +178,7 @@ use workflows::export_ui;
 use workflows::files;
 pub(crate) use workflows::job_count::JobCount;
 use workflows::js_dialogs;
+use workflows::ai_assistant;
 use workflows::js_ui;
 #[cfg(target_arch = "wasm32")]
 use workflows::ocr_route;
@@ -640,6 +641,8 @@ pub struct PdfCraftApp {
     pub(crate) script_pending: Option<script_dialog::Pending>,
     /// The JavaScript dialog open (the console, the document's scripts), if any.
     pub js_dialog: Option<js_dialogs::JsDialog>,
+    /// The AI assistant (VietPDF): its window, the key for this session and the last answer.
+    pub ai: ai_assistant::AiAssistant,
     pub a11y: a11y_ui::A11yState,
     pub(crate) tags_state: tags_ui::State,
     /// Rules skipped by hand, for the document they were skipped in.

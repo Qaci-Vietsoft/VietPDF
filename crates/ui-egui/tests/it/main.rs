@@ -20,6 +20,7 @@ fn gpu() -> std::sync::MutexGuard<'static, ()> {
 mod accessibility;
 mod actions;
 mod agents;
+mod ai_assistant;
 mod animate;
 mod attach_picker_target;
 mod attachment_row;

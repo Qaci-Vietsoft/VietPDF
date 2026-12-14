@@ -65,6 +65,17 @@ pub struct ExportSource {
     pub sizes: Vec<(f32, f32)>,
 }
 
+impl ExportSource {
+    /// Every page's reading-order text, in page order; a page whose text can't be read is empty.
+    /// The AI assistant (VietPDF) chooses the pages it sends from these.
+    pub fn page_texts(self) -> Vec<String> {
+        let mut renderer = PageRenderer::new(self.bytes, self.config);
+        (0..self.pages)
+            .map(|page| renderer.filtered_text(page, pdfcraft_render::text::TextFilter::default()).map(|t| t.plain_text()).unwrap_or_default())
+            .collect()
+    }
+}
+
 impl Document {
     /// What an export reads, for exporting on another thread. These are the displayed
     /// bytes, so they may carry appearances PdfCraft drew that the file itself does not hold:
