@@ -282,5 +282,6 @@ fn vietpdf_never_offers_a_pdfcraft_release() {
     assert!(h.execute("help.check_updates"));
     settle(&mut h);
     assert!(!h.state().dialogs.is_open::<UpdatePromptDialog>(), "nor from Help");
-    assert!(h.query_by_label_contains("PdfCraft 0.").is_none(), "no PdfCraft version is named");
+    assert!(h.query_by_label("Download").is_none(), "no download is offered");
+    assert!(h.query_by_label_contains("is available").is_none(), "no newer release is announced");
 }
