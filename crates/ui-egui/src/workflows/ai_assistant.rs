@@ -9,7 +9,7 @@ use std::sync::mpsc;
 
 use craft::ui::buttons::Button;
 use craft::ui::choice::{Radio, RadioGroup};
-use craft::ui::contract::{Bind, Show as _, ShowContainer as _};
+use craft::ui::contract::{Bind, Outcome as _, Props as _, Show as _, ShowContainer as _};
 use craft::ui::dialog::Dialog;
 use craft::ui::display::{Shade, Text};
 use craft::ui::form::Field;
