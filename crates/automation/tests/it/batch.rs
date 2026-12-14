@@ -296,3 +296,43 @@ fn dry_run_planned_files_are_not_counted_as_skipped() {
         }
     }
 }
+
+/// add-batch-cli-mcp, task 2.2 (VietPDF): a folder with Vietnamese names, four good PDFs and a
+/// broken one, compressed to at most 1 MB each: four outputs, the originals untouched, an existing
+/// output never replaced, and the summary in Vietnamese.
+#[test]
+fn batch_compresses_a_vietnamese_folder_to_a_size_and_sums_up_in_vietnamese() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("Hồ sơ nộp");
+    std::fs::create_dir_all(&input).unwrap();
+    std::fs::create_dir_all(dir.path().join("Đã nén")).unwrap();
+    let original = pdf();
+    for name in ["Báo cáo quý.pdf", "Hợp đồng dịch vụ.pdf", "Biên bản họp.pdf", "Đề xuất.pdf"] {
+        std::fs::write(input.join(name), &original).unwrap();
+    }
+    std::fs::write(input.join("Đơn hỏng.pdf"), b"broken").unwrap();
+    std::fs::write(dir.path().join("Đã nén/Báo cáo quý.pdf"), b"precious").unwrap();
+    let mut auto = Automation::new().with_root(dir.path()).unwrap();
+    let report = result(&mut auto, json!({"paths":["Hồ sơ nộp"],"steps":["optimize"],"out_dir":"Đã nén","max_mb":1}));
+    assert_eq!((report["completed"].as_u64(), report["failed"].as_u64()), (Some(4), Some(1)), "{report}");
+    let log = report["log"].as_str().unwrap();
+    assert!(log.ends_with("Kết quả: 4 thành công, 1 lỗi, 0 bỏ qua"), "{log}");
+    assert_eq!(std::fs::read(dir.path().join("Đã nén/Báo cáo quý.pdf")).unwrap(), b"precious", "never replaced");
+    for name in ["Báo cáo quý (2).pdf", "Hợp đồng dịch vụ.pdf", "Biên bản họp.pdf", "Đề xuất.pdf"] {
+        assert!(dir.path().join("Đã nén").join(name).is_file(), "{name}");
+        assert!(std::fs::metadata(dir.path().join("Đã nén").join(name)).unwrap().len() <= 1024 * 1024);
+    }
+    assert!(!dir.path().join("Đã nén/Đơn hỏng.pdf").exists());
+    assert_eq!(std::fs::read(input.join("Báo cáo quý.pdf")).unwrap(), original, "the source is unchanged");
+    let fits: Vec<bool> = report["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|f| f["status"] == "ok")
+        .map(|f| f["steps"][0]["fits"].as_bool().unwrap())
+        .collect();
+    assert_eq!(fits, [true; 4]);
+    // max_mb chooses the image settings itself.
+    let refused = auto.call("doc_batch", &json!({"paths":["Hồ sơ nộp"],"steps":["optimize"],"out_dir":"x","max_mb":1,"ppi":150}));
+    assert!(refused.is_err());
+}

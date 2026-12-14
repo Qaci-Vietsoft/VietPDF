@@ -34,6 +34,11 @@ only `.pdf` inputs are processed. Unsupported extensions are reported as skipped
   higher one keeps their resolution. `--quality` (1–100) sets JPEG quality.
   These settings can lose image detail. A candidate that is not smaller retains
   the bytes entering that step. This is not an images-only or lossless preset.
+  VietPDF: `--max-mb N` (0.1–2048) instead compresses each file to at most N MB,
+  lowering images step by step (150 ppi, JPEG 60, down to 72 ppi, JPEG 40); the
+  file's entry in the report says whether it fits (`fits`). Not with `--ppi` or
+  `--quality`. The log ends with the summary in Vietnamese too
+  (`Kết quả: 4 thành công, 1 lỗi, 0 bỏ qua`).
 - `ocr` uses the installed engine and its supported languages. `--dpi` (72–600,
   default 300), `--language` (default `en`) and `--ocr-all-pages` configure it.
   By default pages already containing text are skipped. Missing models are

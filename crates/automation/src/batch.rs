@@ -19,6 +19,9 @@ struct Recipe<'a> {
     images: optimize::ImageSettings,
     mono: optimize::MonoSettings,
     ocr: ocr::OcrSettings,
+    /// VietPDF: the optimize step's largest output, in bytes (`max_mb`), compressed step by step
+    /// until it fits; `None` keeps the single Reduce File Size pass.
+    max_bytes: Option<usize>,
     /// The calling session's JavaScript preference, carried into each file's own session.
     javascript: bool,
 }
@@ -37,7 +40,7 @@ impl<'a> Recipe<'a> {
                 return Err(Args::wrong("steps", "unique convert/ocr/optimize steps, with convert first when present"));
             }
         }
-        for (keys, step) in [(&["ppi", "quality"][..], "optimize"), (&["dpi", "language", "skip_text_pages"][..], "ocr")] {
+        for (keys, step) in [(&["ppi", "quality", "max_mb"][..], "optimize"), (&["dpi", "language", "skip_text_pages"][..], "ocr")] {
             if !steps.contains(&step) && keys.iter().any(|k| args.get(k).is_some()) {
                 return Err(failed(format!("{} settings need the {step} step", keys.join("/"))));
             }
@@ -64,7 +67,15 @@ impl<'a> Recipe<'a> {
         if args.opt_num("dpi")?.is_some_and(|dpi| !(72.0..=600.0).contains(&dpi)) {
             return Err(Args::wrong("dpi", "72 to 600"));
         }
-        Ok(Self { steps, images, mono, ocr: auto.ocr_settings(args)?, javascript: auto.session.javascript() })
+        let max_bytes = match args.opt_num("max_mb")? {
+            Some(mb) if !(0.1..=2048.0).contains(&mb) => return Err(Args::wrong("max_mb", "0.1 to 2048")),
+            Some(_) if args.get("ppi").is_some() || args.get("quality").is_some() => {
+                return Err(failed("max_mb chooses the image settings itself; leave out ppi and quality"));
+            }
+            Some(mb) => Some((mb * 1024.0 * 1024.0) as usize),
+            None => None,
+        };
+        Ok(Self { steps, images, mono, ocr: auto.ocr_settings(args)?, max_bytes, javascript: auto.session.javascript() })
     }
 
     fn accepts(&self, path: &Path) -> bool {
@@ -103,11 +114,21 @@ impl<'a> Recipe<'a> {
                 }
                 "optimize" => {
                     let id = session.open(name, None, bytes.clone(), None).map_err(|e| failed(format!("optimize: {e}")))?;
-                    let settings = optimize::Settings { color: self.images, gray: self.images, mono: self.mono, ..Default::default() };
-                    let (candidate, _) = session.optimized_bytes(id, &settings, &[]).map_err(|e| failed(format!("optimize: {e}")))?;
+                    let optimized = match self.max_bytes {
+                        Some(max) => session.optimize_to_size_job(id, max).and_then(|job| job.run(|_| true)),
+                        None => {
+                            let settings = optimize::Settings { color: self.images, gray: self.images, mono: self.mono, ..Default::default() };
+                            session.optimized_bytes(id, &settings, &[])
+                        }
+                    };
+                    let (candidate, _) = optimized.map_err(|e| failed(format!("optimize: {e}")))?;
                     session.close(id);
                     if candidate.len() < bytes.len() {
                         bytes = candidate;
+                    }
+                    if let Some(max) = self.max_bytes {
+                        log.push(json!({"step":"optimize","bytes_before":before,"bytes_after":bytes.len(),"max_bytes":max,"fits":bytes.len() <= max}));
+                        continue;
                     }
                 }
                 _ => return Err(failed("unknown batch step")),
@@ -309,6 +330,8 @@ impl Automation {
             }
         }
         lines.push(format!("completed: {completed}, failed: {failed_count}, skipped: {skipped}"));
+        // VietPDF: the same summary in Vietnamese, for people reading the log.
+        lines.push(format!("Kết quả: {completed} thành công, {failed_count} lỗi, {skipped} bỏ qua"));
         let log = lines.join("\n");
         Ok(json!({"dry_run":dry_run,"completed":completed,"failed":failed_count,"skipped":skipped,"stopped":stopped,"files":files,"log":log}))
     }

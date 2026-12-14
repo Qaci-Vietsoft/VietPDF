@@ -151,6 +151,7 @@ pub fn tools() -> Vec<ToolDef> {
                 "recursive": {"type":"boolean"}, "stop_on_error": {"type":"boolean"}, "dry_run": {"type":"boolean"},
                 "ppi": {"type":"number","minimum":9,"maximum":1600},
                 "quality": {"type":"integer","minimum":1,"maximum":100},
+                "max_mb": {"type":"number","minimum":0.1,"maximum":2048,"description":"Optimize each file to at most this many MB, lowering image resolution and JPEG quality step by step (VietPDF); not with ppi or quality."},
                 "dpi": {"type":"number","minimum":72,"maximum":600},
                 "language": {"type":"string"}, "skip_text_pages": {"type":"boolean"}
             }), &["paths","out_dir","steps"])),
