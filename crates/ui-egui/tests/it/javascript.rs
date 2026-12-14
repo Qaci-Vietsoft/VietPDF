@@ -15,9 +15,17 @@ fn form() -> Vec<u8> {
 }
 
 fn form_with_text_action(action: &str) -> Vec<u8> {
+    form_with_catalog(action, "", "")
+}
+
+/// The same form, with more in its catalog and its AcroForm (an open action, an `/XFA` entry).
+fn form_with_catalog(action: &str, catalog: &str, acroform: &str) -> Vec<u8> {
     let greeting = format!("<< /Type /Annot /Subtype /Widget /FT /Tx /T (greeting) /Rect [20 250 280 270] /P 3 0 R /F 4 {action} >>");
+    let root = format!(
+        "<< /Type /Catalog /Pages 2 0 R {catalog} /AcroForm << /Fields [4 0 R 5 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 6 0 R >> >> {acroform} >> >>"
+    );
     let objs = [
-        "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R 5 0 R] /DA (/Helv 0 Tf 0 g) /DR << /Font << /Helv 6 0 R >> >> >> >>",
+        root.as_str(),
         "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 300 300] >>",
         "<< /Type /Page /Parent 2 0 R /Annots [4 0 R 5 0 R] >>",
         &greeting,
@@ -708,4 +716,47 @@ fn clicking_duplicate_image_buttons_imports_only_into_the_clicked_field() {
     assert_eq!(icons(&mut h), [false, true]);
     std::fs::remove_file(path).unwrap();
     std::fs::remove_dir(dir).unwrap();
+}
+
+/// add-forms-security, task 5.2 (VietPDF): with JavaScript off, as the desktop app starts, a file
+/// whose open action is a script, or that has an XFA form, opens without running anything and says
+/// so in Vietnamese within 500 ms. With JavaScript on, the same file runs its script and says nothing.
+#[test]
+fn a_file_with_scripts_opens_without_running_them_and_warns_in_vietnamese() {
+    let warning = "Tài liệu này có JavaScript hoặc biểu mẫu XFA. Để an toàn, các script này không được chạy; nếu tin tưởng tài liệu, bạn có thể bật trong Tùy chọn ▸ JavaScript.";
+    let open_action = "/OpenAction << /S /JavaScript /JS (getField\('greeting'\).value = 'đã chạy'; app.alert\('đã chạy'\);) >>";
+    let files = [
+        ("Biểu mẫu có script.pdf", form_with_catalog("", open_action, "")),
+        ("Tờ khai XFA.pdf", form_with_catalog("", "", "/XFA 42")),
+    ];
+    for (name, bytes) in files {
+        for javascript in [false, true] {
+            let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(|cc| {
+                crate::support::install_runtime(&cc.egui_ctx);
+                let mut app = crate::control::new_app();
+                app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+                app.session.set_javascript(javascript);
+                app
+            });
+            h.run_steps(2);
+            dismiss_all(&mut h);
+            let ctx = h.ctx.clone();
+            let started = std::time::Instant::now();
+            h.state_mut().open_bytes(&ctx, name, None, bytes.clone()).expect("opens");
+            h.run_steps(2);
+            let shown = texts(&h);
+            let warned = shown.iter().any(|t| t == warning);
+            if javascript {
+                assert!(!warned, "{name}: no warning once JavaScript is on: {shown:?}");
+            } else {
+                assert!(warned, "{name}: the Vietnamese warning is shown: {shown:?}");
+                assert!(started.elapsed() <= std::time::Duration::from_millis(500), "{name}: shown after {:?}", started.elapsed());
+                assert_eq!(value(&h, "greeting"), Vec::<String>::new(), "{name}: no script ran");
+                assert!(!shown.iter().any(|t| t == "đã chạy"), "{name}: no script alert: {shown:?}");
+            }
+            if javascript && name.starts_with("Biểu mẫu") {
+                assert_eq!(value(&h, "greeting"), ["đã chạy"], "the open action runs once JavaScript is on, so the check above means something");
+            }
+        }
+    }
 }
