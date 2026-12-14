@@ -724,7 +724,7 @@ fn clicking_duplicate_image_buttons_imports_only_into_the_clicked_field() {
 #[test]
 fn a_file_with_scripts_opens_without_running_them_and_warns_in_vietnamese() {
     let warning = "Tài liệu này có JavaScript hoặc biểu mẫu XFA. Để an toàn, các script này không được chạy; nếu tin tưởng tài liệu, bạn có thể bật trong Tùy chọn ▸ JavaScript.";
-    let open_action = "/OpenAction << /S /JavaScript /JS (getField\('greeting'\).value = 'đã chạy'; app.alert\('đã chạy'\);) >>";
+    let open_action = "/OpenAction << /S /JavaScript /JS (getField\\('greeting'\\).value = 'đã chạy'; app.alert\\('đã chạy'\\);) >>";
     let files = [
         ("Biểu mẫu có script.pdf", form_with_catalog("", open_action, "")),
         ("Tờ khai XFA.pdf", form_with_catalog("", "", "/XFA 42")),
