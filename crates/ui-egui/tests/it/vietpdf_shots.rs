@@ -83,6 +83,69 @@ fn comment(h: &mut Harness<'static, PdfCraftApp>, page: usize, shape: Shape, tex
     h.run_steps(2);
 }
 
+/// A PDF string of `s` in UTF-16BE, as PDF text strings with Vietnamese letters are written.
+fn utf16(s: &str) -> String {
+    let mut hex = String::from("<FEFF");
+    for unit in s.encode_utf16() {
+        hex.push_str(&format!("{unit:04X}"));
+    }
+    hex.push('>');
+    hex
+}
+
+/// One page with a layer ("Ghi chú nháp") and an attached file ("Biên bản họp.txt").
+fn layers_and_attachments() -> Vec<u8> {
+    let content = "BT /F1 18 Tf 72 720 Td (Hop dong dich vu - ban nhap) Tj ET\n/OC /L1 BDC BT /F1 12 Tf 72 690 Td (Draft) Tj ET EMC\n";
+    let note = "Biên bản họp ngày 12/12/2026";
+    let objs: Vec<String> = vec![
+        "<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [5 0 R 8 0 R] /D << /ON [5 0 R 8 0 R] /Order [5 0 R 8 0 R] >> >> /Names << /EmbeddedFiles << /Names [(a) 7 0 R] >> >> >>".into(),
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 595 842] >>".into(),
+        "<< /Type /Page /Parent 2 0 R /Contents 9 0 R /Resources << /Font << /F1 4 0 R >> /Properties << /L1 5 0 R >> >> >>".into(),
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>".into(),
+        format!("<< /Type /OCG /Name {} >>", utf16("Ghi chú nháp")),
+        format!("<< /Type /EmbeddedFile /Length {} >>\nstream\n{note}\nendstream", note.len()),
+        format!("<< /Type /Filespec /F (bien-ban-hop.txt) /UF {} /Desc {} /EF << /F 6 0 R >> >>", utf16("Biên bản họp.txt"), utf16("Biên bản họp phòng sản phẩm")),
+        format!("<< /Type /OCG /Name {} >>", utf16("Chữ ký và con dấu")),
+        format!("<< /Length {} >>\nstream\n{content}endstream", content.len()),
+    ];
+    let mut out = b"%PDF-1.7\n".to_vec();
+    let mut offs = Vec::new();
+    for (i, o) in objs.iter().enumerate() {
+        offs.push(out.len());
+        out.extend_from_slice(format!("{} 0 obj\n{o}\nendobj\n", i + 1).as_bytes());
+    }
+    let x = out.len();
+    out.extend_from_slice(format!("xref\n0 {}\n0000000000 65535 f \n", objs.len() + 1).as_bytes());
+    for o in offs {
+        out.extend_from_slice(format!("{o:010} 00000 n \n").as_bytes());
+    }
+    out.extend_from_slice(format!("trailer\n<< /Size {} /Root 1 0 R >>\nstartxref\n{x}\n%%EOF\n", objs.len() + 1).as_bytes());
+    out
+}
+
+/// The app in Vietnamese with `name` open from `bytes`.
+fn harness_with(name: &'static str, bytes: Vec<u8>, panel: Option<&'static str>) -> Harness<'static, PdfCraftApp> {
+    let mut h = Harness::builder().with_size(SIZE).build_eframe(move |cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = crate::control::new_app();
+        app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+        app.open_bytes(&egui::Context::default(), name, None, bytes.clone()).unwrap();
+        if let Some(panel) = panel {
+            app.set_option(&egui::Context::default(), "panel", panel).unwrap();
+        }
+        app
+    });
+    h.run_steps(6);
+    h
+}
+
+/// `VIETPDF_DEMO_PDF=<file>` writes the sample report the screenshots show, for a live demo.
+#[test]
+fn vietpdf_demo_pdf() {
+    let Some(path) = std::env::var_os("VIETPDF_DEMO_PDF") else { return };
+    std::fs::write(path, Session::new().create_from_text("Báo cáo tiến độ", REPORT).unwrap().as_slice()).unwrap();
+}
+
 #[test]
 fn vietpdf_shots() {
     let Some(dir) = shots() else { return };
@@ -146,4 +209,27 @@ fn vietpdf_shots() {
         h.run_steps(3);
         save(&mut h, &dir, name);
     }
+
+    // Create PDF from images: three of the screenshots above become a three-page PDF.
+    let images: Vec<(String, Vec<u8>)> = ["01-trang-chu", "03-tim-khong-dau", "08-nen-duoi-dung-luong"]
+        .iter()
+        .map(|n| (format!("{n}.png"), std::fs::read(dir.join(format!("{n}.png"))).unwrap()))
+        .collect();
+    let created = Session::new().create_from_images(&images).unwrap().to_vec();
+    let mut h = harness_with("Ảnh chụp màn hình VietPDF.pdf", created, None);
+    assert!(h.execute("page.organize"));
+    save(&mut h, &dir, "13-tao-pdf-tu-anh");
+
+    // Layers and attachments of a document that has them.
+    let mut h = harness_with("Hợp đồng dịch vụ.pdf", layers_and_attachments(), Some("layers"));
+    save(&mut h, &dir, "14-lop");
+    let mut h = harness_with("Hợp đồng dịch vụ.pdf", layers_and_attachments(), Some("attachments"));
+    save(&mut h, &dir, "15-tep-dinh-kem");
+
+    // Save: closing an edited document asks whether to save it.
+    let mut h = harness(true);
+    comment(&mut h, 0, Shape::TextBox { rect: [80.0, 380.0, 340.0, 440.0], font_size: 14.0 }, "Đã duyệt nội dung");
+    assert!(h.execute("file.close"));
+    h.run_steps(3);
+    save(&mut h, &dir, "16-luu");
 }
