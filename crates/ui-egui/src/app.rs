@@ -68,7 +68,7 @@ pub struct AppServices {
 
 impl AppServices {
     /// `wake` asks for a frame; `recovery_dir` is where autosaves go (`None`: autosave off);
-    /// `update_source` answers the update check in place of GitHub (`None`: GitHub); `intake`
+    /// `update_source` answers the update check (`None`: nothing is ever offered, as V-Launcher updates VietPDF); `intake`
     /// holds the files to open; `watch` reports changes to open documents' files.
     pub fn new(
         wake: Wake,
@@ -83,7 +83,9 @@ impl AppServices {
             let updater = craft::update::updater::Updater::new(&UPDATE_APP, pdfcraft_engine::build_info::version().to_string());
             match update_source {
                 Some(source) => updater.with_source(source),
-                None => updater,
+                // VietPDF is installed and updated by V-Launcher: it never asks PdfCraft's
+                // release feed, so a check (at start or from Help) finds nothing to download.
+                None => updater.with_source(std::sync::Arc::new(|| Ok(None))),
             }
         };
         Self {

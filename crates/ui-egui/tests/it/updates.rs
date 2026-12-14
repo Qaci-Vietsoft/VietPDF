@@ -263,3 +263,24 @@ fn saving_at_the_restart_question_writes_the_file_and_quits() {
     assert_eq!(name.as_deref(), Some("Changed"), "the change is in the file");
     let _ = std::fs::remove_dir_all(path.parent().unwrap());
 }
+
+/// VietPDF: the app built without an update source (as the desktop app is) never offers a
+/// PdfCraft release, even with the check at start turned on by settings an older PdfCraft saved:
+/// V-Launcher installs and updates VietPDF.
+#[test]
+fn vietpdf_never_offers_a_pdfcraft_release() {
+    let mut h = Harness::builder().with_size(egui::vec2(1200.0, 800.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = PdfCraftApp::with_host(Arc::new(Host::builder(info()).build()), services_asking(None));
+        app.set_option(&egui::Context::default(), "language", "en").unwrap();
+        app.update_check_at_start = true;
+        app.set_startup_update_check(true);
+        app
+    });
+    settle(&mut h);
+    assert!(!h.state().dialogs.is_open::<UpdatePromptDialog>(), "nothing is offered at start");
+    assert!(h.execute("help.check_updates"));
+    settle(&mut h);
+    assert!(!h.state().dialogs.is_open::<UpdatePromptDialog>(), "nor from Help");
+    assert!(h.query_by_label_contains("PdfCraft 0.").is_none(), "no PdfCraft version is named");
+}
