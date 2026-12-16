@@ -70,6 +70,7 @@ fn recommended_grid(ui: &mut egui::Ui, groups: &[&'static ToolGroup], asked: &Re
                     .hue(hue)
                     .accessible_name(tl!(g.label).to_string())
                     .detail(tl!(line).to_string())
+                    .summary_action("")
             } else {
                 Tile::new(tl!("Open file").to_string()).icon(IconId::new("folder_open")).summary_action("")
             }
