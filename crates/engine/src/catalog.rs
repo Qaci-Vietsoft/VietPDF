@@ -535,12 +535,13 @@ pub static TOOL_GROUPS: &[ToolGroup] = &[
         icon: "sparkles",
         hue: PINK,
         badge: Some("Optional"),
-        availability: Provider,
+        // VietPDF: the assistant asks Claude, OpenAI or Gemini with the user's own API key.
+        availability: Ready,
         sections: &[ToolSection {
             title: "Bring your own model (off by default)",
             items: &[
-                item("Summarize", "sparkles", "ai.summary", Provider),
-                item("Ask about this document", "message-circle-reply", "ai.ask", Provider),
+                item("Summarize", "sparkles", "tools.ai_assistant", Ready),
+                item("Ask about this document", "message-circle-reply", "tools.ai_assistant", Ready),
                 item("Translate", "languages", "ai.translate", Provider),
             ],
         }],

@@ -282,9 +282,11 @@ pub fn prepare(config: &Config, pages: &[String], question: &str) -> Result<(Vec
     if pages.iter().all(|p| p.trim().is_empty()) {
         return Err(Error::NoText);
     }
-    let chosen = relevant_pages(pages, question, MAX_PAGES);
+    let mut chosen = relevant_pages(pages, question, MAX_PAGES);
+    // A question no page's words match ("Tóm tắt tài liệu này", a general one) goes with the
+    // first pages that have text, so a summary of a short document still works.
     if chosen.is_empty() {
-        return Err(Error::NoRelevantPage);
+        chosen = (0..pages.len()).filter(|&p| !pages[p].trim().is_empty()).take(MAX_PAGES).collect();
     }
     let request = build_request(config, &user_message(question, pages, &chosen));
     Ok((chosen, request))

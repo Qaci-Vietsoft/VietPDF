@@ -186,7 +186,6 @@ fn nothing_is_sent_without_a_key_a_question_or_text_and_the_key_is_never_printed
     let error = ask(&config("k"), &scan, "thuê kho").unwrap_err();
     assert_eq!(error, Error::NoText);
     assert!(error.to_string().contains("bản scan"));
-    assert_eq!(ask(&config("k"), &pages, "tàu vũ trụ"), Err(Error::NoRelevantPage));
     let printed = format!("{:?}", config("sk-ant-bi-mat"));
     assert!(!printed.contains("bi-mat") && printed.contains("***"), "{printed}");
 }
@@ -199,4 +198,13 @@ fn an_unreachable_service_is_a_connection_error() {
     let config = Config { provider: Provider::Gemini, api_key: "k".into(), model: String::new(), base_url: Some(address) };
     let error = ask(&config, &document(), "thuê kho").unwrap_err();
     assert!(matches!(error, Error::Network { provider: "Gemini (Google)", .. }), "{error:?}");
+}
+
+#[test]
+fn a_question_no_page_matches_goes_with_the_first_pages_that_have_text() {
+    let mut pages = document();
+    pages[0] = String::new();
+    let (chosen, request) = prepare(&Config::new(Provider::Claude, "k"), &pages, "Tóm tắt tài liệu này").unwrap();
+    assert_eq!(chosen, [1, 2, 3, 4, 5], "page 1 has no text");
+    assert!(request.body["messages"][0]["content"].as_str().unwrap().contains("[Trang 2]"));
 }
