@@ -2,22 +2,30 @@
 
 ## Purpose
 
-Cho phép người dùng kết nối trợ lý AI trong VietPDF bằng API key cá nhân (BYOK) hoặc mô hình chạy trực tiếp trên máy (Ollama, LM Studio) tuân thủ ADR-0012, bảo mật khóa và chạy được offline với mô hình cục bộ.
+Cho phép người dùng dùng AI với VietPDF theo hai cách đã chốt (PIC, 17/12/2026): trợ lý AI trong app bằng API key cá nhân (BYOK: Claude, OpenAI, Gemini), và AI bên ngoài (Claude, Gemini, GPT) điều khiển VietPDF qua cổng MCP. Tuân thủ ADR-0012, không lưu khóa ra đĩa, không gọi mạng khi người dùng chưa hỏi. Mô hình chạy trên máy (Ollama, LM Studio) không thuộc phạm vi.
 
 ## ADDED Requirements
 
-### Requirement: Hỗ trợ cấu hình BYOK và mô hình cục bộ, không dùng OAuth hãng
-Hệ thống SHALL cho phép chọn nhà cung cấp AI thuộc nhóm BYOK (Claude, OpenAI, Gemini qua API key do người dùng nhập) hoặc nhóm cục bộ (Ollama, LM Studio qua địa chỉ máy chủ cục bộ), và MUST NOT cung cấp luồng đăng nhập OAuth tài khoản Claude hay các hãng AI.
+### Requirement: Trợ lý AI bằng API key cá nhân, không dùng OAuth hãng
+Hệ thống SHALL cho phép chọn nhà cung cấp AI Claude, OpenAI hoặc Gemini và nhập API key do người dùng cấp, và MUST NOT cung cấp luồng đăng nhập OAuth tài khoản Claude, ChatGPT hay Gemini.
 
-#### Scenario: Kết nối mô hình cục bộ Ollama ở chế độ offline
-- **GIVEN** máy tính đang ngắt kết nối Internet và có dịch vụ Ollama chạy ở `http://127.0.0.1:11434`
-- **WHEN** người dùng chọn nhà cung cấp `Ollama`, chọn tên mô hình cục bộ và đặt một câu hỏi trên tài liệu PDF đang mở
-- **THEN** hệ thống gửi yêu cầu tới địa chỉ cục bộ `127.0.0.1:11434` thành công, nhận câu trả lời và phát sinh `0` kết nối ra mạng Internet.
+#### Scenario: Hỏi bằng API key của người dùng
+- **GIVEN** một tài liệu PDF đang mở và người dùng đã chọn nhà cung cấp (Claude, OpenAI hoặc Gemini) và nhập API key
+- **WHEN** người dùng đặt một câu hỏi và bấm Hỏi
+- **THEN** hệ thống gửi yêu cầu theo đúng định dạng API của nhà cung cấp đó, kèm API key trong tiêu đề xác thực của nhà cung cấp, nhận câu trả lời và hiển thị kèm trích dẫn trang; khóa sai thì báo lỗi bằng tiếng Việt.
 
-### Requirement: Lưu trữ API key an toàn và chỉ gửi dữ liệu khi người dùng thao tác
-Hệ thống MUST lưu API key trong kho bảo mật của hệ điều hành (không ghi dạng văn bản rõ vào tệp cấu hình) và chỉ gửi trích đoạn trang khi người dùng chủ động gửi lệnh tóm tắt hoặc hỏi đáp.
+### Requirement: AI bên ngoài điều khiển VietPDF qua MCP
+Hệ thống SHALL cung cấp máy chủ MCP qua stdio (`pdfcraft-cli mcp`) để ứng dụng AI bên ngoài (Claude, Gemini, GPT) mở tài liệu, tìm chữ và gọi công cụ của VietPDF, trong giới hạn thư mục người dùng cho phép.
+
+#### Scenario: Ứng dụng AI bên ngoài kết nối và gọi công cụ
+- **GIVEN** một ứng dụng AI bên ngoài khởi chạy `pdfcraft-cli mcp` qua stdio với thư mục được phép
+- **WHEN** ứng dụng gửi `initialize`, liệt kê công cụ và gọi một công cụ trên tệp PDF trong thư mục đó
+- **THEN** máy chủ trả danh sách công cụ và kết quả gọi công cụ đúng giao thức MCP, từ chối tệp ngoài thư mục được phép (`isError: true`) và thoát mã `0` khi đóng stdin.
+
+### Requirement: API key không ghi ra đĩa và chỉ gửi dữ liệu khi người dùng thao tác
+Hệ thống MUST chỉ giữ API key trong bộ nhớ của phiên làm việc (không ghi vào tệp cấu hình hay nhật ký) và chỉ gửi trích đoạn trang khi người dùng chủ động gửi lệnh tóm tắt hoặc hỏi đáp.
 
 #### Scenario: API key không lộ trong tệp cấu hình và không tự ý gọi mạng
-- **GIVEN** người dùng nhập một API key thử nghiệm và lưu cài đặt nhà cung cấp AI
-- **WHEN** kiểm tra tệp cấu hình Preferences trên đĩa và theo dõi lưu lượng mạng lúc mở một tệp PDF mới mà chưa bấm Tóm tắt/Hỏi
-- **THEN** API key không xuất hiện dưới dạng văn bản rõ trong tệp cấu hình và có `0` yêu cầu mạng gửi tới API AI.
+- **GIVEN** người dùng nhập một API key thử nghiệm trong trợ lý AI
+- **WHEN** kiểm tra cài đặt được lưu ra đĩa và theo dõi yêu cầu mạng lúc mở một tệp PDF mà chưa bấm Tóm tắt hay Hỏi
+- **THEN** API key không xuất hiện trong cài đặt được lưu và có `0` yêu cầu mạng gửi tới API AI.

@@ -4,29 +4,33 @@
 > Test theo scenario do agent kiểm thử viết ở phiên riêng (`docs/quy-trinh/mau/agent-kiem-thu.md`). Agent viết code không sửa, không xóa, không tắt các test đó.
 > VS-FEAT-01: PDF-24.1 · WBS 4.14 · Mốc M1 18/12/2026.
 
-> Kiểm thử 17/12/2026 (agent kiểm thử phiên riêng, commit `393497d`, Windows 11): **Không đạt**; 4 scenario: 2 Đạt, 1 Đạt một phần, 1 Không đạt (chưa có Ollama: PIC cần chốt AI tại chỗ của VietLauncher thay Ollama và sửa spec, hoặc làm Ollama). Chi tiết và lệnh chạy lại: `test-report.md`. Mục 1.1 chưa tick: agent kiểm thử đối chiếu test có sẵn, chưa viết test trước khi cài đặt. Chưa thử macOS; cần người duyệt chéo chạy lại.
+> Kiểm thử 17/12/2026 (agent kiểm thử phiên riêng, commit `393497d`, Windows 11): **Không đạt**; 4 scenario: 2 Đạt, 1 Đạt một phần, 1 Không đạt (scenario Ollama; PIC chốt bỏ Ollama ngày 17/12/2026, spec đã sửa: còn BYOK và MCP, cần kiểm lại theo spec mới). Chi tiết và lệnh chạy lại: `test-report.md`. Mục 1.1 chưa tick: agent kiểm thử đối chiếu test có sẵn, chưa viết test trước khi cài đặt. Chưa thử macOS; cần người duyệt chéo chạy lại.
 
 ## 1. Test theo scenario (agent kiểm thử, trước khi cài đặt)
 
 - [ ] 1.1 Agent kiểm thử viết test tự động cho mọi `#### Scenario:` trong `specs/ai-provider-byok-local`, `specs/ai-local-rag-qa`; dùng máy chủ mock tại `127.0.0.1` thay cho nhà cung cấp AI thật, không dùng khóa API thật.
   Xác minh: toàn bộ test mới chưa đạt (tính năng làm mới hoàn toàn). PIC đã đọc test.
 
-## 2. Tầng cấu hình nhà cung cấp AI (BYOK & Local)
+## 2. Tầng cấu hình nhà cung cấp AI (BYOK) và MCP
 
-- [x] 2.1 Tạo module/crate `pdfcraft-ai` (hoặc tích hợp `vs-ai-client` của VietSoft theo `design.md`) hỗ trợ cấu hình BYOK (Claude, OpenAI, Gemini) và Local (Ollama, LM Studio), không chứa luồng OAuth hãng AI; kèm unit test.
-  Xác minh: unit test cấu hình và chuyển đổi payload request/response mock cho cả 4 loại adapter đạt 100% pass.
+- [x] 2.1 Tạo module/crate `pdfcraft-ai` (hoặc tích hợp `vs-ai-client` của VietSoft theo `design.md`) hỗ trợ cấu hình BYOK (Claude, OpenAI, Gemini), không chứa luồng OAuth hãng AI; kèm unit test. (Phạm vi chốt 17/12/2026: bỏ Ollama, LM Studio.)
+  Xác minh: unit test cấu hình và chuyển đổi payload request/response mock cho cả 3 nhà cung cấp đạt 100% pass.
   Kết quả (15/12/2026): crate `crates/ai` (Claude, OpenAI, Gemini; BYOK, chưa có Ollama/LM Studio theo phạm vi PIC chốt). `cargo test -p pdfcraft-ai` 9/9 với máy chủ giả 127.0.0.1.
-- [ ] 2.2 Lưu API key bằng kho bảo mật hệ điều hành (Windows Credential Manager, macOS Keychain) và bảo đảm khởi chạy app / mở PDF không tự ý gọi mạng tới AI; kèm test.
-  Xác minh: tệp cấu hình trên đĩa không chứa chuỗi API key dạng rõ và số request mạng phát sinh khi mở PDF là `0`.
+- [x] 2.2 API key chỉ giữ trong bộ nhớ phiên, không ghi ra đĩa, và khởi chạy app / mở PDF không tự ý gọi mạng tới AI; kèm test. (Phạm vi chốt 17/12/2026, thay cho kho bảo mật hệ điều hành.)
+  Xác minh: cài đặt lưu ra đĩa không chứa API key và số request mạng phát sinh khi mở PDF là `0`.
+  Kết quả (17/12/2026): `cargo test -p pdfcraft-ui-egui --test it nothing_is_sent_without_a_key` 1/1 (khóa không có trong `settings_snapshot`, không gửi khi chưa có khóa); `cargo test -p pdfcraft-ai` 12/12 (`nothing_is_sent_without_a_key_a_question_or_text_and_the_key_is_never_printed`).
+- [x] 2.3 AI bên ngoài (Claude, Gemini, GPT) điều khiển VietPDF qua MCP stdio (`pdfcraft-cli mcp`), có giới hạn thư mục; kèm test.
+  Xác minh: phiên MCP qua stdio liệt kê và gọi được công cụ, từ chối tệp ngoài thư mục được phép, thoát mã `0` khi đóng stdin.
+  Kết quả (17/12/2026): `cargo test -p pdfcraft-automation --test it mcp_session_over_stdio` 1/1; giới hạn thư mục kiểm ở add-batch-cli-mcp (test-report.md).
 
 ## 3. Bộ lọc trang cục bộ (Local RAG) và trích dẫn số trang
 
 - [x] 3.1 Triển khai bộ chấm điểm/lọc trang cục bộ (dùng gập dấu tiếng Việt từ `pdfcraft-render`) giới hạn mặc định `≤ 5` trang liên quan cho mỗi câu hỏi, kèm phân tích thẻ trích dẫn `[Trang N]`; kèm unit test.
   Xác minh: unit test trên tài liệu mẫu 100 trang (chỉ trang 18 và 42 chứa từ khóa) xác nhận payload chỉ gồm trang 18 và 42 và parser trích đúng `[Trang 18]`.
   Kết quả (15/12/2026): `relevant_pages` (≤ 5 trang, gập dấu), `citations`; test 100 trang chỉ gửi trang 18 và 42 đạt.
-- [x] 3.2 Kết nối bảng Trợ lý AI trong `pdfcraft-ui-egui` (nhập câu hỏi, nút Tóm tắt, trạng thái offline với Ollama, bấm trích dẫn nhảy trang, cảnh báo tài liệu scan chưa có lớp chữ); câu trả lời gắn nhãn "do AI tạo"; kèm test tích hợp.
-  Xác minh: test với mock Ollama ở `127.0.0.1` trả lời tiếng Việt và bấm `[Trang 18]` đưa khung nhìn tới trang 18 trong ≤ 200 ms.
-  Kết quả (16/12/2026): cửa sổ Trợ lý AI (`tools.ai_assistant`), nhãn "Nội dung do AI tạo", nút Trang N; test `ai_assistant` 2/2 đạt (bấm Trang 18 tới trang trong ≤ 200 ms). Chưa có: nút Tóm tắt riêng, Ollama, khóa trong kho bảo mật HĐH (2.2).
+- [x] 3.2 Kết nối bảng Trợ lý AI trong `pdfcraft-ui-egui` (nhập câu hỏi, nút Tóm tắt, bấm trích dẫn nhảy trang, cảnh báo tài liệu scan chưa có lớp chữ); câu trả lời gắn nhãn "do AI tạo"; kèm test tích hợp.
+  Xác minh: test với máy chủ giả ở `127.0.0.1` trả lời tiếng Việt và bấm `[Trang 18]` đưa khung nhìn tới trang 18 trong ≤ 200 ms.
+  Kết quả (16/12/2026): cửa sổ Trợ lý AI (`tools.ai_assistant`), nhãn "Nội dung do AI tạo", nút Trang N; test `ai_assistant` 2/2 đạt (bấm Trang 18 tới trang trong ≤ 200 ms). Bổ sung 17/12/2026: Trợ lý AI dạng chat bên phải có nút Tóm tắt tài liệu và Liệt kê số liệu chính (`the_ai_chat_panel_asks_a_suggestion_and_keeps_the_answer`).
 
 ## 4. Hồi quy và nghiệm thu change
 
