@@ -212,6 +212,9 @@ fn open(p: RightPanel) -> (Harness<'static, PdfCraftApp>, &'static str) {
             h.run_steps(2);
             return (h, "search");
         }
+        // The AI chat's content is the service's answer, so it has no snapshot (not in ALL); its behaviour is
+        // tested in ai_assistant.rs (the_ai_chat_panel_asks_a_suggestion_and_keeps_the_answer).
+        RightPanel::Ai => "ai",
         RightPanel::Compare => {
             let s = Session::new();
             let old = s.create_from_text("t", "Delivery within five days. Returns accepted.").unwrap().to_vec();
@@ -258,6 +261,7 @@ fn every_panel_matches_its_snapshot() {
             RightPanel::Tags => "Tags",
             RightPanel::Search => "Search",
             RightPanel::Compare => "Compare",
+            RightPanel::Ai => "AI Assistant",
         };
         if let Err(e) = check(&h, name, label) {
             failures.push(e);

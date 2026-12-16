@@ -309,10 +309,10 @@ fn vietpdf_store_shots() {
     h.state_mut().ai.provider = Some(pdfcraft_ai::Provider::Claude);
     h.state_mut().ai.api_key = "sk-ant-api03-xxxxxxxxxxxxxxxx".into();
     h.state_mut().ai.question = "Chiến thắng Bạch Đằng năm 938 do ai chỉ huy và có ý nghĩa gì?".into();
-    let ctx = h.ctx.clone();
-    h.state_mut().run_command(&ctx, "tools.ai_assistant");
-    h.run_steps(2);
-    h.get_by_label("Hỏi").click();
+    // The chat beside the page (the design's "Hỏi AI trong panel"), opened from the rail.
+    h.query_all_by_label("Hỏi AI").next().unwrap().click();
+    h.run_steps(4);
+    h.query_all_by_role_and_label(egui::accesskit::Role::Button, "Hỏi").last().unwrap().click();
     let start = std::time::Instant::now();
     while h.state().ai.answer.is_none() {
         assert!(start.elapsed() < std::time::Duration::from_secs(30), "the assistant answers");

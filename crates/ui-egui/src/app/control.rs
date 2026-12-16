@@ -127,6 +127,7 @@ impl PdfCraftApp {
                     "tags" => Some(RightPanel::Tags),
                     "search" => Some(RightPanel::Search),
                     "compare" => Some(RightPanel::Compare),
+                    "ai" => Some(RightPanel::Ai),
                     "none" => None,
                     other => return Err(format!("unknown panel {other}")),
                 };

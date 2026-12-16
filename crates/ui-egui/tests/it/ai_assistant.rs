@@ -272,3 +272,36 @@ fn the_vietpdf_home_has_the_drop_zone_and_described_tools() {
     h.run_steps(3);
     assert!(h.state().left_open(), "a tool card opens its tool");
 }
+
+/// VietPDF's AI chat beside the page (the VietSoft design's "Hỏi AI trong panel"): Ask AI on the rail opens
+/// it over a document, a suggestion asks its question, and the answer stays in the chat with its pages.
+#[test]
+fn the_ai_chat_panel_asks_a_suggestion_and_keeps_the_answer() {
+    let pages: Vec<String> = (1..=3).map(|n| if n == 2 { "Tong doanh thu nam la 12 ty dong.".to_owned() } else { format!("Muc {n}: gioi thieu chung.") }).collect();
+    let (base, received) = mock_claude("Tổng doanh thu năm là 12 tỷ đồng [Trang 2].");
+    let mut h = Harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(move |cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = crate::control::new_app();
+        app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+        app.vietpdf_layout = true;
+        app.open_bytes(&egui::Context::default(), "Báo cáo.pdf", None, text_pages(&pages)).unwrap();
+        app.ai.base_url = Some(base.clone());
+        app.ai.provider = Some(pdfcraft_ai::Provider::Claude);
+        app.ai.api_key = "khoa-thu".into();
+        app
+    });
+    h.run_steps(4);
+    h.query_all_by_label("Hỏi AI").next().unwrap().click();
+    h.run_steps(4);
+    assert!(!h.state().ai.open, "over a document the chat opens, not the dialog");
+    h.query_all_by_label("Tóm tắt tài liệu").next().expect("the suggestion shows").click();
+    h.run_steps(1);
+    until(&mut h, "the answer", |h| !h.state().ai.history.is_empty());
+    h.run_steps(3);
+    let sent = received.recv_timeout(Duration::from_secs(5)).unwrap();
+    assert!(sent["messages"][0]["content"].as_str().unwrap().contains("Tóm tắt tài liệu này"), "the suggestion's question is asked");
+    let (question, answer) = &h.state().ai.history[0];
+    assert_eq!(question, "Tóm tắt tài liệu này, ghi rõ trang.");
+    assert_eq!(answer.as_ref().unwrap().cited, [2]);
+    assert!(h.query_all_by_label("Trang 2").next().is_some(), "the page it cites is a button in the chat");
+}

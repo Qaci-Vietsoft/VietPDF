@@ -61,7 +61,11 @@ pub(super) fn nav_rail(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         app.open_dialog();
     }
     if rail_item(ui, "sparkles", tl!("Ask AI"), app.ai.open, dark) {
-        crate::workflows::ai_assistant::open(app);
+        if app.active_ids().is_some() {
+            app.set_right(Some(crate::RightPanel::Ai));
+        } else {
+            crate::workflows::ai_assistant::open(app);
+        }
     }
     // Help and Settings at the foot of the rail.
     let foot = 2.0 * 66.0 + 8.0;

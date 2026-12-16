@@ -54,6 +54,8 @@ pub enum RightPanel {
     Search,
     /// Compare files: the differences.
     Compare,
+    /// The AI assistant as a chat beside the page (VietPDF).
+    Ai,
 }
 
 /// Quick-action bar tools (the vertical floating strip).
