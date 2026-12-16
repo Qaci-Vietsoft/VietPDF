@@ -13,9 +13,10 @@ impl Automation {
         }
         if let Some(l) = a.opt_str("language")? {
             if !pdfcraft_engine::ocr::LANGUAGES.iter().any(|x| x.0 == l) {
+                let supported = pdfcraft_engine::ocr::LANGUAGES.iter().map(|(c, _)| *c).collect::<Vec<_>>().join(", ");
+                // VietPDF: said in Vietnamese too.
                 return Err(ToolError::InvalidArgs(format!(
-                    "unsupported language {l:?} (supported: {})",
-                    pdfcraft_engine::ocr::LANGUAGES.iter().map(|(c, _)| *c).collect::<Vec<_>>().join(", ")
+                    "unsupported language {l:?} (supported: {supported}); chưa có dữ liệu nhận dạng chữ cho ngôn ngữ {l:?} (có: {supported})"
                 )));
             }
             settings.language = l.into();

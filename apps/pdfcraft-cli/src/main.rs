@@ -101,7 +101,7 @@ pdfcraft-cli run    --script steps.json [--root DIR] [--report]
     "\
 pdfcraft-cli ui     --control PORT (--control-token-file FILE | --control-token TOKEN) <method> [key=value …] [--out shot.png]
                                                            drive a running app started with --control PORT
-help and feedback: https://discord.gg/artcraft"
+help and source: https://github.com/Qaci-Vietsoft/VietPDF"
 );
 
 fn main() -> ExitCode {

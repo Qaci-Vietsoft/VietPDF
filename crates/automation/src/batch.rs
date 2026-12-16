@@ -314,12 +314,29 @@ impl Automation {
             };
             let path = escape(path);
             match status {
-                "error" => lines.push(format!("{path}: error: {}", escape(f.get("error").and_then(|v| v.as_str()).unwrap_or("")))),
+                "error" => {
+                    let error = f.get("error").and_then(|v| v.as_str()).unwrap_or("");
+                    lines.push(format!("{path}: error: {}", escape(error)));
+                    // VietPDF: a missing OCR language said in Vietnamese too.
+                    if let Some(rest) = error.split("unsupported language ").nth(1) {
+                        lines.push(format!("{path}: lỗi: chưa có dữ liệu nhận dạng chữ cho ngôn ngữ {}", escape(rest)));
+                    }
+                }
                 "skipped" => lines.push(format!("{path}: skipped: {}", escape(f.get("reason").and_then(|v| v.as_str()).unwrap_or("")))),
                 "ok" => {
                     let output = escape(f.get("output").and_then(|v| v.as_str()).unwrap_or(""));
                     let steps = f.get("steps").map(|v| escape(&v.to_string())).unwrap_or_default();
                     lines.push(format!("{path}: ok: output: {output} steps: {steps}"));
+                    // VietPDF: an existing output keeps its name; say so in Vietnamese when the new one was numbered.
+                    let source = f.get("path").and_then(|v| v.as_str()).unwrap_or("");
+                    let wanted = std::path::Path::new(source).file_stem().map(|stem| format!("{}.pdf", stem.to_string_lossy()));
+                    let written_path = f.get("output").and_then(|v| v.as_str()).unwrap_or("");
+                    let written = std::path::Path::new(written_path).file_name().map(|name| name.to_string_lossy().into_owned());
+                    if let (Some(wanted), Some(written)) = (wanted, written)
+                        && wanted != written
+                    {
+                        lines.push(format!("Cảnh báo: thư mục đích đã có {wanted}; tệp cũ giữ nguyên, bản mới lưu thành {written}"));
+                    }
                 }
                 "planned" => {
                     let output = escape(f.get("output").and_then(|v| v.as_str()).unwrap_or(""));
@@ -402,6 +419,7 @@ mod tests {
             mono: optimize::MonoSettings::REDUCE,
             ocr: ocr::OcrSettings::default(),
             javascript: false,
+            max_bytes: None,
         };
 
         let input_dir = tempfile::tempdir().expect("input dir");

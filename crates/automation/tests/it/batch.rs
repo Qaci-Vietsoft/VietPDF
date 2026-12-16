@@ -317,6 +317,7 @@ fn batch_compresses_a_vietnamese_folder_to_a_size_and_sums_up_in_vietnamese() {
     assert_eq!((report["completed"].as_u64(), report["failed"].as_u64()), (Some(4), Some(1)), "{report}");
     let log = report["log"].as_str().unwrap();
     assert!(log.ends_with("Kết quả: 4 thành công, 1 lỗi, 0 bỏ qua"), "{log}");
+    assert!(log.contains("Cảnh báo: thư mục đích đã có Báo cáo quý.pdf; tệp cũ giữ nguyên, bản mới lưu thành Báo cáo quý (2).pdf"), "{log}");
     assert_eq!(std::fs::read(dir.path().join("Đã nén/Báo cáo quý.pdf")).unwrap(), b"precious", "never replaced");
     for name in ["Báo cáo quý (2).pdf", "Hợp đồng dịch vụ.pdf", "Biên bản họp.pdf", "Đề xuất.pdf"] {
         assert!(dir.path().join("Đã nén").join(name).is_file(), "{name}");
@@ -335,4 +336,18 @@ fn batch_compresses_a_vietnamese_folder_to_a_size_and_sums_up_in_vietnamese() {
     // max_mb chooses the image settings itself.
     let refused = auto.call("doc_batch", &json!({"paths":["Hồ sơ nộp"],"steps":["optimize"],"out_dir":"x","max_mb":1,"ppi":150}));
     assert!(refused.is_err());
+}
+
+/// add-batch-cli-mcp, scenario "OCR thiếu dữ liệu ngôn ngữ" (VietPDF): a language without OCR data is a
+/// file error said in Vietnamese too, and nothing is written.
+#[test]
+fn batch_ocr_without_the_language_data_says_so_in_vietnamese() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::create_dir_all(dir.path().join("Bản scan")).unwrap();
+    std::fs::write(dir.path().join("Bản scan/Hóa đơn.pdf"), pdf()).unwrap();
+    let mut auto = Automation::new().with_root(dir.path()).unwrap();
+    let refused = auto.call("doc_batch", &json!({"paths":["Bản scan"],"steps":["ocr"],"out_dir":"Có chữ","language":"vie"}));
+    let error = format!("{:?}", refused.expect_err("a language without OCR data refuses the batch"));
+    assert!(error.contains("chưa có dữ liệu nhận dạng chữ cho ngôn ngữ"), "{error}");
+    assert!(!dir.path().join("Có chữ").exists(), "nothing is written");
 }
