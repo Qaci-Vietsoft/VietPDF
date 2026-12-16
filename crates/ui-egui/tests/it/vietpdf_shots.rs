@@ -233,3 +233,111 @@ fn vietpdf_shots() {
     h.run_steps(3);
     save(&mut h, &dir, "16-luu");
 }
+
+/// Store screenshots (V-Launcher banner) from the user's own files, which stay out of the repo:
+/// `VIETPDF_STORE_SHOTS=<folder> VIETPDF_SHOT_TEXT=<a Vietnamese PDF> VIETPDF_SHOT_ART=<a drawing PDF>`.
+/// The AI answer comes from a mock service at 127.0.0.1, written from the page it cites.
+#[test]
+fn vietpdf_store_shots() {
+    let (Some(dir), Some(text), Some(art)) =
+        (std::env::var_os("VIETPDF_STORE_SHOTS"), std::env::var_os("VIETPDF_SHOT_TEXT"), std::env::var_os("VIETPDF_SHOT_ART"))
+    else {
+        return;
+    };
+    let dir = std::path::PathBuf::from(dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let text = std::fs::read(text).unwrap();
+    let art = std::fs::read(art).unwrap();
+    let open = |name: &'static str, bytes: &Vec<u8>, author: &'static str| {
+        let bytes = bytes.clone();
+        let mut h = Harness::builder().with_size(SIZE).build_eframe(move |cc| {
+            crate::support::install_runtime(&cc.egui_ctx);
+            let mut app = crate::control::new_app();
+            app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+            app.comment_prefs.author = author.into();
+            app.open_bytes(&egui::Context::default(), name, None, bytes.clone()).unwrap();
+            app
+        });
+        h.run_steps(8);
+        h
+    };
+
+    let mut h = harness(false);
+    save(&mut h, &dir, "1-man-hinh-chinh");
+
+    // Search without marks: "bach dang" finds "Bạch Đằng".
+    let mut h = open("Ba trận Bạch Đằng.pdf", &text, "Nguyễn Văn An");
+    assert!(h.execute("edit.advanced_search"));
+    h.run_steps(2);
+    h.state_mut().views[0].find.as_mut().expect("the search opens").query = "bach dang".into();
+    crate::support::wait_until(&mut h, "the pages are searched", |app| app.views[0].find.as_ref().is_some_and(|f| !f.matches.is_empty()));
+    h.state_mut().views[0].rerun_find();
+    save(&mut h, &dir, "2-tim-khong-dau");
+
+    // The AI assistant answering from the page it cites.
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        use std::io::{BufRead, Read, Write};
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut reader = std::io::BufReader::new(stream.try_clone().unwrap());
+        let mut length = 0;
+        loop {
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            if line.trim_end().is_empty() {
+                break;
+            }
+            if let Some((k, v)) = line.split_once(':')
+                && k.eq_ignore_ascii_case("content-length")
+            {
+                length = v.trim().parse().unwrap();
+            }
+        }
+        reader.read_exact(&mut vec![0; length]).unwrap();
+        let answer = "Năm 938, Ngô Quyền chỉ huy quân dân ta đánh tan quân Nam Hán do Hoằng Tháo làm chủ tướng trên sông Bạch Đằng [Trang 1]. Chiến thắng này chấm dứt hơn một nghìn năm Bắc thuộc, mở ra thời kì độc lập lâu dài của dân tộc [Trang 1].";
+        let reply = serde_json::json!({ "content": [{ "type": "text", "text": answer }] }).to_string();
+        write!(stream, "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{reply}", reply.len()).unwrap();
+    });
+    let mut h = open("Ba trận Bạch Đằng.pdf", &text, "Nguyễn Văn An");
+    h.state_mut().ai.base_url = Some(base);
+    h.state_mut().ai.api_key = "sk-ant-api03-xxxxxxxxxxxxxxxx".into();
+    h.state_mut().ai.question = "Chiến thắng Bạch Đằng năm 938 do ai chỉ huy và có ý nghĩa gì?".into();
+    let ctx = h.ctx.clone();
+    h.state_mut().run_command(&ctx, "tools.ai_assistant");
+    h.run_steps(2);
+    h.get_by_label("Hỏi").click();
+    let start = std::time::Instant::now();
+    while h.state().ai.answer.is_none() {
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "the assistant answers");
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        h.run_steps(1);
+    }
+    save(&mut h, &dir, "3-tro-ly-ai");
+
+    // Fill & Sign on the drawing: the typed Vietnamese signature under the rose.
+    let mut h = open("Hoa hồng.pdf", &art, "Trần Thị Hoa");
+    // The drawing's strokes carry the author name of the computer they were drawn on: keep the Comments panel shut.
+    let ctx = h.ctx.clone();
+    h.state_mut().set_option(&ctx, "panel", "none").unwrap();
+    h.run_steps(2);
+    assert!(h.execute("sign.fill.signature"));
+    h.run_steps(3);
+    h.get_by_label("Áp dụng").click();
+    h.run_steps(3);
+    let (pw, ph) = { let s = h.state(); let page = &s.session.get(s.views[0].id).unwrap().info.pages[0]; (page.width, page.height) };
+    let p = page_point(&h, pw * 0.72, ph * 0.45);
+    h.hover_at(p);
+    h.run_steps(1);
+    h.drag_at(p);
+    h.run_steps(1);
+    h.drop_at(p);
+    h.run_steps(3);
+    save(&mut h, &dir, "4-ky-ten");
+
+    let mut h = open("Ba trận Bạch Đằng.pdf", &text, "Nguyễn Văn An");
+    assert!(h.execute("page.organize"));
+    h.run_steps(20);
+    save(&mut h, &dir, "5-sap-xep-trang");
+
+}
