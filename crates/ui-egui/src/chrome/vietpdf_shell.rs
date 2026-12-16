@@ -1,0 +1,142 @@
+//! VietPDF's window layout, from the VietSoft design ("V-Launcher — layout desktop - VietPDF"): a
+//! navigation rail at the start (Home, Tools, Files, Ask AI; Help and Settings at the foot), a
+//! ribbon of the document's tasks with Save, and the command search in the title bar; the page
+//! controls stay in the dock's rail. On only in the desktop app (`PdfCraftApp::vietpdf_layout`),
+//! so the framework's own layout stays what its tests describe.
+
+use std::borrow::Cow;
+
+use craft::behavior::{DisplayOrder, IconId, ItemSource, SelectionChange};
+use craft::theme::variant::Variant;
+use craft::ui::bars::{Bar, BarKind};
+use craft::ui::buttons::{Button, IconButton};
+use craft::ui::contract::{CollectionEvent, Props as _, Show as _, ShowCollection as _, ShowContainer as _};
+use craft::ui::tabs::{Tab, TabKind, TabStrip};
+
+use crate::PdfCraftApp;
+
+/// Width of the navigation rail.
+pub(crate) const RAIL_WIDTH: f32 = 76.0;
+
+/// The ribbon's tasks: the label and the tool group each opens (`None`: the page alone).
+const RIBBON: [(&str, Option<&str>); 6] = [
+    ("View", None),
+    ("Annotate", Some("comment")),
+    ("Edit", Some("edit")),
+    ("Pages", Some("organize")),
+    ("Form", Some("form")),
+    ("Sign", Some("fill_sign")),
+];
+
+/// One item of the rail: its icon over its name, both clickable. Returns whether it was clicked.
+fn rail_item(ui: &mut egui::Ui, icon: &'static str, label: &'static str, selected: bool) -> bool {
+    // The design's crimson for the chosen item; the theme's text colour for the others.
+    let accent = if ui.visuals().dark_mode { egui::Color32::from_rgb(0xe2, 0x57, 0x7b) } else { egui::Color32::from_rgb(0xac, 0x25, 0x48) };
+    let muted = ui.visuals().widgets.noninteractive.fg_stroke.color;
+    ui.vertical_centered(|ui| {
+        let button = IconButton::new(IconId::new(icon)).label(label).selected(selected).show(ui).clicked();
+        let text = egui::RichText::new(label).size(12.0).color(if selected { accent } else { muted });
+        let name = ui.add(egui::Label::new(text).sense(egui::Sense::click()).selectable(false)).clicked();
+        ui.add_space(6.0);
+        button || name
+    })
+    .inner
+}
+
+/// The navigation rail.
+pub(super) fn nav_rail(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+    let home = app.active.is_none() && !app.combine_showing();
+    let tools = app.left_open();
+    ui.add_space(8.0);
+    if rail_item(ui, "home", tl!("Home"), home) {
+        app.active = None;
+        app.combine_tab.focused = false;
+    }
+    if rail_item(ui, "layout_grid", tl!("Tools"), tools) {
+        app.all_tools_full = false;
+        app.set_left_open(!tools);
+    }
+    if rail_item(ui, "folder", tl!("Files"), false) {
+        app.open_dialog();
+    }
+    if rail_item(ui, "sparkles", tl!("Ask AI"), app.ai.open) {
+        crate::workflows::ai_assistant::open(app);
+    }
+    // Help and Settings at the foot of the rail.
+    let foot = 2.0 * 66.0 + 8.0;
+    let spare = ui.available_height() - foot;
+    if spare > 0.0 {
+        ui.add_space(spare);
+    }
+    if rail_item(ui, "circle-help", tl!("Help"), false) {
+        app.execute(ui.ctx(), "help.shortcuts");
+    }
+    if rail_item(ui, "settings", tl!("Settings"), false) {
+        app.open_preferences();
+    }
+    // The rail is always there, so the command palette (Ctrl+K) is drawn from here.
+    super::mode_bar::palette(app, ui);
+}
+
+/// The ribbon's tabs, keyed by position.
+struct RibbonTabs;
+
+impl DisplayOrder<usize> for RibbonTabs {
+    fn len(&self) -> usize {
+        RIBBON.len()
+    }
+
+    fn key(&self, at: usize) -> usize {
+        at
+    }
+
+    fn index_of(&self, key: &usize) -> Option<usize> {
+        (*key < RIBBON.len()).then_some(*key)
+    }
+
+    fn text(&self, at: usize) -> Option<Cow<'_, str>> {
+        RIBBON.get(at).map(|(label, _)| Cow::Borrowed(tl!(*label)))
+    }
+}
+
+impl ItemSource<usize> for RibbonTabs {}
+
+/// The ribbon over an open document: the panel toggle and the tasks, then Print and Save.
+pub(super) fn ribbon(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+    let mut chosen = None;
+    let mut toggle_panel = false;
+    let panel_open = app.left_open();
+    let shown = app.ribbon_tab.min(RIBBON.len() - 1);
+    Bar::new(tl!("Ribbon"), BarKind::Tool)
+        .trailing(|ui, _| {
+            IconButton::command(IconId::new("printer"), "print.dialog").show(ui);
+            Button::command("file.save").label(tl!("Save")).variant(Variant::PRIMARY).icon(IconId::new("save")).show(ui);
+        })
+        .show(ui, |ui, _| {
+            if IconButton::new(IconId::new("panel-left")).label(tl!("Show or hide the side panel")).selected(panel_open).show(ui).clicked() {
+                toggle_panel = true;
+            }
+            let out = TabStrip::new(tl!("Document tasks"))
+                .kind(TabKind::Text)
+                .natural_height(true)
+                .shown(shown)
+                .show_items(ui, &RibbonTabs, &mut |key, _| Tab::new(tl!(RIBBON[*key % RIBBON.len()].0)).text_role(craft::theme::TypeRole::Label));
+            for event in out.response.events {
+                if let CollectionEvent::Selection(SelectionChange::Set(keys)) = event
+                    && let Some(&at) = keys.last()
+                {
+                    chosen = Some(at);
+                }
+            }
+        });
+    if toggle_panel {
+        app.set_left_open(!panel_open);
+    }
+    if let Some(at) = chosen.filter(|at| *at < RIBBON.len()) {
+        app.ribbon_tab = at;
+        match RIBBON[at].1 {
+            Some(group) => app.select_tool(ui.ctx(), group),
+            None => app.set_left_open(false),
+        }
+    }
+}

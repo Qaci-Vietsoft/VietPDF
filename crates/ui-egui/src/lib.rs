@@ -643,6 +643,11 @@ pub struct PdfCraftApp {
     pub js_dialog: Option<js_dialogs::JsDialog>,
     /// The AI assistant (VietPDF): its window, the key for this session and the last answer.
     pub ai: ai_assistant::AiAssistant,
+    /// VietPDF's window layout (navigation rail, ribbon, page bar); the desktop app turns it on
+    /// ([`PdfCraftApp::apply_desktop_settings`]).
+    pub vietpdf_layout: bool,
+    /// The ribbon's chosen task.
+    pub ribbon_tab: usize,
     pub a11y: a11y_ui::A11yState,
     pub(crate) tags_state: tags_ui::State,
     /// Rules skipped by hand, for the document they were skipped in.

@@ -17,8 +17,11 @@ use crate::{PdfCraftApp, side_panels};
 pub(crate) mod doc_tabs;
 mod mode_bar;
 pub(crate) mod view_rail;
+mod vietpdf_shell;
 
 pub(crate) const HOME_ICON: &str = "home";
+/// Width of VietPDF's navigation rail.
+pub(crate) const VIETPDF_RAIL_WIDTH: f32 = vietpdf_shell::RAIL_WIDTH;
 
 /// Compose the window: title bar, mode bar, view rail and the dock, whose document panel holds the
 /// pages.
@@ -29,11 +32,15 @@ pub(crate) fn shell(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     // Production's dialogs end with their buttons: no close x in the title row.
     craft::ui::dialog::set_close_button(ui.ctx(), false);
     let hidden = app.hidden_interface();
-    let modes_visible = !hidden.mode_bar(app.native_menu.is_some());
     let window_ui = !hidden.window_ui;
-    let fallback_rail = window_ui && !app.rail_controls_top && side_panels::rail_anchor(app).is_none();
+    // VietPDF's layout (the VietSoft design): the navigation rail at the start and the ribbon over a
+    // document; the menus and the mode strip give way.
+    let vietpdf = app.vietpdf_layout && window_ui;
+    let document = app.active_ids().is_some() && !app.full_screen_document();
+    let modes_visible = !hidden.mode_bar(app.native_menu.is_some()) && !vietpdf;
+    let fallback_rail = window_ui && !vietpdf && !app.rail_controls_top && side_panels::rail_anchor(app).is_none();
     // The view controls in a bar above the document (#5240): the bar is its own row, so it never covers the page.
-    let controls_bar = window_ui && app.rail_controls_top && app.active_ids().is_some() && !app.full_screen_document();
+    let controls_bar = window_ui && !vietpdf && app.rail_controls_top && document;
     let out = AppShell::new(WindowKey::main())
         .toast_alignment(egui::Align2::CENTER_BOTTOM)
         .screen_mode(Bind::given(app.screen_mode))
@@ -44,6 +51,9 @@ pub(crate) fn shell(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         .title_follows_lights(true)
         .title_bar(|ui, _, app: &mut PdfCraftApp| title_bar(app, ui))
         .top(Slot::new("modes").visible(modes_visible), |ui, _, app: &mut PdfCraftApp| mode_bar::show(app, ui))
+        .top(Slot::new("vietpdf-ribbon").visible(vietpdf && document), |ui, _, app: &mut PdfCraftApp| vietpdf_shell::ribbon(app, ui))
+        // A fixed width (the root's `rail.width`, set for this layout): the rail is laid out once a pass.
+        .start(Slot::new("vietpdf-nav").visible(vietpdf), |ui, _, app: &mut PdfCraftApp| vietpdf_shell::nav_rail(app, ui))
         .top(Slot::new("view-rail-top").visible(controls_bar), |ui, _, app: &mut PdfCraftApp| {
             // A narrow window scrolls the row sideways, so every control stays reachable.
             egui::ScrollArea::horizontal().id_salt("view-rail-top").auto_shrink([false, true]).show(ui, |ui| {
@@ -114,8 +124,14 @@ fn title_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     };
     // The button names the choice it shows; a click steps to the next one.
     let theme_label = format!("{}: {theme_label}", tl!("Display theme"));
+    let vietpdf = app.vietpdf_layout;
     let out = TitleBar::new()
         .trailing(|ui, _| {
+            // VietPDF: the command search sits in the title bar; Help and Settings are on the rail.
+            if vietpdf {
+                craft::ui::buttons::CommandSearch::new("view.palette", tl!("Find tools, commands or pages…")).show(ui);
+                return;
+            }
             IconButton::command(IconId::new("circle-help"), "help.shortcuts").show(ui);
             let theme_button = IconButton::command(IconId::new(theme_icon), ThemeChoice::NextMode.command()).label(theme_label.clone()).show(ui);
             let opener = theme_button.response().clone();

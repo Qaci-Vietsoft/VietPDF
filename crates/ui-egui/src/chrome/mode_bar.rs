@@ -97,6 +97,11 @@ pub(super) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                 }
             });
     });
+    palette(app, ui);
+}
+
+/// The command palette (Ctrl+K), while it is open.
+pub(super) fn palette(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     if app.palette_open {
         let ctx = ui.ctx().clone();
         let entries = palette_entries(app, &ctx);

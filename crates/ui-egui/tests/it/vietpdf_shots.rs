@@ -255,14 +255,19 @@ fn vietpdf_store_shots() {
             let mut app = crate::control::new_app();
             app.set_option(&egui::Context::default(), "language", "vi").unwrap();
             app.comment_prefs.author = author.into();
-            app.open_bytes(&egui::Context::default(), name, None, bytes.clone()).unwrap();
+            // The desktop app's layout (rail, ribbon, page bar), as people see it.
+            app.vietpdf_layout = true;
+            app.set_left_open(false);
+            if !name.is_empty() {
+                app.open_bytes(&egui::Context::default(), name, None, bytes.clone()).unwrap();
+            }
             app
         });
         h.run_steps(8);
         h
     };
 
-    let mut h = harness(false);
+    let mut h = open("", &Vec::new(), "Nguyễn Văn An");
     save(&mut h, &dir, "1-man-hinh-chinh");
 
     // Search without marks: "bach dang" finds "Bạch Đằng".

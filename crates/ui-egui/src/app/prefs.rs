@@ -275,6 +275,10 @@ impl PdfCraftApp {
     pub fn apply_desktop_settings(&mut self, s: &PdfCraftSettings) {
         self.session.set_javascript(false);
         self.apply_settings(s);
+        // VietPDF's layout from the VietSoft design: the rail, the ribbon and the page bar; Home opens
+        // with the tools on the rail rather than in a panel beside it.
+        self.vietpdf_layout = true;
+        self.set_left_open(false);
     }
 
     pub fn apply_settings(&mut self, s: &PdfCraftSettings) {

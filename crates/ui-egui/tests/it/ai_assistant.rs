@@ -201,3 +201,35 @@ fn the_vietpdf_theme_is_valid_and_crimson() {
     let text = include_str!("../../src/vietpdf_theme.json");
     assert!(text.contains("\"accent.solid\": \"#ac2548\""));
 }
+
+/// VietPDF's layout (the VietSoft design): the navigation rail, the ribbon over a document and Save.
+#[test]
+fn the_vietpdf_layout_has_the_rail_and_the_ribbon() {
+    let mut h = Harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = crate::control::new_app();
+        app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+        app.vietpdf_layout = true;
+        app.set_left_open(false);
+        app
+    });
+    h.run_steps(4);
+    for item in ["Trang chủ", "Công cụ", "Tệp", "Hỏi AI", "Trợ giúp", "Cài đặt"] {
+        assert!(h.query_all_by_label(item).next().is_some(), "the rail shows {item}");
+    }
+    h.query_all_by_label("Hỏi AI").next().unwrap().click();
+    h.run_steps(2);
+    assert!(h.state().ai.open, "Ask AI opens the assistant");
+    h.state_mut().ai.open = false;
+    let ctx = h.ctx.clone();
+    h.state_mut().open_bytes(&ctx, "a.pdf", None, text_pages(&["thue kho".to_owned()])).unwrap();
+    h.run_steps(4);
+    for tab in ["Xem", "Chú thích", "Chỉnh sửa", "Trang", "Biểu mẫu", "Ký"] {
+        assert!(h.query_all_by_label(tab).next().is_some(), "the ribbon shows {tab}");
+    }
+    assert!(h.query_all_by_label("Lưu").next().is_some(), "Save is on the ribbon");
+    assert!(!h.state().left_open());
+    h.query_all_by_label("Chú thích").next().unwrap().click();
+    h.run_steps(3);
+    assert!(h.state().left_open(), "a ribbon task opens its tools");
+}

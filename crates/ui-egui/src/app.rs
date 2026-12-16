@@ -469,6 +469,8 @@ impl PdfCraftApp {
             script_pending: None,
             js_dialog: None,
             ai: Default::default(),
+            vietpdf_layout: false,
+            ribbon_tab: 0,
             a11y: a11y_ui::A11yState::default(),
             tags_state: Default::default(),
             a11y_skipped: Default::default(),
@@ -637,6 +639,15 @@ impl PdfCraftApp {
             root.set_theme(theme);
         }
         root.sizes = Arc::clone(sizes);
+        // VietPDF's navigation rail: icons over their names, 76 points wide.
+        if self.vietpdf_layout {
+            static VIETPDF_SIZES: std::sync::OnceLock<Arc<craft::theme::AppSizes>> = std::sync::OnceLock::new();
+            root.sizes = Arc::clone(VIETPDF_SIZES.get_or_init(|| {
+                let mut sizes = (**sizes).clone();
+                sizes.all.insert("size.rail.width".into(), craft::theme::SizeValue::Number(crate::chrome::VIETPDF_RAIL_WIDTH));
+                Arc::new(sizes)
+            }));
+        }
         // Windows caption buttons and the free title band keep the normal arrow while remaining draggable.
         #[cfg(windows)]
         root.values.set(craft::ui::contract::MoveBandCursor::Arrow);
