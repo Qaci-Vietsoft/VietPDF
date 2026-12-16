@@ -332,7 +332,7 @@ fn vietpdf_store_shots() {
     h.get_by_label("Áp dụng").click();
     h.run_steps(3);
     let (pw, ph) = { let s = h.state(); let page = &s.session.get(s.views[0].id).unwrap().info.pages[0]; (page.width, page.height) };
-    let p = page_point(&h, pw * 0.72, ph * 0.45);
+    let p = page_point(&h, pw * 0.72, ph * 0.62);
     h.hover_at(p);
     h.run_steps(1);
     h.drag_at(p);
