@@ -234,7 +234,7 @@ fn vietpdf_shots() {
     save(&mut h, &dir, "16-luu");
 }
 
-/// Store screenshots (V-Launcher banner) from the user's own files, which stay out of the repo:
+/// Store screenshots (VietLauncher banner) from the user's own files, which stay out of the repo:
 /// `VIETPDF_STORE_SHOTS=<folder> VIETPDF_SHOT_TEXT=<a Vietnamese PDF> VIETPDF_SHOT_ART=<a drawing PDF>`.
 /// The AI answer comes from a mock service at 127.0.0.1, written from the page it cites.
 #[test]
@@ -301,6 +301,7 @@ fn vietpdf_store_shots() {
     });
     let mut h = open("Ba trận Bạch Đằng.pdf", &text, "Nguyễn Văn An");
     h.state_mut().ai.base_url = Some(base);
+    h.state_mut().ai.provider = Some(pdfcraft_ai::Provider::Claude);
     h.state_mut().ai.api_key = "sk-ant-api03-xxxxxxxxxxxxxxxx".into();
     h.state_mut().ai.question = "Chiến thắng Bạch Đằng năm 938 do ai chỉ huy và có ý nghĩa gì?".into();
     let ctx = h.ctx.clone();

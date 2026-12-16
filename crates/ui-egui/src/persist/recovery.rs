@@ -53,7 +53,7 @@ pub(crate) fn prepare_platform_recovery_dir() -> Option<PathBuf> {
     if let Some(root) = crate::settings::nightly_profile_root() {
         return Some(root.join("autosave"));
     }
-    // Opened by V-Launcher: recovery stays in the app's own data folder with its settings.
+    // Opened by VietLauncher: recovery stays in the app's own data folder with its settings.
     if let Some(dir) = crate::settings::launcher_data_dir() {
         let dir = dir.join("Recovery");
         return std::fs::create_dir_all(&dir).ok().map(|()| dir);
@@ -74,6 +74,10 @@ pub(crate) fn prepare_platform_recovery_dir() -> Option<PathBuf> {
 pub fn default_dictionary_dir() -> Option<PathBuf> {
     if let Some(root) = crate::settings::nightly_profile_root() {
         return Some(root.join("dictionary"));
+    }
+    // Opened by VietLauncher: the dictionary stays in the app's own data folder, which uninstalling removes.
+    if let Some(dir) = crate::settings::launcher_data_dir() {
+        return Some(dir.join("Dictionary"));
     }
     if let Some(dir) = crate::settings::portable_dir() {
         return Some(dir.join("Dictionary"));

@@ -12,7 +12,7 @@ use craft::ui::buttons::Button;
 use craft::ui::contract::Gap;
 use craft::ui::contract::{ActivateOn, CollectionEvent, Pad, Props as _, Show as _, ShowCollection as _, ShowContainer as _};
 use craft::ui::display::Text;
-use craft::ui::layout_components::Stack;
+use craft::ui::layout_components::{Row, Stack};
 use craft::ui::notices::Notice;
 use craft::ui::runtime::env::Env;
 use craft::ui::sections::{HeaderStrength, Section};
@@ -25,12 +25,29 @@ use crate::{PdfCraftApp, panels::human_size};
 
 pub mod folders_ui;
 
-const RECOMMENDED: [&str; 5] = ["organize", "comment", "form", "edit", "protect"];
+/// VietPDF's Home tools (the VietSoft design's "VietPDF — Trang chủ"): the group, its name on Home and
+/// one line on what it does.
+const RECOMMENDED: [(&str, &str, &str); 8] = [
+    ("edit", "Edit PDF", "Edit text, images, links"),
+    ("fill_sign", "Fill & sign", "Sign by hand or with a certificate"),
+    ("organize", "Organize pages", "Rotate, delete, reorder"),
+    ("combine", "Combine files", "Merge several PDFs into one"),
+    ("export", "Convert", "To Word, Excel, images"),
+    ("scan", "Scan & OCR", "Recognize text in scanned images"),
+    ("compress", "Compress PDF", "Make the file smaller"),
+    ("protect", "Protect", "Password, remove sensitive content"),
+];
+
+/// The Home name and line of tool group `id`.
+fn home_text(id: &str) -> Option<(&'static str, &'static str)> {
+    RECOMMENDED.iter().find(|(g, _, _)| *g == id).map(|&(_, name, line)| (name, line))
+}
 
 /// What a section of the page asked for; the page runs it once the screen has been shown.
 enum Asked {
     Select(&'static str),
     Open,
+    New,
     Unpin(&'static str),
     PinTools,
 }
@@ -44,11 +61,15 @@ fn recommended_grid(ui: &mut egui::Ui, groups: &[&'static ToolGroup], asked: &Re
         .caption(CaptionPlace::None)
         .aspect(2.0)
         .zoom(GridZoom::Fixed(1.05))
-        .show_items(ui, &Tools(groups.len() + 1), &mut |key, _| {
+        .show_items(ui, &Tools(groups.len()), &mut |key, _| {
             if let Some(g) = groups.get(*key) {
-                let description =
-                    g.sections.first().map(|s| s.items.iter().take(3).map(|i| tl!(i.label)).collect::<Vec<_>>().join(" · ")).unwrap_or_default();
-                tool_tile(g, false).accessible_name(tl!(g.label).to_string()).detail(description).summary_action(tl!("Use now").to_string())
+                let (name, line) = home_text(g.id).unwrap_or((g.label, ""));
+                let hue = DataColor::new(egui::Color32::from_rgb(g.hue[0], g.hue[1], g.hue[2]));
+                Tile::new(tl!(name).to_string())
+                    .icon(IconId::new(g.icon))
+                    .hue(hue)
+                    .accessible_name(tl!(g.label).to_string())
+                    .detail(tl!(line).to_string())
             } else {
                 Tile::new(tl!("Open file").to_string()).icon(IconId::new("folder_open")).summary_action("")
             }
@@ -137,7 +158,8 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     let pinned_folders = app.pinned_folders(&Env::of(ui));
 
     let pinned_tools: Vec<&'static ToolGroup> = app.pinned_tools.iter().filter_map(|id| catalog::group(id)).collect();
-    let recommended: Vec<&'static ToolGroup> = RECOMMENDED.iter().filter(|id| !app.is_tool_pinned(id)).filter_map(|id| catalog::group(id)).collect();
+    let recommended: Vec<&'static ToolGroup> =
+        RECOMMENDED.iter().map(|(id, _, _)| *id).filter(|id| !app.is_tool_pinned(id)).filter_map(catalog::group).collect();
     let asked = RefCell::new(Vec::new());
 
     // PLAN: assumed fields `recent_view: RecentView` and `recent_sort: RecentSort` on PdfCraftApp (pdf-hub-w1).
@@ -154,10 +176,35 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         .pinned_title(tl!("Folders").to_string())
         .drop_hint(tl!("Files you open in PdfCraft appear here. Drop a PDF anywhere to open it.").to_string())
         .section(StartPlace::BeforeRecent, |ui, _| {
-            let _ = Text::new(tl!("Welcome to PdfCraft").to_string()).role(TypeRole::Display).show(ui);
-            let _ = Text::new(tl!("An open-source PDF workbench — local, private, and scriptable.").to_string()).show(ui);
-            Stack::new().label(tl!("Recommended tools")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Regular).show(ui, |ui, _| {
-                let _ = Text::new(tl!("Recommended tools").to_string()).role(TypeRole::Heading).show(ui);
+            let _ = Text::new(tl!("What would you like to do with a PDF today?").to_string()).role(TypeRole::Display).show(ui);
+            let _ = Text::new(
+                tl!("Everything runs on this computer. VietPDF needs no account and sends your files nowhere unless you ask the AI assistant.")
+                    .to_string(),
+            )
+            .show(ui);
+            let _ = Notice::new(Tone::Good, tl!("Offline · private").to_string()).show(ui);
+            // The drop zone: a PDF dropped anywhere opens; these two start without one.
+            Stack::new().label(tl!("Drop a PDF here")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Regular).show(ui, |ui, _| {
+                let _ = Text::new(tl!("Drop a PDF here").to_string()).role(TypeRole::Heading).show(ui);
+                let _ = Text::new(tl!("or open one from this computer, or make a new PDF from images and text").to_string()).show(ui);
+                Row::new().show(ui, |ui, _| {
+                    if Button::new(tl!("New PDF").to_string()).id_salt("home-new-pdf").icon(IconId::new("plus")).show(ui).clicks > 0 {
+                        asked.borrow_mut().push(Asked::New);
+                    }
+                    if Button::new(tl!("Open file").to_string())
+                        .id_salt("home-open-file")
+                        .variant(Variant::PRIMARY)
+                        .icon(IconId::new("folder_open"))
+                        .show(ui)
+                        .clicks
+                        > 0
+                    {
+                        asked.borrow_mut().push(Asked::Open);
+                    }
+                });
+            });
+            Stack::new().label(tl!("Recommended tools")).fill_width().show(ui, |ui, _| {
+                let _ = Text::new(tl!("Tools").to_string()).role(TypeRole::Heading).show(ui);
                 recommended_grid(ui, &recommended, &asked);
             });
             // The heading is the page's, with "Pin a tool…" at its end, as the framework's own sections show theirs.
@@ -185,12 +232,7 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                     }
                 });
         })
-        .section(StartPlace::AfterSections, |ui, _| {
-            let _ = Text::new(tl!("Privacy").to_uppercase()).role(TypeRole::Label).show(ui);
-            let _ =
-                Text::new(tl!("PdfCraft works offline. No telemetry, no account, and no cloud processing unless you add a provider.").to_string())
-                    .show(ui);
-        });
+        ;
     #[cfg(not(target_arch = "wasm32"))]
     {
         screen = screen.pinned(&pinned_folders);
@@ -223,6 +265,9 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         match ask {
             Asked::Select(id) => app.select_tool(ui.ctx(), id),
             Asked::Open => app.open_dialog(),
+            Asked::New => {
+                app.execute(ui.ctx(), "create.file");
+            }
             Asked::Unpin(id) => app.unpin_tool(id),
             // PLAN: assumed `PdfCraftApp::open_pin_tools(&mut self)` (pdf-dialogs-w9).
             Asked::PinTools => app.open_pin_tools(),

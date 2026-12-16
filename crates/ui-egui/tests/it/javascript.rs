@@ -367,7 +367,7 @@ fn native_script_prompts_show_an_app_owned_caption() {
         wait_for(&mut h, body);
         assert!(h.query_by_role_and_label(egui::accesskit::Role::Dialog, "This document's script is asking").is_some(), "{script}");
         assert_eq!(
-            h.query_by_label("This request comes from the document, not PdfCraft. Only enter a password if you trust this document.").is_some(),
+            h.query_by_label("This request comes from the document, not VietPDF. Only enter a password if you trust this document.").is_some(),
             script.contains("bPassword:true"),
             "{script}"
         );
@@ -759,4 +759,19 @@ fn a_file_with_scripts_opens_without_running_them_and_warns_in_vietnamese() {
             }
         }
     }
+}
+
+/// add-forms-security 5.1 (VietPDF, owner's review 14/12): the desktop start turns JavaScript off
+/// with no saved choice, and keeps the user's saved choice either way.
+#[test]
+fn the_desktop_start_turns_javascript_off_unless_the_user_turned_it_on() {
+    let mut app = crate::control::new_app();
+    assert!(app.session.javascript(), "the test app starts with it on, so the start below is what turns it off");
+    app.apply_desktop_settings(&pdfcraft_ui_egui::settings::PdfCraftSettings::default());
+    assert!(!app.session.javascript(), "a first start: off");
+    let mut on = pdfcraft_ui_egui::settings::PdfCraftSettings::default();
+    on.signature.javascript = Some(true);
+    let mut app = crate::control::new_app();
+    app.apply_desktop_settings(&on);
+    assert!(app.session.javascript(), "the user's saved choice wins");
 }

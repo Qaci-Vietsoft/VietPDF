@@ -269,6 +269,14 @@ impl PdfCraftApp {
 
     /// Applies settings the store or an import produced. A value that is absent keeps what the app
     /// has; a value out of range is clamped or refused as the dialogs would.
+    /// VietPDF: the desktop app's start. JavaScript and XFA scripts start off, so a document from an
+    /// unknown source runs none of its scripts until the user turns them on in Preferences; a saved
+    /// choice replaces it. `apps/pdfcraft` calls this with the saved settings.
+    pub fn apply_desktop_settings(&mut self, s: &PdfCraftSettings) {
+        self.session.set_javascript(false);
+        self.apply_settings(s);
+    }
+
     pub fn apply_settings(&mut self, s: &PdfCraftSettings) {
         self.apply_hotbar(&s.hotbar);
         self.apply_dock(&s.dock);

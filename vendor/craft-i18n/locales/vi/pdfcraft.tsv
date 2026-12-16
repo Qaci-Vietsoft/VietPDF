@@ -3944,7 +3944,7 @@ document scrollbar width	Wide	Rộng
 	Adds invisible text over each word and reduces scan images above the Downsample to resolution to it, for a smaller file	Thêm lớp chữ ẩn lên từng từ và giảm ảnh quét có độ phân giải cao hơn mức "Giảm độ phân giải xuống" về đúng mức đó, cho tệp nhỏ hơn
 	Adobe Acrobat Standard	Adobe Acrobat Standard
 	Advanced unit formats	Định dạng đơn vị nâng cao
-	Agents use PdfCraft without a window. The V-Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Agent dùng VietPDF không cần cửa sổ. Công tắc Cài đặt › AI agents của V-Launcher cho phép agent vào cửa sổ đang mở khi cờ AI-MCP của bộ ứng dụng được bật.
+	Agents use PdfCraft without a window. The VietLauncher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Agent dùng VietPDF không cần cửa sổ. Công tắc Cài đặt › AI agents của VietLauncher cho phép agent vào cửa sổ đang mở khi cờ AI-MCP của bộ ứng dụng được bật.
 	Align bottom	Căn dưới
 	Align middle	Căn giữa theo chiều dọc
 	Align top	Căn trên
@@ -4882,3 +4882,24 @@ document scrollbar width	Wide	Rộng
 	The assistant stopped before answering.	Trợ lý đã dừng trước khi trả lời.
 	The AI assistant isn't available in the web version yet.	Trợ lý AI chưa có trên bản web.
 	Your key stays on this computer for this session only. Asking sends the question and at most 5 pages of this document to the service you chose.	Khóa API chỉ được giữ trên máy này trong phiên làm việc hiện tại. Khi hỏi, VietPDF gửi câu hỏi và tối đa 5 trang của tài liệu này tới dịch vụ bạn chọn.
+	Open-source licenses	Giấy phép mã nguồn mở
+	A Vietnamese PDF viewer and editor from VietSoft. MIT OR Apache-2.0.	Trình xem và chỉnh sửa PDF tiếng Việt của VietSoft. MIT OR Apache-2.0.
+	No key needed: VietSoft AI uses your VietSoft account when VietLauncher opens VietPDF. Asking sends the question and at most 5 pages of this document to the AI your account chose (VietSoft's server or this computer).	Không cần khóa API: VietSoft AI dùng tài khoản VietSoft của bạn khi mở VietPDF từ VietLauncher. Khi hỏi, VietPDF gửi câu hỏi và tối đa 5 trang của tài liệu này tới AI mà tài khoản của bạn đã chọn (máy chủ VietSoft hoặc máy này).
+	What would you like to do with a PDF today?	Bạn muốn làm gì với PDF hôm nay?
+	Everything runs on this computer. VietPDF needs no account and sends your files nowhere unless you ask the AI assistant.	Mọi thao tác chạy ngay trên máy này. VietPDF không cần tài khoản và không gửi tệp đi đâu, trừ khi bạn hỏi Trợ lý AI.
+	Offline · private	Ngoại tuyến · riêng tư
+	Drop a PDF here	Thả tệp PDF vào đây
+	or open one from this computer, or make a new PDF from images and text	hoặc mở từ máy, tạo PDF mới từ ảnh và văn bản
+	New PDF	Tạo PDF mới
+	Edit PDF	Chỉnh sửa PDF
+	Edit text, images, links	Sửa chữ, ảnh, liên kết
+	Fill & sign	Điền & ký
+	Sign by hand or with a certificate	Chữ ký tay hoặc chứng chỉ số
+	Rotate, delete, reorder	Xoay, xóa, đổi thứ tự
+	Merge several PDFs into one	Gộp nhiều PDF thành một
+	To Word, Excel, images	Sang Word, Excel, ảnh
+	Recognize text in scanned images	Nhận dạng chữ từ ảnh quét
+	Compress PDF	Nén PDF
+	Make the file smaller	Giảm dung lượng tệp
+	Password, remove sensitive content	Mật khẩu, xóa nội dung nhạy cảm
+	Asking about {name}	Hỏi về {name}

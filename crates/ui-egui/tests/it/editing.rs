@@ -4101,7 +4101,9 @@ fn a_paragraph_editor_opens_at_full_opacity() {
     h.drag_at(top.center());
     h.run_steps(1);
     h.drop_at(top.center());
-    let theme = craft::theme::builtins().iter().find(|theme| theme.id.as_str() == "craft.graphite").unwrap();
+    // VietPDF's own theme (crimson accent), the one the app draws with.
+    let file = craft::theme::format::parse(include_bytes!("../../src/vietpdf_theme.json")).unwrap();
+    let theme = &file.theme;
     let appearance = craft::theme::Appearance {
         mode: craft::theme::Mode::Light,
         contrast: craft::theme::Contrast::Standard,

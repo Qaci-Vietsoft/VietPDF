@@ -18,3 +18,6 @@ unicode-normalization = "0.1"
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # The HTTP client the updater (craft-update) already brings; nothing here runs unless the user asks.
 ureq = "3.5"
+# VietSoft AI: the V-Eco SDK (sign-in through VietLauncher's launch code, `fsdk::ai`), pinned to V-Eco main.
+fsdk = { git = "https://github.com/thanhlnt3/f-ecosystem-software", rev = "db1e0fa4965748c047d3db8e3824100a08e94516" }
+tokio = { version = "1", default-features = false, features = ["rt", "sync"] }

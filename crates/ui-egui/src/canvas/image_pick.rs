@@ -330,7 +330,7 @@ pub(crate) fn show_picked(ui: &mut egui::Ui, body: &PageBody<'_>, session: &Page
 pub(crate) fn safe_name(s: &str) -> String {
     let cleaned: String = s.chars().map(|c| if c.is_control() || r#"/\:*?"<>|"#.contains(c) { '_' } else { c }).take(80).collect();
     let cleaned = cleaned.trim().trim_matches('.').to_string();
-    if cleaned.is_empty() { "PdfCraft".into() } else { cleaned }
+    if cleaned.is_empty() { "VietPDF".into() } else { cleaned }
 }
 
 /// The per-user folder that holds the file of the last Copy Image in Original Format: `Clipboard`
@@ -342,6 +342,10 @@ pub(crate) fn safe_name(s: &str) -> String {
 #[cfg(not(target_arch = "wasm32"))]
 fn clipboard_dir() -> Option<std::path::PathBuf> {
     use std::path::PathBuf;
+    // Opened by VietLauncher: the clipboard cache stays in the app's own data folder.
+    if let Some(dir) = crate::settings::launcher_data_dir() {
+        return Some(dir.join("Clipboard"));
+    }
     if let Some(dir) = crate::settings::portable_dir() {
         return Some(dir.join("Clipboard"));
     }
@@ -479,7 +483,7 @@ mod tests {
     #[test]
     fn file_names_are_safe() {
         assert_eq!(safe_name("a/b:c"), "a_b_c");
-        assert_eq!(safe_name("  ..  "), "PdfCraft");
+        assert_eq!(safe_name("  ..  "), "VietPDF");
         assert_eq!(safe_name("Relazione 2026"), "Relazione 2026");
     }
 

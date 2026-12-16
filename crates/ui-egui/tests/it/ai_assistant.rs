@@ -95,6 +95,7 @@ fn the_assistant_answers_in_vietnamese_from_the_pages_it_sent_and_a_citation_goe
         app.set_option(&egui::Context::default(), "language", "vi").unwrap();
         app.open_bytes(&egui::Context::default(), "Hợp đồng thuê kho.pdf", None, text_pages(&pages)).unwrap();
         app.ai.base_url = Some(base.clone());
+        app.ai.provider = Some(pdfcraft_ai::Provider::Claude);
         app
     });
     h.run_steps(4);
@@ -133,6 +134,7 @@ fn nothing_is_sent_without_a_key_and_the_key_is_not_saved() {
         app.open_bytes(&egui::Context::default(), "a.pdf", None, text_pages(&["thue kho".to_owned()])).unwrap();
         // Nothing listens here: a request would be a connection error, not this one.
         app.ai.base_url = Some("http://127.0.0.1:9".into());
+        app.ai.provider = Some(pdfcraft_ai::Provider::Claude);
         app
     });
     h.run_steps(4);
@@ -148,4 +150,54 @@ fn nothing_is_sent_without_a_key_and_the_key_is_not_saved() {
     h.state_mut().ai.api_key = "sk-ant-bi-mat".into();
     let saved = format!("{:?}", h.state().settings_snapshot());
     assert!(!saved.contains("bi-mat"), "the key is not in the settings");
+}
+
+/// VietPDF: the upstream name is rewritten in what every language shows, English included.
+#[test]
+fn the_interface_never_says_pdfcraft() {
+    use pdfcraft_ui_egui::i18n::{Lang, rebrand, tr};
+    assert_eq!(rebrand("About PdfCraft"), "About VietPDF");
+    assert_eq!(rebrand("PDF"), "PDF");
+    assert!(std::ptr::eq(rebrand("Reinstall PdfCraft."), rebrand("Reinstall PdfCraft.")), "kept once");
+    for lang in [Lang::EN, Lang::from_code("vi").unwrap(), Lang::from_code("de").unwrap(), Lang::from_code("ja").unwrap()] {
+        let about = tr(lang, "About PdfCraft");
+        assert!(!about.contains("PdfCraft") && about.contains("VietPDF"), "{lang:?}: {about}");
+    }
+}
+
+/// VietSoft AI is the default: no key field, and outside VietLauncher it says how to use it.
+#[test]
+fn vietsoft_ai_is_the_default_and_needs_no_key() {
+    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = crate::control::new_app();
+        app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+        app.open_bytes(&egui::Context::default(), "a.pdf", None, text_pages(&["thue kho".to_owned()])).unwrap();
+        app
+    });
+    h.run_steps(4);
+    let ctx = h.ctx.clone();
+    h.state_mut().run_command(&ctx, "tools.ai_assistant");
+    h.state_mut().ai.question = "thuê kho".into();
+    h.run_steps(2);
+    assert!(h.query_by_label("Khóa API").is_none(), "no key to type");
+    h.get_by_label_contains("Không cần khóa API");
+    if pdfcraft_ai::vietsoft::available() {
+        return; // This machine runs the test from VietLauncher: the message below is not shown.
+    }
+    h.get_by_label("Hỏi").click();
+    h.run_steps(1);
+    until(&mut h, "the answer", |h| h.state().ai.answer.is_some());
+    h.run_steps(2);
+    h.get_by_label_contains("hãy mở VietPDF từ VietLauncher");
+}
+
+/// VietPDF's theme (the design system's crimson #AC2548) parses, so the app never falls back to
+/// the framework's blue.
+#[test]
+fn the_vietpdf_theme_is_valid_and_crimson() {
+    let file = craft::theme::format::parse(include_bytes!("../../src/vietpdf_theme.json")).expect("the theme file is valid");
+    assert_eq!(file.theme.id.as_str(), "vietpdf.crimson");
+    let text = include_str!("../../src/vietpdf_theme.json");
+    assert!(text.contains("\"accent.solid\": \"#ac2548\""));
 }

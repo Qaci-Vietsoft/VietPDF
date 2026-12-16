@@ -293,7 +293,7 @@ pub fn nightly_profile_root() -> Option<&'static std::path::Path> {
     }
 }
 
-/// VietPDF: the data folder V-Launcher gives the app it opens (`FECO_APP_DATA_DIR`, kept across
+/// VietPDF: the data folder VietLauncher gives the app it opens (`FECO_APP_DATA_DIR`, kept across
 /// updates), when it names an absolute path. Settings and recovery then live there instead of the
 /// platform folder. `None` when the app was started some other way.
 pub fn launcher_data_dir() -> Option<PathBuf> {
@@ -809,7 +809,7 @@ fn session_text(value: &Value) -> Option<String> {
 mod launcher_data_dir_tests {
     use super::launcher_data_dir_from;
 
-    /// Only an absolute path names V-Launcher's data folder; an empty or relative value is ignored.
+    /// Only an absolute path names VietLauncher's data folder; an empty or relative value is ignored.
     #[test]
     fn only_an_absolute_feco_app_data_dir_is_used() {
         let absolute = std::env::temp_dir().join("VietPDF data");

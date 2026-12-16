@@ -12,6 +12,8 @@ pub const APP_PAGE: &str = GITHUB;
 pub const GITHUB: &str = "https://github.com/Qaci-Vietsoft/VietPDF";
 /// The project VietPDF is based on (MIT OR Apache-2.0).
 pub const UPSTREAM: &str = "https://github.com/storytold/pdfcraft";
+/// VietPDF: the licences the app ships under (MIT OR Apache-2.0, with the NOTICE of the code it builds on).
+pub const LICENSES: &str = "https://github.com/Qaci-Vietsoft/VietPDF/blob/mvp-wave1/NOTICE";
 
 /// A link and the registry command that opens it.
 #[derive(Clone, Copy, Debug)]
@@ -26,7 +28,7 @@ pub struct Link {
 /// In the order they are shown.
 pub const LINKS: &[Link] = &[
     Link { command: "help.github", label: "VietPDF on GitHub", url: GITHUB, icon: "code-xml" },
-    Link { command: "help.app_page", label: "Based on pdfcraft", url: UPSTREAM, icon: "open" },
+    Link { command: "help.app_page", label: "Open-source licenses", url: LICENSES, icon: "open" },
 ];
 
 pub fn for_command(id: &str) -> Option<&'static Link> {

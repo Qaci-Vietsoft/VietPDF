@@ -21,7 +21,7 @@ const COPY_LINK: &str = "pdfcraft:copy-version-info";
 fn info(version: Option<&str>) -> AboutInfo {
     let info = AboutInfo::new(
         "VietPDF",
-        tl!("A Vietnamese PDF viewer and editor from VietSoft, based on pdfcraft. MIT OR Apache-2.0."),
+        tl!("A Vietnamese PDF viewer and editor from VietSoft. MIT OR Apache-2.0."),
         pdfcraft_engine::build_info::version_reported(version),
     )
     .mark(AboutImage::svg("VietPDF", MARK))
@@ -114,7 +114,7 @@ mod tests {
             app.drain_text_copies(&egui::Context::default());
             let writes = recorded.lock().unwrap();
             assert_eq!(writes.len(), 1);
-            assert!(std::str::from_utf8(&writes[0]).unwrap().starts_with("PdfCraft "));
+            assert!(std::str::from_utf8(&writes[0]).unwrap().starts_with("VietPDF "));
         }
     }
 }

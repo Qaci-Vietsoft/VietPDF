@@ -266,7 +266,7 @@ fn saving_at_the_restart_question_writes_the_file_and_quits() {
 
 /// VietPDF: the app built without an update source (as the desktop app is) never offers a
 /// PdfCraft release, even with the check at start turned on by settings an older PdfCraft saved:
-/// V-Launcher installs and updates VietPDF.
+/// VietLauncher installs and updates VietPDF.
 #[test]
 fn vietpdf_never_offers_a_pdfcraft_release() {
     let mut h = Harness::builder().with_size(egui::vec2(1200.0, 800.0)).build_eframe(|cc| {

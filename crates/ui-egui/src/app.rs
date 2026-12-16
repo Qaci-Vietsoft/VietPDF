@@ -68,7 +68,7 @@ pub struct AppServices {
 
 impl AppServices {
     /// `wake` asks for a frame; `recovery_dir` is where autosaves go (`None`: autosave off);
-    /// `update_source` answers the update check (`None`: nothing is ever offered, as V-Launcher updates VietPDF); `intake`
+    /// `update_source` answers the update check (`None`: nothing is ever offered, as VietLauncher updates VietPDF); `intake`
     /// holds the files to open; `watch` reports changes to open documents' files.
     pub fn new(
         wake: Wake,
@@ -83,7 +83,7 @@ impl AppServices {
             let updater = craft::update::updater::Updater::new(&UPDATE_APP, pdfcraft_engine::build_info::version().to_string());
             match update_source {
                 Some(source) => updater.with_source(source),
-                // VietPDF is installed and updated by V-Launcher: it never asks PdfCraft's
+                // VietPDF is installed and updated by VietLauncher: it never asks PdfCraft's
                 // release feed, so a check (at start or from Help) finds nothing to download.
                 None => updater.with_source(std::sync::Arc::new(|| Ok(None))),
             }
@@ -150,7 +150,7 @@ impl PdfCraftApp {
         let mark = if dirty { " •" } else { "" };
         let titled = |name: Option<String>| {
             name.or_else(|| self.combine_showing().then(|| tl!("Combine files").to_owned()))
-                .map_or_else(|| "PdfCraft".to_owned(), |name| format!("{name}{mark} — PdfCraft"))
+                .map_or_else(|| "VietPDF".to_owned(), |name| format!("{name}{mark} — VietPDF"))
         };
         let title = titled(front.and_then(|i| crate::canvas::tab_label(self, i)));
         // The web page's title is what an embedding host reads to tell which file opened, so it
@@ -385,7 +385,7 @@ impl PdfCraftApp {
             last_session: Default::default(),
             session_keeper: Default::default(),
             reload_changed_files: true,
-            // VietPDF runs offline: V-Launcher installs updates, so nothing is asked at start.
+            // VietPDF runs offline: VietLauncher installs updates, so nothing is asked at start.
             update_check_at_start: false,
             at_exit: None,
             #[cfg(target_os = "windows")]
@@ -627,7 +627,13 @@ impl PdfCraftApp {
             .scale(Scale::new(crate::ui_scale::zoom(self.ui_scale, system, native)))
             // Wheel notches scale through the canvas's wheel line; touchpad points through this gain (#1904).
             .wheel_speed(WheelSpeed::new(1.0, self.scroll_speed.touchpad_gain()));
-        if let Ok(theme) = craft::theme::ThemeId::parse("craft.graphite") {
+        // VietPDF: graphite with the VietPDF crimson (#AC2548) of the VietSoft design system as its accent.
+        static VIETPDF_THEME: std::sync::LazyLock<Option<Arc<craft::theme::ThemeDef>>> = std::sync::LazyLock::new(|| {
+            craft::theme::format::parse(include_bytes!("vietpdf_theme.json")).ok().map(|file| Arc::new(file.theme))
+        });
+        if let Some(theme) = VIETPDF_THEME.as_ref() {
+            root = root.library_theme(Arc::clone(theme));
+        } else if let Ok(theme) = craft::theme::ThemeId::parse("craft.graphite") {
             root.set_theme(theme);
         }
         root.sizes = Arc::clone(sizes);
@@ -696,7 +702,9 @@ impl PdfCraftApp {
 
     /// Show `msg` as a notice.
     pub fn notify(&mut self, msg: impl Into<String>) {
-        self.posted_notices.push(craft::ui::notices::PostedNotice::new(msg));
+        // VietPDF: notices built with format! from English text say the app's own name too.
+        let msg: String = msg.into();
+        self.posted_notices.push(craft::ui::notices::PostedNotice::new(msg.replace("PdfCraft", "VietPDF")));
     }
 
     /// Notify with a static message in the UI language.

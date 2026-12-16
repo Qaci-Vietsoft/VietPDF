@@ -19,19 +19,31 @@ pub const MAX_PAGES: usize = 5;
 /// Characters of one page sent, at most; the rest of a very long page is left out.
 pub const MAX_PAGE_CHARS: usize = 6000;
 
-/// The AI services a key can be entered for.
+#[cfg(not(target_arch = "wasm32"))]
+pub mod vietsoft;
+
+/// The AI services the assistant can ask: VietSoft AI through the user's VietSoft account, or a
+/// service the user enters their own key for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Provider {
+    /// The platform's AI (`fsdk::ai`): signed in through VietLauncher, no key.
+    VietSoft,
     Claude,
     OpenAi,
     Gemini,
 }
 
 impl Provider {
-    pub const ALL: [Provider; 3] = [Provider::Claude, Provider::OpenAi, Provider::Gemini];
+    pub const ALL: [Provider; 4] = [Provider::VietSoft, Provider::Claude, Provider::OpenAi, Provider::Gemini];
+
+    /// Whether the user enters an API key for it (every service but VietSoft AI).
+    pub fn needs_key(self) -> bool {
+        self != Provider::VietSoft
+    }
 
     pub fn label(self) -> &'static str {
         match self {
+            Provider::VietSoft => "VietSoft AI",
             Provider::Claude => "Claude (Anthropic)",
             Provider::OpenAi => "OpenAI",
             Provider::Gemini => "Gemini (Google)",
@@ -41,6 +53,7 @@ impl Provider {
     /// The model used when none is entered.
     pub fn default_model(self) -> &'static str {
         match self {
+            Provider::VietSoft => "",
             Provider::Claude => "claude-sonnet-5-5",
             Provider::OpenAi => "gpt-5-mini",
             Provider::Gemini => "gemini-2.5-flash",
@@ -49,6 +62,7 @@ impl Provider {
 
     fn default_base(self) -> &'static str {
         match self {
+            Provider::VietSoft => "",
             Provider::Claude => "https://api.anthropic.com",
             Provider::OpenAi => "https://api.openai.com",
             Provider::Gemini => "https://generativelanguage.googleapis.com",
@@ -107,6 +121,8 @@ pub enum Error {
     Network { provider: &'static str, message: String },
     #[error("{0} trả về nội dung không đọc được.")]
     BadReply(&'static str),
+    #[error("VietSoft AI dùng tài khoản VietSoft: hãy mở VietPDF từ VietLauncher (đã đăng nhập), hoặc chọn dịch vụ khác và nhập khóa API.")]
+    NotLaunched,
 }
 
 /// A request to send: where, with which headers and what body.
@@ -137,7 +153,7 @@ pub fn build_request(config: &Config, user: &str) -> Request {
                 "messages": [{ "role": "user", "content": user }],
             }),
         },
-        Provider::OpenAi => Request {
+        Provider::VietSoft | Provider::OpenAi => Request {
             url: format!("{base}/v1/chat/completions"),
             headers: vec![("authorization", format!("Bearer {}", config.api_key))],
             body: json!({
@@ -172,7 +188,7 @@ pub fn parse_reply(provider: Provider, reply: &Value) -> Result<String, Error> {
     };
     let text = match provider {
         Provider::Claude => texts(reply["content"].as_array(), Some("text")),
-        Provider::OpenAi => reply["choices"][0]["message"]["content"].as_str().unwrap_or_default().to_owned(),
+        Provider::VietSoft | Provider::OpenAi => reply["choices"][0]["message"]["content"].as_str().unwrap_or_default().to_owned(),
         Provider::Gemini => texts(reply["candidates"][0]["content"]["parts"].as_array(), None),
     };
     if text.trim().is_empty() { Err(Error::BadReply(provider.label())) } else { Ok(text.trim().to_owned()) }
@@ -273,7 +289,7 @@ pub struct Answer {
 
 /// What [`ask`] would send for `question`: the pages chosen and the request. No network.
 pub fn prepare(config: &Config, pages: &[String], question: &str) -> Result<(Vec<usize>, Request), Error> {
-    if config.api_key.trim().is_empty() {
+    if config.provider.needs_key() && config.api_key.trim().is_empty() {
         return Err(Error::NoKey(config.provider.label()));
     }
     if question.trim().is_empty() {
@@ -296,11 +312,23 @@ pub fn prepare(config: &Config, pages: &[String], question: &str) -> Result<(Vec
 /// the service answers; run it off the UI thread.
 pub fn ask(config: &Config, pages: &[String], question: &str) -> Result<Answer, Error> {
     let (chosen, request) = prepare(config, pages, question)?;
-    let reply = send(config.provider, &request)?;
-    let text = parse_reply(config.provider, &reply)?;
+    let text = if config.provider == Provider::VietSoft { vietsoft_chat(&request.body["messages"])? } else {
+        let reply = send(config.provider, &request)?;
+        parse_reply(config.provider, &reply)?
+    };
     let sent: Vec<u32> = chosen.iter().map(|&p| p as u32 + 1).collect();
     let cited = citations(&text).into_iter().filter(|n| sent.contains(n)).collect();
     Ok(Answer { text, cited, sent })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn vietsoft_chat(messages: &Value) -> Result<String, Error> {
+    vietsoft::chat(messages).map(|t| t.trim().to_owned())
+}
+
+#[cfg(target_arch = "wasm32")]
+fn vietsoft_chat(_messages: &Value) -> Result<String, Error> {
+    Err(Error::NotLaunched)
 }
 
 #[cfg(target_arch = "wasm32")]

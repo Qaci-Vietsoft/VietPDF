@@ -174,7 +174,7 @@ mod native {
     }
 
     /// `app`'s usual install locations, given a way to read environment variables: the VietSoft
-    /// folder V-Launcher installs into.
+    /// folder VietLauncher installs into.
     #[cfg(windows)]
     pub(super) fn vietsoft_locations(app: VietSoftApp, env: &dyn Fn(&str) -> Option<OsString>) -> Vec<PathBuf> {
         ["ProgramFiles", "ProgramW6432", "LOCALAPPDATA"]

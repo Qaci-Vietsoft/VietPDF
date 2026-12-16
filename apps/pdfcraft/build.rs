@@ -73,9 +73,9 @@ fn main() {
         .set_manifest(windows_manifest::WINDOWS_MANIFEST)
         .set("ProductName", if nightly { "VietPDF Nightly" } else { "VietPDF" })
         .set("FileDescription", if nightly { "VietPDF Nightly" } else { "VietPDF - trinh xem va chinh sua PDF tieng Viet" })
-        .set("LegalCopyright", "Copyright (c) VietSoft and the PdfCraft contributors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "pdfcraft.exe")
-        .set("InternalName", "pdfcraft");
+        .set("LegalCopyright", "Copyright (c) VietSoft. MIT OR Apache-2.0; third-party notices in NOTICE.")
+        .set("OriginalFilename", "VietPDF.exe")
+        .set("InternalName", "VietPDF");
     if nightly {
         // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
         res.set("ProductVersion", &built_version);

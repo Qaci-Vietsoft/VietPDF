@@ -3729,6 +3729,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "42703706b716c37f96a77aea830392ad231f44c9e9a67872fa5548707e11b11c"
 
 [[package]]
+name = "fsdk"
+version = "1.25.3"
+source = "git+https://github.com/thanhlnt3/f-ecosystem-software?rev=db1e0fa4965748c047d3db8e3824100a08e94516#db1e0fa4965748c047d3db8e3824100a08e94516"
+dependencies = [
+ "base64 0.23.1",
+ "getrandom 0.4.3",
+ "hmac 0.13.0",
+ "open",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "thiserror 2.0.21",
+ "tokio",
+ "url",
+]
+
+[[package]]
 name = "futures-channel"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4837,6 +4855,25 @@ name = "ipnet"
 version = "2.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0"
+
+[[package]]
+name = "is-docker"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "928bae27f42bc99b60d9ac7334e3a21d10ad8f1835a4e12ec3ec0464765ed1b3"
+dependencies = [
+ "once_cell",
+]
+
+[[package]]
+name = "is-wsl"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "173609498df190136aa7dea1a91db051746d339e18476eed5ca40521f02d7aa5"
+dependencies = [
+ "is-docker",
+ "once_cell",
+]
 
 [[package]]
 name = "itertools"
@@ -6040,6 +6077,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cfe21416a02c693fb9f980befcb230ecc70b0b3d1cc4abf88b9675c4c1457f0c"
 
 [[package]]
+name = "open"
+version = "5.4.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8d8c8b8e725ad26404d6896eb2f064294a0a7b4f1d9120210d85544684c4ca95"
+dependencies = [
+ "is-wsl",
+ "libc",
+]
+
+[[package]]
 name = "openssl-probe"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6184,7 +6231,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft",
  "craft-nightly",
@@ -6212,7 +6259,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-a11y"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "pdfcraft-content",
  "pdfcraft-cos",
@@ -6223,17 +6270,19 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-ai"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
+ "fsdk",
  "serde_json",
  "thiserror 2.0.21",
+ "tokio",
  "unicode-normalization",
  "ureq",
 ]
 
 [[package]]
 name = "pdfcraft-annot"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "hayro-syntax",
  "pdfcraft-cos",
@@ -6246,7 +6295,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-audit"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "pdfcraft-content",
  "pdfcraft-cos",
@@ -6257,7 +6306,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-automation"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "base64 0.23.1",
  "craft",
@@ -6286,7 +6335,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-cli"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "base64 0.23.1",
  "craft",
@@ -6304,11 +6353,11 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-compare"
-version = "0.23.1"
+version = "0.2.1"
 
 [[package]]
 name = "pdfcraft-content"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft-pdf",
  "hayro-syntax",
@@ -6316,7 +6365,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-cos"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft-pdf",
  "hayro-syntax",
@@ -6330,7 +6379,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-create"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft-image-codecs",
  "craft-jpeg",
@@ -6350,7 +6399,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-crypt"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft-pdf",
  "proptest",
@@ -6358,7 +6407,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-edit"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "hayro-syntax",
  "icu_segmenter",
@@ -6377,7 +6426,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-engine"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "chrono",
  "craft-cms",
@@ -6424,7 +6473,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-export"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft-docx",
  "craft-html",
@@ -6441,7 +6490,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-filters"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft-pdf",
  "proptest",
@@ -6450,7 +6499,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-fonts"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft-fonts-build",
  "craft-pdf",
@@ -6462,7 +6511,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-forms"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "hayro-syntax",
  "pdfcraft-content",
@@ -6475,11 +6524,11 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-geom"
-version = "0.23.1"
+version = "0.2.1"
 
 [[package]]
 name = "pdfcraft-js"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "boa_engine",
  "chrono",
@@ -6487,7 +6536,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-measure"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "pdfcraft-annot",
  "pdfcraft-content",
@@ -6500,14 +6549,14 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-model"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "pdfcraft-cos",
 ]
 
 [[package]]
 name = "pdfcraft-ocr"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft-image-codecs",
  "ocrs",
@@ -6522,7 +6571,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-ocr-worker"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "js-sys",
  "pdfcraft-ocr",
@@ -6532,7 +6581,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-optimize"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft-image-codecs",
  "craft-jpeg",
@@ -6550,11 +6599,11 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-oracle"
-version = "0.23.1"
+version = "0.2.1"
 
 [[package]]
 name = "pdfcraft-organize"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "hayro-syntax",
  "pdfcraft-content",
@@ -6566,7 +6615,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-platform"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "async-channel",
  "futures-lite",
@@ -6577,7 +6626,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-prc-render"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft-prc",
  "flate2",
@@ -6586,7 +6635,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-preflight"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft-cms",
  "craft-xml",
@@ -6598,7 +6647,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-print"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft-cms",
  "craft-print",
@@ -6614,7 +6663,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-redact"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "aho-corasick",
  "craft-xml",
@@ -6638,7 +6687,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-render"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "bytemuck",
  "craft-pdf",
@@ -6664,7 +6713,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-sign"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "aes",
  "aws-lc-rs",
@@ -6704,11 +6753,11 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-testkit"
-version = "0.23.1"
+version = "0.2.1"
 
 [[package]]
 name = "pdfcraft-ui-egui"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "arboard",
  "base64 0.23.1",
@@ -6770,7 +6819,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-web"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "craft",
  "craft-web-api",
@@ -6786,7 +6835,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-xfa"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "base64 0.23.1",
  "craft-image-codecs",
@@ -6801,7 +6850,7 @@ dependencies = [
 
 [[package]]
 name = "pdfcraft-xfdf"
-version = "0.23.1"
+version = "0.2.1"
 dependencies = [
  "base64 0.23.1",
  "craft-csv",
@@ -9218,8 +9267,21 @@ dependencies = [
  "libc",
  "mio",
  "pin-project-lite",
+ "signal-hook-registry",
  "socket2",
+ "tokio-macros",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "tokio-macros"
+version = "2.7.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.6",
 ]
 
 [[package]]

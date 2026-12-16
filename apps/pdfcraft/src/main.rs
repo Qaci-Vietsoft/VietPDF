@@ -360,6 +360,9 @@ fn main() -> eframe::Result {
     // Records logged until now are written to it first.
     let data_dir = if let Some(root) = launch_profile::current().root() {
         Some(root.to_path_buf())
+    } else if let Some(dir) = pdfcraft_ui_egui::settings::launcher_data_dir() {
+        // Opened by VietLauncher: logs stay in the app's own data folder, which uninstalling removes.
+        Some(dir)
     } else if portable() {
         settings_dir()
     } else {
@@ -721,12 +724,10 @@ fn app_creator<'a>(
         app.units = pdfcraft_ui_egui::units::Unit::system();
         // The system's reopen-windows choice (macOS) starts the preference; a saved choice replaces it.
         app.reopen_last_session = reopen::system_default();
-        // VietPDF: JavaScript and XFA scripts start off, so a document from an unknown source runs
-        // none of its scripts until the user turns them on in Preferences; a saved choice replaces it.
-        app.session.set_javascript(false);
         startup_stage(startup_time, "applying preferences");
         let settings = pdfcraft_ui_egui::settings::open();
-        app.apply_settings(settings.get());
+        // VietPDF: JavaScript and XFA start off unless the user turned them on.
+        app.apply_desktop_settings(settings.get());
         app.attach_settings(settings);
         #[cfg(target_os = "windows")]
         if let Some(window) = cc.winit_window() {
