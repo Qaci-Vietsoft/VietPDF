@@ -17324,3 +17324,39 @@ fn initials_on_three_pages_undo_one_at_a_time_and_an_encrypted_file_stays_encryp
     let placed: Vec<_> = again.get(reopened).unwrap().info.annotations.iter().filter(|a| a.subtype == "Stamp").map(|a| a.page).collect();
     assert_eq!(placed, [0, 1, 2], "the initials are in the encrypted copy");
 }
+
+/// add-annotations 2.1 (VietPDF, WBS 4.16 Chia sẻ): a Vietnamese comment with a reply and a status
+/// goes to another copy of the file as XFDF, and survives saving and reopening there.
+#[test]
+fn vietnamese_comments_and_replies_are_shared_through_xfdf_and_survive_saving() {
+    let mut s = Session::new().with_clock(|| 1_700_000_000);
+    let sender = s.open("Bản gửi.pdf", None, Arc::new(fixture(2)), None).unwrap();
+    let receiver = s.open("Bản nhận.pdf", None, Arc::new(fixture(2)), None).unwrap();
+    s.apply(
+        sender,
+        Edit::AddAnnotation(NewAnnotation {
+            page: 1,
+            shape: Shape::Rectangle { rect: [80.0, 80.0, 120.0, 120.0] },
+            style: Style::default_for(&Shape::Rectangle { rect: [80.0, 80.0, 120.0, 120.0] }),
+            contents: "Đề nghị sửa lại phương án dự phòng".into(),
+            author: "Nguyễn Văn An".into(),
+        }),
+    )
+    .unwrap();
+    s.apply(sender, Edit::ReplyToAnnotation { page: 1, index: 0, text: "Đã kiểm tra, đồng ý".into(), author: "Trần Thị Bình".into() }).unwrap();
+    s.apply(sender, Edit::SetAnnotationStatus { page: 1, index: 0, state: ReviewState::Completed, author: "Trần Thị Bình".into() }).unwrap();
+    let xfdf = s.export_data(sender, DataFormat::Xfdf, true, false).unwrap();
+    s.apply(receiver, Edit::ImportData { name: "Góp ý.xfdf".into(), bytes: Arc::new(xfdf) }).unwrap();
+    let check = |a: &[pdfcraft_render::Annotation], when: &str| {
+        let parent = a.iter().find(|r| r.contents.as_deref() == Some("Đề nghị sửa lại phương án dự phòng")).unwrap_or_else(|| panic!("{when}: {a:?}"));
+        assert_eq!((parent.page, parent.author.as_deref()), (1, Some("Nguyễn Văn An")), "{when}");
+        let nm = parent.name.clone().unwrap();
+        let reply = a.iter().find(|r| r.contents.as_deref() == Some("Đã kiểm tra, đồng ý")).unwrap_or_else(|| panic!("{when}: no reply"));
+        assert_eq!((reply.author.as_deref(), reply.in_reply_to.as_deref()), (Some("Trần Thị Bình"), Some(nm.as_str())), "{when}");
+        assert!(a.iter().any(|r| r.state.as_deref() == Some("Completed") && r.in_reply_to.as_deref() == Some(nm.as_str())), "{when}");
+    };
+    check(&s.get(receiver).unwrap().info.annotations, "after import");
+    let saved = s.save_bytes(receiver).unwrap();
+    let reopened = s.open("Bản nhận (mở lại).pdf", None, saved, None).unwrap();
+    check(&s.get(reopened).unwrap().info.annotations, "after saving and reopening");
+}
