@@ -1,7 +1,7 @@
 //! VietPDF's window layout, from the VietSoft design ("V-Launcher — layout desktop - VietPDF"): a
 //! navigation rail at the start (Home, Tools, Files, Ask AI; Help and Settings at the foot), a
-//! ribbon of the document's tasks with Save, and the command search in the title bar; the page
-//! controls stay in the dock's rail. On only in the desktop app (`PdfCraftApp::vietpdf_layout`),
+//! ribbon of the document's tasks with Save, the command search in the title bar and the page
+//! controls in a bar under the page. On only in the desktop app (`PdfCraftApp::vietpdf_layout`),
 //! so the framework's own layout stays what its tests describe.
 
 use std::borrow::Cow;
@@ -139,4 +139,14 @@ pub(super) fn ribbon(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
             None => app.set_left_open(false),
         }
     }
+}
+
+/// VietPDF's page bar: the page and zoom controls, centred under the page (the dock's rail leaves them out).
+pub(super) fn page_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center).with_main_justify(false), |ui| {
+        let width = ui.available_width();
+        // Centred: the controls take about 420 points.
+        ui.add_space(((width - 420.0) / 2.0).max(0.0));
+        super::view_rail::show_top(app, ui);
+    });
 }

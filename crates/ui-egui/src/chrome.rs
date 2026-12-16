@@ -54,6 +54,7 @@ pub(crate) fn shell(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         .top(Slot::new("vietpdf-ribbon").visible(vietpdf && document), |ui, _, app: &mut PdfCraftApp| vietpdf_shell::ribbon(app, ui))
         // A fixed width (the root's `rail.width`, set for this layout): the rail is laid out once a pass.
         .start(Slot::new("vietpdf-nav").visible(vietpdf), |ui, _, app: &mut PdfCraftApp| vietpdf_shell::nav_rail(app, ui))
+        .bottom(Slot::new("vietpdf-page-bar").visible(vietpdf && document), |ui, _, app: &mut PdfCraftApp| vietpdf_shell::page_bar(app, ui))
         .top(Slot::new("view-rail-top").visible(controls_bar), |ui, _, app: &mut PdfCraftApp| {
             // A narrow window scrolls the row sideways, so every control stays reachable.
             egui::ScrollArea::horizontal().id_salt("view-rail-top").auto_shrink([false, true]).show(ui, |ui| {

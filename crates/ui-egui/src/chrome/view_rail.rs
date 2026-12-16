@@ -18,7 +18,8 @@ use crate::PdfCraftApp;
 /// Shows the rail's view cluster in its column; nothing without an active document or a current page to view, and
 /// nothing while the controls sit in the bar above the document (#5240).
 pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut Ui) {
-    if !app.rail_controls_top {
+    // VietPDF's layout draws them once, in the page bar under the page.
+    if !app.rail_controls_top && !app.vietpdf_layout {
         ui.with_layout(egui::Layout::top_down(egui::Align::Center), |ui| controls(app, ui, false));
     }
 }

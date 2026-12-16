@@ -233,3 +233,21 @@ fn the_vietpdf_layout_has_the_rail_and_the_ribbon() {
     h.run_steps(3);
     assert!(h.state().left_open(), "a ribbon task opens its tools");
 }
+
+/// VietPDF's layout puts the page controls once, in the bar under the page (not also in the rail).
+#[test]
+fn the_vietpdf_page_bar_holds_the_page_controls_once() {
+    let mut h = Harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = crate::control::new_app();
+        app.set_option(&egui::Context::default(), "language", "en").unwrap();
+        app.vietpdf_layout = true;
+        app.open_bytes(&egui::Context::default(), "a.pdf", None, text_pages(&["one".to_owned(), "two".to_owned()])).unwrap();
+        app
+    });
+    h.run_steps(6);
+    let zoom_in = h.query_all_by_label("Zoom in").count();
+    assert_eq!(zoom_in, 1, "one Zoom in, in the page bar");
+    h.query_all_by_label("Zoom in").next().unwrap().click();
+    h.run_steps(2);
+}
