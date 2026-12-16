@@ -101,7 +101,7 @@ fn the_assistant_answers_in_vietnamese_from_the_pages_it_sent_and_a_citation_goe
     let ctx = h.ctx.clone();
     h.state_mut().run_command(&ctx, "tools.ai_assistant");
     h.run_steps(2);
-    h.get_by_label("Trợ lý AI");
+    assert!(h.state().ai.open && h.query_all_by_label("Trợ lý AI").next().is_some(), "the assistant is open");
     // What the user types: the key (masked), and a question with diacritics the PDF's text lacks.
     h.state_mut().ai.api_key = "khoa-thu".into();
     h.state_mut().ai.question = "Giá thuê kho mỗi tháng là bao nhiêu?".into();

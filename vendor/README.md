@@ -223,3 +223,13 @@ resampled with its mask like any other image. Covered by
 | #5178 | Read OpenType-wrapped CFF programs for embedded simple fonts. | `open_type_cff_simple_font` |
 | #5199 | Preserve gray under nonseparable Color blending in vello_cpu. | `nonseparable_gray` |
 | #5228 | Blend supported isolated DeviceCMYK groups in their ink space. | `raster::tests::isolated_cmyk_groups` |
+
+## hayro-cmap (VietPDF)
+
+A copy of `vendor/hayro-cmap` from storytold/craft-libs `9888a585552d872ec94734daf064f96a0a25c41e`,
+patched through `[patch.crates-io]`. The fix (`disjoint_later_wins` in `src/parse.rs`): a ToUnicode
+`bfchar` declared inside a `bfrange` (`<001f> <0061> <003c>` then `<0020> <00e6>`, as a Vietnamese
+textbook's Times New Roman subset has) made the binary search miss the whole range, so text
+extraction, search and copy lost every unaccented letter. Overlapping entries are now split, the
+later declaration winning. Test: `cargo test -p hayro-cmap --lib a_bfchar_inside_a_bfrange`.
+Meant to go upstream to craft-libs; drop this copy once it is there.
