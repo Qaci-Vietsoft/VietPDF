@@ -37,8 +37,9 @@
 - [x] 5.1 Đổi mặc định `js_off = true` trong `Session` / `AppPreferences` và bảo đảm `open.rs` không chạy XFA động ở MVP; kèm unit test.
   Xác minh: chạy `cargo test -p pdfcraft-engine the_open_action_does_not_run_with_javascript_off` và test mới cho phiên mặc định đạt pass.
   Kết quả (10/12/2026): JavaScript/XFA tắt khi app desktop khởi động (`apps/pdfcraft/src/main.rs`), cài đặt đã lưu vẫn ưu tiên. Chưa có test tự động cho dòng khởi động này.
-- [ ] 5.2 Bổ sung cờ phát hiện và banner tiếng Việt khi tài liệu chứa `/JS` hoặc `/XFA`; kèm test tích hợp UI.
+- [x] 5.2 Bổ sung cờ phát hiện và banner tiếng Việt khi tài liệu chứa `/JS` hoặc `/XFA`; kèm test tích hợp UI.
   Xác minh: test mở file có JS/XFA không thực thi script (`0` lệnh chạy) và hiển thị cảnh báo tiếng Việt trong ≤ 500 ms.
+  Kết quả (16/12/2026): test `a_file_with_scripts_opens_without_running_them_and_warns_in_vietnamese` (tệp có OpenAction JavaScript và tệp XFA) đạt: không script nào chạy, cảnh báo tiếng Việt hiện trong ≤ 500 ms; bật JavaScript thì script chạy và không cảnh báo.
 
 ## 6. Hồi quy và nghiệm thu change
 

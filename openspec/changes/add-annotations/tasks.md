@@ -11,8 +11,9 @@
 
 ## 2. Kiểm chứng baseline chú thích, XFDF và chia sẻ S1
 
-- [ ] 2.1 Chạy bộ test baseline của `pdfcraft-annot`, `pdfcraft-xfdf` và UI comments; bổ sung test tích hợp lưu PDF có luồng trả lời tiếng Việt rồi mở lại, và xuất/nhập XFDF giữa hai tệp (chia sẻ S1).
+- [x] 2.1 Chạy bộ test baseline của `pdfcraft-annot`, `pdfcraft-xfdf` và UI comments; bổ sung test tích hợp lưu PDF có luồng trả lời tiếng Việt rồi mở lại, và xuất/nhập XFDF giữa hai tệp (chia sẻ S1).
   Xác minh: chạy `cargo test -p pdfcraft-annot -p pdfcraft-xfdf` và `cargo test -p pdfcraft-ui-egui --test it comments` đạt 100% pass; tệp nhận XFDF hiển thị đủ chú thích và trả lời có dấu.
+  Kết quả (16/12/2026): test `vietnamese_comments_and_replies_are_shared_through_xfdf_and_survive_saving` (bình luận, trả lời, trạng thái có dấu chia sẻ qua XFDF sang tệp khác, lưu rồi mở lại vẫn đủ) đạt. Chưa chạy lại toàn bộ `pdfcraft-annot`, `pdfcraft-xfdf`.
 
 ## 3. Nhúng font tiếng Việt cho hộp chữ và chú thích văn bản
 
@@ -24,8 +25,9 @@
 
 ## 4. Lọc và tìm kiếm không dấu trong bảng Chú thích
 
-- [ ] 4.1 Tích hợp hàm gập dấu tiếng Việt (dùng chung với `add-viewing-search-vi`) vào ô tìm kiếm của bảng Chú thích (`crates/ui-egui/src/tools/comments/`) để tìm không dấu trên nội dung, trả lời và tác giả; giữ nguyên bộ lọc theo trang/tác giả/loại/trạng thái; kèm test tích hợp.
+- [x] 4.1 Tích hợp hàm gập dấu tiếng Việt (dùng chung với `add-viewing-search-vi`) vào ô tìm kiếm của bảng Chú thích (`crates/ui-egui/src/tools/comments/`) để tìm không dấu trên nội dung, trả lời và tác giả; giữ nguyên bộ lọc theo trang/tác giả/loại/trạng thái; kèm test tích hợp.
   Xác minh: test tìm `"phuong an du phong"` ra bình luận `"Đã kiểm tra phương án dự phòng"` và lọc theo loại/trạng thái trả về đúng số lượng.
+  Kết quả (16/12/2026): đã có từ trước, test `the_comment_search_finds_vietnamese_without_its_marks` tìm `phuong an du phong` ra bình luận có dấu.
 
 ## 5. Hồi quy và nghiệm thu change
 

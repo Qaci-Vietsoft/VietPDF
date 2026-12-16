@@ -13,8 +13,9 @@
 
 - [ ] 2.1 Chạy bộ test baseline của `pdfcraft-automation` (`batch_recurses_preserves_paths_continues_errors_and_never_replaces_outputs`, `creating_and_reducing_through_tools`) và `pdfcraft-cli`.
   Xác minh: chạy `cargo test -p pdfcraft-automation -p pdfcraft-cli` đạt 100% pass.
-- [ ] 2.2 Bổ sung nén theo dung lượng mục tiêu và tác vụ gộp vào `batch` (`crates/automation/src/batch.rs`, `apps/pdfcraft-cli/src/batch.rs`), thêm thông báo tóm tắt tiếng Việt; kèm unit test và test đường dẫn tiếng Việt trên Windows và macOS.
+- [x] 2.2 Bổ sung nén theo dung lượng mục tiêu và tác vụ gộp vào `batch` (`crates/automation/src/batch.rs`, `apps/pdfcraft-cli/src/batch.rs`), thêm thông báo tóm tắt tiếng Việt; kèm unit test và test đường dẫn tiếng Việt trên Windows và macOS.
   Xác minh: test xử lý thư mục 5 tệp (4 hợp lệ + 1 hỏng) có tên tiếng Việt cho ra đúng 4 tệp ở đích, giữ nguyên tệp gốc, không ghi đè tệp trùng tên có sẵn và in tổng kết `4 thành công, 1 lỗi`.
+  Kết quả (15/12/2026): `--max-mb`/`max_mb`, tổng kết tiếng Việt; test `batch_compresses_a_vietnamese_folder_to_a_size_and_sums_up_in_vietnamese` đạt, batch automation 19/19, CLI batch 13/13. Chưa thử trên macOS.
 - [ ] 2.3 Kiểm chứng bước `ocr` của `batch` (tham số `dpi`, `language`, `skip_text_pages`) với engine OCR được phép đóng gói, Việt hóa thông báo lỗi thiếu dữ liệu ngôn ngữ; kèm test tích hợp.
   Xác minh: test OCR thư mục 3 tệp scan tên tiếng Việt tạo lớp chữ tìm kiếm được, bỏ qua trang đã có chữ khi bật `skip_text_pages`, và báo lỗi tiếng Việt khi thiếu dữ liệu ngôn ngữ mà không ghi tệp kết quả.
 

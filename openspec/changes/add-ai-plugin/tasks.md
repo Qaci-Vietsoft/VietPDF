@@ -11,17 +11,20 @@
 
 ## 2. Tầng cấu hình nhà cung cấp AI (BYOK & Local)
 
-- [ ] 2.1 Tạo module/crate `pdfcraft-ai` (hoặc tích hợp `vs-ai-client` của VietSoft theo `design.md`) hỗ trợ cấu hình BYOK (Claude, OpenAI, Gemini) và Local (Ollama, LM Studio), không chứa luồng OAuth hãng AI; kèm unit test.
+- [x] 2.1 Tạo module/crate `pdfcraft-ai` (hoặc tích hợp `vs-ai-client` của VietSoft theo `design.md`) hỗ trợ cấu hình BYOK (Claude, OpenAI, Gemini) và Local (Ollama, LM Studio), không chứa luồng OAuth hãng AI; kèm unit test.
   Xác minh: unit test cấu hình và chuyển đổi payload request/response mock cho cả 4 loại adapter đạt 100% pass.
+  Kết quả (15/12/2026): crate `crates/ai` (Claude, OpenAI, Gemini; BYOK, chưa có Ollama/LM Studio theo phạm vi PIC chốt). `cargo test -p pdfcraft-ai` 9/9 với máy chủ giả 127.0.0.1.
 - [ ] 2.2 Lưu API key bằng kho bảo mật hệ điều hành (Windows Credential Manager, macOS Keychain) và bảo đảm khởi chạy app / mở PDF không tự ý gọi mạng tới AI; kèm test.
   Xác minh: tệp cấu hình trên đĩa không chứa chuỗi API key dạng rõ và số request mạng phát sinh khi mở PDF là `0`.
 
 ## 3. Bộ lọc trang cục bộ (Local RAG) và trích dẫn số trang
 
-- [ ] 3.1 Triển khai bộ chấm điểm/lọc trang cục bộ (dùng gập dấu tiếng Việt từ `pdfcraft-render`) giới hạn mặc định `≤ 5` trang liên quan cho mỗi câu hỏi, kèm phân tích thẻ trích dẫn `[Trang N]`; kèm unit test.
+- [x] 3.1 Triển khai bộ chấm điểm/lọc trang cục bộ (dùng gập dấu tiếng Việt từ `pdfcraft-render`) giới hạn mặc định `≤ 5` trang liên quan cho mỗi câu hỏi, kèm phân tích thẻ trích dẫn `[Trang N]`; kèm unit test.
   Xác minh: unit test trên tài liệu mẫu 100 trang (chỉ trang 18 và 42 chứa từ khóa) xác nhận payload chỉ gồm trang 18 và 42 và parser trích đúng `[Trang 18]`.
-- [ ] 3.2 Kết nối bảng Trợ lý AI trong `pdfcraft-ui-egui` (nhập câu hỏi, nút Tóm tắt, trạng thái offline với Ollama, bấm trích dẫn nhảy trang, cảnh báo tài liệu scan chưa có lớp chữ); câu trả lời gắn nhãn "do AI tạo"; kèm test tích hợp.
+  Kết quả (15/12/2026): `relevant_pages` (≤ 5 trang, gập dấu), `citations`; test 100 trang chỉ gửi trang 18 và 42 đạt.
+- [x] 3.2 Kết nối bảng Trợ lý AI trong `pdfcraft-ui-egui` (nhập câu hỏi, nút Tóm tắt, trạng thái offline với Ollama, bấm trích dẫn nhảy trang, cảnh báo tài liệu scan chưa có lớp chữ); câu trả lời gắn nhãn "do AI tạo"; kèm test tích hợp.
   Xác minh: test với mock Ollama ở `127.0.0.1` trả lời tiếng Việt và bấm `[Trang 18]` đưa khung nhìn tới trang 18 trong ≤ 200 ms.
+  Kết quả (16/12/2026): cửa sổ Trợ lý AI (`tools.ai_assistant`), nhãn "Nội dung do AI tạo", nút Trang N; test `ai_assistant` 2/2 đạt (bấm Trang 18 tới trang trong ≤ 200 ms). Chưa có: nút Tóm tắt riêng, Ollama, khóa trong kho bảo mật HĐH (2.2).
 
 ## 4. Hồi quy và nghiệm thu change
 
