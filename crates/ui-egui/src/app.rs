@@ -595,6 +595,11 @@ impl PdfCraftApp {
         side_panels::set_panel_visible(self, side_panels::PanelId::Tools, open);
     }
 
+    /// Whether the app shows in its dark appearance (the framework's choice, which egui's visuals don't follow).
+    pub(crate) fn appears_dark(&self, ctx: &egui::Context) -> bool {
+        self.root_env(ctx).resolved(ctx).mode == craft::theme::Mode::Dark
+    }
+
     /// The app's root values for this frame: appearance mode, motion, interface scale and the
     /// interface language's direction. The one place the app's `RootEnv` is built.
     pub(crate) fn root_env(&self, ctx: &egui::Context) -> RootEnv {

@@ -143,6 +143,93 @@ fn tool_grid(ui: &mut egui::Ui, name: &str, groups: &[&'static ToolGroup], unpin
 }
 
 /// Draw the Home page: the welcome text, tools, recent files and pinned folders.
+/// The design's colours in the app's appearance (the framework's, not egui's visuals): the crimson, the drop
+/// zone's pink, the cards' fill and their edge.
+#[derive(Clone, Copy)]
+struct Look {
+    accent: egui::Color32,
+    pink: egui::Color32,
+    card: egui::Color32,
+    border: egui::Color32,
+}
+
+impl Look {
+    fn new(dark: bool) -> Self {
+        let rgb = egui::Color32::from_rgb;
+        if dark {
+            Look { accent: rgb(0xe2, 0x57, 0x7b), pink: rgb(0x3a, 0x1c, 0x25), card: rgb(0x2e, 0x2e, 0x33), border: rgb(0x3c, 0x3c, 0x43) }
+        } else {
+            Look { accent: rgb(0xac, 0x25, 0x48), pink: rgb(0xfb, 0xea, 0xee), card: egui::Color32::WHITE, border: rgb(0xda, 0xda, 0xde) }
+        }
+    }
+}
+
+/// VietPDF's drop zone (the VietSoft design): pink with a dashed crimson edge, New PDF and Open file at its end.
+fn vietpdf_drop_zone(ui: &mut egui::Ui, look: Look, asked: &RefCell<Vec<Asked>>) {
+    let frame = egui::Frame::new().fill(look.pink).corner_radius(12.0).inner_margin(egui::Margin::symmetric(24, 22)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.horizontal(|ui| {
+            let _ = craft::ui::display::Icon::new(IconId::new("file-input").into()).show(ui);
+            ui.add_space(8.0);
+            ui.vertical(|ui| {
+                let _ = Text::new(tl!("Drop a PDF here").to_string()).role(TypeRole::Heading).show(ui);
+                let _ = Text::new(tl!("or open one from this computer, or make a new PDF from images and text").to_string()).show(ui);
+            });
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if Button::new(tl!("Open file").to_string())
+                    .id_salt("home-open-file")
+                    .variant(Variant::PRIMARY)
+                    .icon(IconId::new("folder_open"))
+                    .show(ui)
+                    .clicks
+                    > 0
+                {
+                    asked.borrow_mut().push(Asked::Open);
+                }
+                if Button::new(tl!("New PDF").to_string()).id_salt("home-new-pdf").icon(IconId::new("plus")).show(ui).clicks > 0 {
+                    asked.borrow_mut().push(Asked::New);
+                }
+            });
+        });
+    });
+    let r = frame.response.rect.shrink(0.5);
+    let corners = [r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()];
+    ui.painter().extend(egui::Shape::dashed_line(&corners, egui::Stroke::new(1.2, look.accent), 6.0, 4.0));
+}
+
+/// VietPDF's tool cards (the VietSoft design): four to a row, each with its icon, name and one line.
+fn vietpdf_tools(ui: &mut egui::Ui, look: Look, groups: &[&'static ToolGroup], asked: &RefCell<Vec<Asked>>) {
+    let gap = 12.0;
+    let height = 68.0;
+    for row in groups.chunks(4) {
+        let (row_rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), height), egui::Sense::hover());
+        let width = (row_rect.width() - 3.0 * gap) / 4.0;
+        for (i, g) in row.iter().enumerate() {
+            let (name, line) = home_text(g.id).unwrap_or((g.label, ""));
+            let name = tl!(name);
+            let rect = egui::Rect::from_min_size(row_rect.min + egui::vec2(i as f32 * (width + gap), 0.0), egui::vec2(width, height));
+            let response = ui.interact(rect, ui.id().with(("vietpdf-tool", g.id)), egui::Sense::click());
+            response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, name));
+            let edge = if response.hovered() { look.accent } else { look.border };
+            ui.painter().rect(rect, 10.0, look.card, egui::Stroke::new(1.0, edge), egui::StrokeKind::Inside);
+            ui.scope_builder(egui::UiBuilder::new().max_rect(rect.shrink2(egui::vec2(14.0, 12.0))), |ui| {
+                ui.horizontal(|ui| {
+                    let _ = craft::ui::display::Icon::new(IconId::new(g.icon).into()).show(ui);
+                    ui.add_space(6.0);
+                    ui.vertical(|ui| {
+                        let _ = Text::new(name.to_string()).role(TypeRole::Label).show(ui);
+                        let _ = Text::new(tl!(line).to_string()).role(TypeRole::Caption).show(ui);
+                    });
+                });
+            });
+            if response.clicked() {
+                asked.borrow_mut().push(Asked::Select(g.id));
+            }
+        }
+        ui.add_space(gap);
+    }
+}
+
 pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     #[cfg(not(target_arch = "wasm32"))]
     app.refresh_pinned(ui.input(|i| i.time));
@@ -162,6 +249,8 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     let recommended: Vec<&'static ToolGroup> =
         RECOMMENDED.iter().map(|(id, _, _)| *id).filter(|id| !app.is_tool_pinned(id)).filter_map(catalog::group).collect();
     let asked = RefCell::new(Vec::new());
+    let vietpdf = app.vietpdf_layout;
+    let look = Look::new(app.appears_dark(ui.ctx()));
 
     // PLAN: assumed fields `recent_view: RecentView` and `recent_sort: RecentSort` on PdfCraftApp (pdf-hub-w1).
     let (mut view, mut sort) = (app.recent_view, app.recent_sort);
@@ -184,30 +273,36 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
             )
             .show(ui);
             let _ = Notice::new(Tone::Good, tl!("Offline · private").to_string()).show(ui);
-            // The drop zone: a PDF dropped anywhere opens; these two start without one.
-            Stack::new().label(tl!("Drop a PDF here")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Regular).show(ui, |ui, _| {
-                let _ = Text::new(tl!("Drop a PDF here").to_string()).role(TypeRole::Heading).show(ui);
-                let _ = Text::new(tl!("or open one from this computer, or make a new PDF from images and text").to_string()).show(ui);
-                Row::new().show(ui, |ui, _| {
-                    if Button::new(tl!("New PDF").to_string()).id_salt("home-new-pdf").icon(IconId::new("plus")).show(ui).clicks > 0 {
-                        asked.borrow_mut().push(Asked::New);
-                    }
-                    if Button::new(tl!("Open file").to_string())
-                        .id_salt("home-open-file")
-                        .variant(Variant::PRIMARY)
-                        .icon(IconId::new("folder_open"))
-                        .show(ui)
-                        .clicks
-                        > 0
-                    {
-                        asked.borrow_mut().push(Asked::Open);
-                    }
-                });
-            });
-            Stack::new().label(tl!("Recommended tools")).fill_width().show(ui, |ui, _| {
+            if vietpdf {
+                vietpdf_drop_zone(ui, look, &asked);
                 let _ = Text::new(tl!("Tools").to_string()).role(TypeRole::Heading).show(ui);
-                recommended_grid(ui, &recommended, &asked);
-            });
+                vietpdf_tools(ui, look, &recommended, &asked);
+            } else {
+                // The drop zone: a PDF dropped anywhere opens; these two start without one.
+                Stack::new().label(tl!("Drop a PDF here")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Regular).show(ui, |ui, _| {
+                    let _ = Text::new(tl!("Drop a PDF here").to_string()).role(TypeRole::Heading).show(ui);
+                    let _ = Text::new(tl!("or open one from this computer, or make a new PDF from images and text").to_string()).show(ui);
+                    Row::new().show(ui, |ui, _| {
+                        if Button::new(tl!("New PDF").to_string()).id_salt("home-new-pdf").icon(IconId::new("plus")).show(ui).clicks > 0 {
+                            asked.borrow_mut().push(Asked::New);
+                        }
+                        if Button::new(tl!("Open file").to_string())
+                            .id_salt("home-open-file")
+                            .variant(Variant::PRIMARY)
+                            .icon(IconId::new("folder_open"))
+                            .show(ui)
+                            .clicks
+                            > 0
+                        {
+                            asked.borrow_mut().push(Asked::Open);
+                        }
+                    });
+                });
+                Stack::new().label(tl!("Recommended tools")).fill_width().show(ui, |ui, _| {
+                    let _ = Text::new(tl!("Tools").to_string()).role(TypeRole::Heading).show(ui);
+                    recommended_grid(ui, &recommended, &asked);
+                });
+            }
             // The heading is the page's, with "Pin a tool…" at its end, as the framework's own sections show theirs.
             let _ = Section::fixed(tl!("Pinned Tools").to_string())
                 .strength(HeaderStrength::Heading)

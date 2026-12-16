@@ -29,10 +29,10 @@ const RIBBON: [(&str, Option<&str>); 6] = [
 ];
 
 /// One item of the rail: its icon over its name, both clickable. Returns whether it was clicked.
-fn rail_item(ui: &mut egui::Ui, icon: &'static str, label: &'static str, selected: bool) -> bool {
-    // The design's crimson for the chosen item; the theme's text colour for the others.
-    let accent = if ui.visuals().dark_mode { egui::Color32::from_rgb(0xe2, 0x57, 0x7b) } else { egui::Color32::from_rgb(0xac, 0x25, 0x48) };
-    let muted = ui.visuals().widgets.noninteractive.fg_stroke.color;
+fn rail_item(ui: &mut egui::Ui, icon: &'static str, label: &'static str, selected: bool, dark: bool) -> bool {
+    // The design's crimson for the chosen item, grey for the others, in the app's appearance.
+    let rgb = egui::Color32::from_rgb;
+    let (accent, muted) = if dark { (rgb(0xe2, 0x57, 0x7b), rgb(0xae, 0xae, 0xb6)) } else { (rgb(0xac, 0x25, 0x48), rgb(0x5e, 0x5e, 0x66)) };
     ui.vertical_centered(|ui| {
         let button = IconButton::new(IconId::new(icon)).label(label).selected(selected).show(ui).clicked();
         let text = egui::RichText::new(label).size(12.0).color(if selected { accent } else { muted });
@@ -46,20 +46,21 @@ fn rail_item(ui: &mut egui::Ui, icon: &'static str, label: &'static str, selecte
 /// The navigation rail.
 pub(super) fn nav_rail(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     let home = app.active.is_none() && !app.combine_showing();
+    let dark = app.appears_dark(ui.ctx());
     let tools = app.left_open();
     ui.add_space(8.0);
-    if rail_item(ui, "home", tl!("Home"), home) {
+    if rail_item(ui, "home", tl!("Home"), home, dark) {
         app.active = None;
         app.combine_tab.focused = false;
     }
-    if rail_item(ui, "layout_grid", tl!("Tools"), tools) {
+    if rail_item(ui, "layout_grid", tl!("Tools"), tools, dark) {
         app.all_tools_full = false;
         app.set_left_open(!tools);
     }
-    if rail_item(ui, "folder", tl!("Files"), false) {
+    if rail_item(ui, "folder", tl!("Files"), false, dark) {
         app.open_dialog();
     }
-    if rail_item(ui, "sparkles", tl!("Ask AI"), app.ai.open) {
+    if rail_item(ui, "sparkles", tl!("Ask AI"), app.ai.open, dark) {
         crate::workflows::ai_assistant::open(app);
     }
     // Help and Settings at the foot of the rail.
@@ -68,10 +69,10 @@ pub(super) fn nav_rail(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     if spare > 0.0 {
         ui.add_space(spare);
     }
-    if rail_item(ui, "circle-help", tl!("Help"), false) {
+    if rail_item(ui, "circle-help", tl!("Help"), false, dark) {
         app.execute(ui.ctx(), "help.shortcuts");
     }
-    if rail_item(ui, "settings", tl!("Settings"), false) {
+    if rail_item(ui, "settings", tl!("Settings"), false, dark) {
         app.open_preferences();
     }
     // The rail is always there, so the command palette (Ctrl+K) is drawn from here.

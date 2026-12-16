@@ -251,3 +251,24 @@ fn the_vietpdf_page_bar_holds_the_page_controls_once() {
     h.query_all_by_label("Zoom in").next().unwrap().click();
     h.run_steps(2);
 }
+
+/// VietPDF's Home (the VietSoft design): the drop zone, and tool cards with a line each that open their tool.
+#[test]
+fn the_vietpdf_home_has_the_drop_zone_and_described_tools() {
+    let mut h = Harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = crate::control::new_app();
+        app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+        app.vietpdf_layout = true;
+        app.set_left_open(false);
+        app
+    });
+    h.run_steps(4);
+    for text in ["Thả tệp PDF vào đây", "Sửa chữ, ảnh, liên kết", "Gộp nhiều PDF thành một"] {
+        assert!(h.query_all_by_label(text).next().is_some(), "Home shows {text}");
+    }
+    assert!(!h.state().left_open());
+    h.query_all_by_role_and_label(egui::accesskit::Role::Button, "Sắp xếp trang").next().expect("the card is a button").click();
+    h.run_steps(3);
+    assert!(h.state().left_open(), "a tool card opens its tool");
+}
