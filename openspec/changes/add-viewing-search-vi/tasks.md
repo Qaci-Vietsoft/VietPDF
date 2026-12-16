@@ -4,6 +4,8 @@
 > Test theo scenario do agent kiểm thử viết ở phiên riêng (`docs/quy-trinh/mau/agent-kiem-thu.md`). Agent viết code không sửa, không xóa, không tắt các test đó.
 > VS-FEAT-01: PDF-01.1, PDF-01.2, PDF-01.3 · WBS 4.2 · Mốc M1 18/12/2026.
 
+> Kiểm thử 17/12/2026 (agent kiểm thử phiên riêng, commit `393497d`, Windows 11): **Đạt có điều kiện**; 17 scenario: 0 Đạt, 14 Đạt một phần, 3 Chưa có test. Chi tiết và lệnh chạy lại: `test-report.md`. Mục 1.1 chưa tick: agent kiểm thử đối chiếu test có sẵn, chưa viết test trước khi cài đặt. Chưa thử macOS; cần người duyệt chéo chạy lại.
+
 ## 1. Thiết lập nền upstream
 
 - [x] 1.1 Đưa mã nguồn `storytold/pdfcraft` (commit đã chốt trong `docs/upstream-audit.md` hoặc tag mới được duyệt) vào repo VietPDF, đặt thư mục build `target/` trên ổ D:.

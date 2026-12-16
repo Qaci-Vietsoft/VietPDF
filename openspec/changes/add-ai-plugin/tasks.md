@@ -4,6 +4,8 @@
 > Test theo scenario do agent kiểm thử viết ở phiên riêng (`docs/quy-trinh/mau/agent-kiem-thu.md`). Agent viết code không sửa, không xóa, không tắt các test đó.
 > VS-FEAT-01: PDF-24.1 · WBS 4.14 · Mốc M1 18/12/2026.
 
+> Kiểm thử 17/12/2026 (agent kiểm thử phiên riêng, commit `393497d`, Windows 11): **Không đạt**; 4 scenario: 2 Đạt, 1 Đạt một phần, 1 Không đạt (chưa có Ollama: PIC cần chốt AI tại chỗ của VietLauncher thay Ollama và sửa spec, hoặc làm Ollama). Chi tiết và lệnh chạy lại: `test-report.md`. Mục 1.1 chưa tick: agent kiểm thử đối chiếu test có sẵn, chưa viết test trước khi cài đặt. Chưa thử macOS; cần người duyệt chéo chạy lại.
+
 ## 1. Test theo scenario (agent kiểm thử, trước khi cài đặt)
 
 - [ ] 1.1 Agent kiểm thử viết test tự động cho mọi `#### Scenario:` trong `specs/ai-provider-byok-local`, `specs/ai-local-rag-qa`; dùng máy chủ mock tại `127.0.0.1` thay cho nhà cung cấp AI thật, không dùng khóa API thật.

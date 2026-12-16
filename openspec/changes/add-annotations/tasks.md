@@ -4,6 +4,8 @@
 > Test theo scenario do agent kiểm thử viết ở phiên riêng (`docs/quy-trinh/mau/agent-kiem-thu.md`). Agent viết code không sửa, không xóa, không tắt các test đó.
 > VS-FEAT-01: PDF-02.1, PDF-02.3, PDF-26.1 · WBS 4.3, 4.16 · Mốc M1 18/12/2026.
 
+> Kiểm thử 17/12/2026 (agent kiểm thử phiên riêng, commit `393497d`, Windows 11): **Đạt có điều kiện**; 7 scenario: 1 Đạt, 5 Đạt một phần, 1 Chưa có test. Chi tiết và lệnh chạy lại: `test-report.md`. Mục 1.1 chưa tick: agent kiểm thử đối chiếu test có sẵn, chưa viết test trước khi cài đặt. Chưa thử macOS; cần người duyệt chéo chạy lại.
+
 ## 1. Test theo scenario (agent kiểm thử, trước khi cài đặt)
 
 - [ ] 1.1 Agent kiểm thử viết test tự động cho mọi `#### Scenario:` trong `specs/pdf-annotations`, `specs/annotation-vietnamese-font`, `specs/comment-panel-search-vi`; tên test nhắc tên scenario.

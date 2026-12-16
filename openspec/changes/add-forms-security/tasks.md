@@ -4,6 +4,8 @@
 > Test theo scenario do agent kiểm thử viết ở phiên riêng (`docs/quy-trinh/mau/agent-kiem-thu.md`). Agent viết code không sửa, không xóa, không tắt các test đó.
 > VS-FEAT-01: PDF-08.1, PDF-13.1, PDF-25.1 · WBS 4.8, 4.10, 4.15 · Mốc M1 18/12/2026.
 
+> Kiểm thử 17/12/2026 (agent kiểm thử phiên riêng, commit `393497d`, Windows 11): **Đạt có điều kiện**; 12 scenario: 6 Đạt, 5 Đạt một phần, 1 Chưa có test. Chi tiết và lệnh chạy lại: `test-report.md`. Mục 1.1 chưa tick: agent kiểm thử đối chiếu test có sẵn, chưa viết test trước khi cài đặt. Chưa thử macOS; cần người duyệt chéo chạy lại.
+
 ## 1. Test theo scenario (agent kiểm thử, trước khi cài đặt)
 
 - [ ] 1.1 Agent kiểm thử viết test tự động cho mọi `#### Scenario:` trong `specs/acroform-filling-vi`, `specs/image-signature-initials`, `specs/pdf-protection-crypto`, `specs/javascript-xfa-guard`; tên test nhắc tên scenario. Scenario mở bằng trình đọc khác không tự động được thì ghi vào mục "cần người xem".

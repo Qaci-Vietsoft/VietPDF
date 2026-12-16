@@ -4,6 +4,8 @@
 > Test theo scenario do agent kiểm thử viết ở phiên riêng (`docs/quy-trinh/mau/agent-kiem-thu.md`). Agent viết code không sửa, không xóa, không tắt các test đó.
 > VS-FEAT-01: PDF-23.1 · WBS 4.13 · Mốc M1 18/12/2026.
 
+> Kiểm thử 17/12/2026 (agent kiểm thử phiên riêng, commit `393497d`, Windows 11): **Không đạt**; 7 scenario: 2 Đạt, 2 Đạt một phần, 2 Không đạt (lỗi OCR và cảnh báo trùng tên chưa có tiếng Việt, đã sửa sau báo cáo, chờ kiểm lại), 1 Chưa có test. Chi tiết và lệnh chạy lại: `test-report.md`. Mục 1.1 chưa tick: agent kiểm thử đối chiếu test có sẵn, chưa viết test trước khi cài đặt. Chưa thử macOS; cần người duyệt chéo chạy lại.
+
 ## 1. Test theo scenario (agent kiểm thử, trước khi cài đặt)
 
 - [ ] 1.1 Agent kiểm thử viết test tự động cho mọi `#### Scenario:` trong `specs/cli-batch-processing`, `specs/mcp-agent-bridge`; tên test nhắc tên scenario.
