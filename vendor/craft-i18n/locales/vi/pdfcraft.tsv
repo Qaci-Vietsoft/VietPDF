@@ -4916,3 +4916,9 @@ document scrollbar width	Wide	Rộng
 	Ask about this document…	Hỏi về tài liệu này…
 	Forget key	Quên khóa
 	Your key is kept in this computer's secure store (Windows Credential Manager or macOS Keychain), never in VietPDF's settings. Asking sends the question and at most 5 pages of this document to the service you chose.	Khóa API được giữ trong kho bảo mật của máy (Windows Credential Manager hoặc macOS Keychain), không lưu trong cài đặt của VietPDF. Khi hỏi, VietPDF gửi câu hỏi và tối đa 5 trang của tài liệu này tới dịch vụ bạn chọn.
+	AI Assistant settings	Cấu hình Trợ lý AI
+	You	Bạn
+	Clear chat	Xóa cuộc trò chuyện
+	Ask anything about this document, or pick a suggestion below.	Đặt câu hỏi về tài liệu này hoặc chọn gợi ý bên dưới.
+	No API key yet for {provider}.	Chưa có khóa API cho {provider}.
+	Enter key	Nhập khóa

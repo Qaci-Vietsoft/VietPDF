@@ -41,7 +41,7 @@ fn controls(app: &mut PdfCraftApp, ui: &mut Ui, top: bool) {
     let Some(page) = doc.info.pages.get(current) else { return };
     let page_size = Size::new(f64::from(page.width.max(1.0)), f64::from(page.height.max(1.0)));
 
-    if top {
+    if top && !app.vietpdf_layout {
         // Keep the way back in the visible start of the row even at a narrow window width.
         let icon = if rail_on_right { "panel_right" } else { "panel_left" };
         IconButton::command(IconId::new(icon), "view.rail.in_rail").show(ui);

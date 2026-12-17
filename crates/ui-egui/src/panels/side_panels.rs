@@ -1395,6 +1395,8 @@ mod tests {
         });
         assert!(try_show_panel(h.state_mut(), PanelId::Ai), "AI panel opens in legacy saved dock");
         assert_eq!(h.state().right(), Some(RightPanel::Ai));
+        assert_eq!(h.state().rail_side, DockSide::End, "VietPDF desktop layout keeps side-panel rail on the right");
+        assert!(!h.state().dock.layout().contains(&PanelId::Toolbar) || h.state().hotbar_hidden(), "VietPDF desktop layout hides redundant quick-tools rail");
         h.state_mut().set_left_open(true);
         assert!(h.state().left_open(), "Tools panel opens even when its hidden anchor floated");
     }

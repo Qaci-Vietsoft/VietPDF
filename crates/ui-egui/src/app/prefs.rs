@@ -276,9 +276,13 @@ impl PdfCraftApp {
         self.session.set_javascript(false);
         self.apply_settings(s);
         // VietPDF's layout from the VietSoft design: the rail, the ribbon and the page bar; Home opens
-        // with the tools on the rail rather than in a panel beside it.
+        // with the tools on the rail rather than in a panel beside it. The side-panel rail stays on
+        // the right edge opposite VietPDF's left navigation rail.
         self.vietpdf_layout = true;
         self.set_left_open(false);
+        if self.rail_side == craft::behavior::DockSide::Start {
+            let _ = crate::side_panels::set_rail_side(self, craft::behavior::DockSide::End);
+        }
         // The AI assistant keeps the user's keys in the system's key store between sessions.
         self.ai.keys = pdfcraft_ai::Keys::system();
     }

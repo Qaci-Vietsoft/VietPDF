@@ -7,16 +7,15 @@
 
 use std::sync::mpsc;
 
-use craft::ui::buttons::Button;
-use craft::ui::choice::{Radio, RadioGroup};
-use craft::ui::contract::{Bind, Outcome as _, Props as _, Show as _, ShowContainer as _};
-use craft::ui::dialog::Dialog;
-use craft::ui::display::{Shade, Text};
-use craft::ui::form::Field;
 use craft::behavior::IconId;
 use craft::theme::TypeRole;
-use craft::theme::variant::Tone;
-use craft::ui::contract::Pad;
+use craft::theme::variant::{Tone, Variant};
+use craft::ui::buttons::Button;
+use craft::ui::choice::{Radio, RadioGroup};
+use craft::ui::contract::{Bind, Gap, Outcome as _, Pad, Props as _, Show as _, ShowContainer as _};
+use craft::ui::dialog::Dialog;
+use craft::ui::display::{Elide, Shade, Text};
+use craft::ui::form::Field;
 use craft::ui::layout_components::{Row, Stack};
 use craft::ui::notices::Notice;
 use craft::ui::primitives::Span;
@@ -28,11 +27,16 @@ use pdfcraft_engine::DocId;
 
 use crate::PdfCraftApp;
 
+/// Default AI provider when none has been chosen yet.
+const DEFAULT_PROVIDER: Provider = Provider::Gemini;
+
 /// The assistant's state, kept while the app runs so the key and the last answer survive closing
 /// the window.
 #[derive(Default)]
 pub struct AiAssistant {
     pub open: bool,
+    /// Settings-only dialog opened from "Change" in the chat panel (provider, key, model only).
+    pub settings_open: bool,
     pub provider: Option<Provider>,
     pub api_key: String,
     /// Empty for the provider's default model.
@@ -59,9 +63,13 @@ impl AiAssistant {
         self.pending.is_some()
     }
 
+    pub fn selected_provider(&self) -> Provider {
+        self.provider.unwrap_or(DEFAULT_PROVIDER)
+    }
+
     /// The chosen provider's kept key in the key field, once each time the provider changes.
     fn load_key(&mut self) {
-        let provider = self.provider.unwrap_or(Provider::Claude);
+        let provider = self.selected_provider();
         if self.loaded != Some(provider) {
             if let Some(kept) = self.keys.get(provider) {
                 self.api_key = kept;
@@ -74,14 +82,14 @@ impl AiAssistant {
 
     /// Forgets the chosen provider's key, in the field and in the key store.
     pub fn forget_key(&mut self) {
-        let provider = self.provider.unwrap_or(Provider::Claude);
+        let provider = self.selected_provider();
         let _ = self.keys.forget(provider);
         self.api_key.clear();
     }
 
     fn config(&self) -> Config {
         Config {
-            provider: self.provider.unwrap_or(Provider::Claude),
+            provider: self.selected_provider(),
             api_key: self.api_key.trim().to_owned(),
             model: self.model.clone(),
             base_url: self.base_url.clone(),
@@ -89,7 +97,7 @@ impl AiAssistant {
     }
 }
 
-/// Opens the assistant.
+/// Opens the assistant dialog.
 pub(crate) fn open(app: &mut PdfCraftApp) {
     app.ai.open = true;
 }
@@ -132,11 +140,14 @@ impl PdfCraftApp {
             Ok(result) => {
                 // A key that got an answer is kept for the next session.
                 if result.is_ok() && !self.ai.api_key.trim().is_empty() {
-                    let provider = self.ai.provider.unwrap_or(Provider::Claude);
+                    let provider = self.ai.selected_provider();
                     let key = self.ai.api_key.trim().to_owned();
                     let _ = self.ai.keys.set(provider, &key);
                 }
                 let question = self.ai.asked.take().unwrap_or_default();
+                if result.is_ok() && self.ai.question == question {
+                    self.ai.question.clear();
+                }
                 self.ai.history.push((question, result.clone()));
                 self.ai.answer = Some((*id, result));
                 self.ai.pending = None;
@@ -164,9 +175,62 @@ enum Action {
     Close,
 }
 
-/// Shows the assistant when it is open.
+/// Shared service, API key and model fields used by both the full dialog and the settings-only popup.
+fn show_provider_settings(ai: &mut AiAssistant, ui: &mut egui::Ui) {
+    let service = tl!("AI service").to_string();
+    Field::new(service.clone()).show(ui, |ui, _| {
+        let mut provider = ai.selected_provider();
+        RadioGroup::new(service.clone(), Bind::bound(&mut provider)).show(ui, |ui, _| {
+            Row::new().wrap(true).show(ui, |ui, _| {
+                for p in Provider::ALL {
+                    Radio::new(p).label(p.label().to_string()).show(ui);
+                }
+            });
+        });
+        ai.provider = Some(provider);
+    });
+    ai.load_key();
+    let provider = ai.selected_provider();
+    let mut forget = false;
+    Row::new().wrap(true).show(ui, |ui, _| {
+        TextField::new(tl!("API key"), Bind::bound(&mut ai.api_key)).masked().placeholder(tl!("Paste your own key")).show(ui);
+        TextField::new(tl!("Model"), Bind::bound(&mut ai.model)).placeholder(provider.default_model()).show(ui);
+        if !ai.api_key.is_empty()
+            && Button::new(tl!("Forget key")).id_salt("ai-forget-key").variant(Variant::GHOST).show(ui).response().clicked()
+        {
+            forget = true;
+        }
+    });
+    if forget {
+        ai.forget_key();
+    }
+    Text::new(tl!(
+        "Your key is kept in this computer's secure store (Windows Credential Manager or macOS Keychain), never in VietPDF's settings. Asking sends the question and at most 5 pages of this document to the service you chose."
+    ))
+    .shade(Shade::Muted)
+    .show(ui);
+}
+
+/// Shows the settings-only popup for changing AI service, API key and model (no question form).
+fn show_settings(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+    if !app.ai.settings_open {
+        return;
+    }
+    let mut open = true;
+    let buttons = vec![FooterButton::new(tl!("Done"), DialogRole::Cancel)];
+    let shown = Dialog::new(tl!("AI Assistant settings")).opened(Bind::bound(&mut open)).buttons(buttons).show(ui, |ui, _| {
+        show_provider_settings(&mut app.ai, ui);
+    });
+    if shown.output.picked.is_some() {
+        open = false;
+    }
+    app.ai.settings_open = open;
+}
+
+/// Shows the assistant (and settings popup when open).
 pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     app.ai_poll();
+    show_settings(app, ui);
     if !app.ai.open {
         return;
     }
@@ -188,39 +252,7 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         if let Some(name) = &about {
             Text::new(crate::i18n::fmt(tl!("Asking about {name}"), &[("name", name)])).shade(Shade::Muted).show(ui);
         }
-        let service = tl!("AI service").to_string();
-        Field::new(service.clone()).show(ui, |ui, _| {
-            let mut provider = ai.provider.unwrap_or(Provider::Claude);
-            RadioGroup::new(service.clone(), Bind::bound(&mut provider)).show(ui, |ui, _| {
-                // Side by side, as the design lays the services out.
-                Row::new().show(ui, |ui, _| {
-                    for p in Provider::ALL {
-                        Radio::new(p).label(p.label().to_string()).show(ui);
-                    }
-                });
-            });
-            ai.provider = Some(provider);
-        });
-        ai.load_key();
-        let provider = ai.provider.unwrap_or(Provider::Claude);
-        let mut forget = false;
-        Row::new().show(ui, |ui, _| {
-            TextField::new(tl!("API key"), Bind::bound(&mut ai.api_key)).masked().placeholder(tl!("Paste your own key")).show(ui);
-            TextField::new(tl!("Model"), Bind::bound(&mut ai.model)).placeholder(provider.default_model()).show(ui);
-            if !ai.api_key.is_empty()
-                && Button::new(tl!("Forget key")).id_salt("ai-forget-key").variant(craft::theme::variant::Variant::GHOST).show(ui).response().clicked()
-            {
-                forget = true;
-            }
-        });
-        if forget {
-            ai.forget_key();
-        }
-        Text::new(tl!(
-            "Your key is kept in this computer's secure store (Windows Credential Manager or macOS Keychain), never in VietPDF's settings. Asking sends the question and at most 5 pages of this document to the service you chose."
-        ))
-        .shade(Shade::Muted)
-        .show(ui);
+        show_provider_settings(ai, ui);
         let input = TextField::new(tl!("Question"), Bind::bound(&mut ai.question))
             .lines(3)
             .submits()
@@ -238,7 +270,7 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                     Text::new(tl!("Answer")).role(TypeRole::Heading).show(ui);
                     Text::styled(markdown_spans(&answer.text)).show(ui);
                     let mut copy = false;
-                    Row::new().show(ui, |ui, _| {
+                    Row::new().wrap(true).show(ui, |ui, _| {
                         for &page in &answer.cited {
                             if Button::new(format!("{} {page}", tl!("Page"))).icon(IconId::new("file")).show(ui).response().clicked() {
                                 go_to = Some((id, page));
@@ -247,7 +279,7 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                         if Button::new(tl!("Copy"))
                             .id_salt("ai-dialog-copy")
                             .icon(IconId::new("copy"))
-                            .variant(craft::theme::variant::Variant::GHOST)
+                            .variant(Variant::GHOST)
                             .show(ui)
                             .response()
                             .clicked()
@@ -295,82 +327,176 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
     }
     let about = app.active_ids().and_then(|(_, id)| app.session.get(id)).map(|doc| doc.display_name());
-    let (mut ask, mut settings, mut go_to, mut suggestion) = (false, false, None, None);
+    let (mut ask, mut clear_chat, mut go_to, mut suggestion) = (false, false, None, None);
+    let settings = std::cell::Cell::new(false);
+    let mut copied_answer: Option<String> = None;
+    let mut input_submitted = false;
     let ai = &mut app.ai;
     ai.load_key();
-    if let Some(name) = &about {
-        Text::new(crate::i18n::fmt(tl!("Asking about {name}"), &[("name", name)])).shade(Shade::Muted).show(ui);
-    }
-    let room = (ui.available_height() - 170.0).max(120.0);
-    egui::ScrollArea::vertical().id_salt("vietpdf-ai-chat").max_height(room).stick_to_bottom(true).show(ui, |ui| {
-        for (at, (question, answer)) in ai.history.iter().enumerate() {
-            let _ = Notice::new(Tone::Accent, question.clone()).show(ui);
-            match answer {
-                Ok(answer) => {
-                    Text::styled(markdown_spans(&answer.text)).show(ui);
-                    let mut copy = false;
-                    Row::new().show(ui, |ui, _| {
-                        for &page in &answer.cited {
-                            let label = format!("{} {page}", tl!("Page"));
-                            if Button::new(label).id_salt(("ai-chat-page", at, page)).icon(IconId::new("file")).show(ui).response().clicked() {
-                                go_to = Some(page);
-                            }
+    let provider = ai.selected_provider();
+    let model_name = if ai.model.trim().is_empty() { provider.default_model() } else { ai.model.trim() }.to_owned();
+    let has_key = !ai.api_key.trim().is_empty();
+    let asking = ai.asking();
+    let history = &ai.history;
+    let has_history = !history.is_empty();
+    let question = &mut ai.question;
+
+    Stack::new()
+        .fill()
+        .gap(Gap::Tight)
+        .header(|ui, _| {
+            Stack::new().fill_width().gap(Gap::Tight).show(ui, |ui, _| {
+                if about.is_some() || has_history {
+                    Row::new().wrap(true).show(ui, |ui, _| {
+                        if let Some(name) = &about {
+                            Text::new(crate::i18n::fmt(tl!("Asking about {name}"), &[("name", name)]))
+                                .role(TypeRole::Caption)
+                                .shade(Shade::Muted)
+                                .elide(Elide::End)
+                                .show(ui);
                         }
-                        if Button::new(tl!("Copy"))
-                            .id_salt(("ai-chat-copy", at))
-                            .icon(IconId::new("copy"))
-                            .variant(craft::theme::variant::Variant::GHOST)
-                            .show(ui)
-                            .response()
-                            .clicked()
+                        if has_history
+                            && Button::new(tl!("Clear"))
+                                .id_salt("ai-chat-clear")
+                                .icon(IconId::new("trash-2"))
+                                .variant(Variant::GHOST)
+                                .tooltip(tl!("Clear chat"))
+                                .show(ui)
+                                .response()
+                                .clicked()
                         {
-                            copy = true;
+                            clear_chat = true;
                         }
                     });
-                    if copy {
-                        ui.ctx().copy_text(plain_answer_text(&answer.text));
+                }
+                if !has_key {
+                    Row::new().wrap(true).show(ui, |ui, _| {
+                        let msg = crate::i18n::fmt(tl!("No API key yet for {provider}."), &[("provider", provider.label())]);
+                        Text::new(msg).tone(Tone::Warn).role(TypeRole::Caption).show(ui);
+                        if Button::new(tl!("Enter key")).id_salt("ai-chat-enter-key").variant(Variant::GHOST).show(ui).response().clicked() {
+                            settings.set(true);
+                        }
+                    });
+                }
+            });
+        })
+        .footer(|ui, _| {
+            Stack::new().fill_width().gap(Gap::Tight).show(ui, |ui, _| {
+                Row::new().wrap(true).show(ui, |ui, _| {
+                    for (label, prompt) in SUGGESTIONS {
+                        if Button::new(tl!(label)).id_salt(("ai-suggestion", label)).show(ui).response().clicked() {
+                            suggestion = Some(tl!(prompt).to_string());
+                        }
                     }
+                });
+                let input = TextField::new(tl!("Question"), Bind::bound(question))
+                    .lines(2)
+                    .submits()
+                    .placeholder(tl!("Ask about this document…"))
+                    .show(ui);
+                input_submitted = input.submitted;
+                Row::new().wrap(true).show(ui, |ui, _| {
+                    if Button::new(tl!("Ask"))
+                        .id_salt("ai-chat-ask")
+                        .variant(Variant::PRIMARY)
+                        .loading(asking)
+                        .show(ui)
+                        .response()
+                        .clicked()
+                    {
+                        ask = true;
+                    }
+                    Text::new(format!("{} · {model_name}", provider.label())).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
+                    if Button::new(tl!("Change")).id_salt("ai-chat-change").variant(Variant::GHOST).show(ui).response().clicked() {
+                        settings.set(true);
+                    }
+                });
+                if has_history {
+                    Text::new(tl!("Generated by AI. Check it against the pages cited."))
+                        .role(TypeRole::Caption)
+                        .shade(Shade::Faint)
+                        .show(ui);
                 }
-                Err(message) => {
-                    let _ = Notice::new(Tone::Bad, message.clone()).show(ui);
+            });
+        })
+        .show(ui, |ui, _| {
+            egui::ScrollArea::vertical().id_salt("vietpdf-ai-chat").auto_shrink([false, false]).stick_to_bottom(true).show(ui, |ui| {
+                if !has_history && !asking {
+                    Text::new(tl!("Ask anything about this document, or pick a suggestion below.")).shade(Shade::Muted).show(ui);
                 }
-            }
-        }
-        if ai.asking() {
-            Text::new(tl!("Asking…")).shade(Shade::Muted).show(ui);
-        }
-        if !ai.history.is_empty() {
-            let _ = Notice::new(Tone::Warn, tl!("Generated by AI. Check it against the pages cited.").to_string()).show(ui);
-        }
-    });
-    Row::new().show(ui, |ui, _| {
-        for (label, question) in SUGGESTIONS {
-            if Button::new(tl!(label)).id_salt(("ai-suggestion", label)).show(ui).response().clicked() {
-                suggestion = Some(tl!(question).to_string());
-            }
-        }
-    });
-    let input = TextField::new(tl!("Question"), Bind::bound(&mut ai.question)).lines(2).submits().placeholder(tl!("Ask about this document…")).show(ui);
-    Row::new().show(ui, |ui, _| {
-        if Button::new(tl!("Ask")).id_salt("ai-chat-ask").variant(craft::theme::variant::Variant::PRIMARY).show(ui).response().clicked() {
-            ask = true;
-        }
-        let provider = ai.provider.unwrap_or(Provider::Claude);
-        Text::new(provider.label()).shade(Shade::Muted).show(ui);
-        if Button::new(tl!("Change")).id_salt("ai-chat-change").variant(craft::theme::variant::Variant::GHOST).show(ui).response().clicked() {
-            settings = true;
-        }
-    });
+                for (at, (q, answer)) in history.iter().enumerate() {
+                    Stack::new()
+                        .label(tl!("You"))
+                        .fill_width()
+                        .surface(SurfaceKind::Background)
+                        .pad(Pad::Control)
+                        .gap(Gap::Tight)
+                        .show(ui, |ui, _| {
+                            Text::new(tl!("You")).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
+                            Text::new(q.clone()).show(ui);
+                        });
+                    ui.add_space(4.0);
+                    match answer {
+                        Ok(answer) => {
+                            Stack::new()
+                                .label(tl!("Answer"))
+                                .fill_width()
+                                .surface(SurfaceKind::Raised)
+                                .pad(Pad::Control)
+                                .gap(Gap::Tight)
+                                .show(ui, |ui, _| {
+                                    Text::new(tl!("AI Assistant")).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
+                                    Text::styled(markdown_spans(&answer.text)).show(ui);
+                                    Row::new().wrap(true).show(ui, |ui, _| {
+                                        for &page in &answer.cited {
+                                            let label = format!("{} {page}", tl!("Page"));
+                                            if Button::new(label).id_salt(("ai-chat-page", at, page)).icon(IconId::new("file")).show(ui).response().clicked()
+                                            {
+                                                go_to = Some(page);
+                                            }
+                                        }
+                                        if Button::new(tl!("Copy"))
+                                            .id_salt(("ai-chat-copy", at))
+                                            .icon(IconId::new("copy"))
+                                            .variant(Variant::GHOST)
+                                            .show(ui)
+                                            .response()
+                                            .clicked()
+                                        {
+                                            copied_answer = Some(answer.text.clone());
+                                        }
+                                    });
+                                });
+                        }
+                        Err(message) => {
+                            let _ = Notice::new(Tone::Bad, message.clone()).show(ui);
+                        }
+                    }
+                    ui.add_space(8.0);
+                }
+                if asking {
+                    Text::new(tl!("Asking…")).shade(Shade::Muted).show(ui);
+                }
+            });
+        });
+
+    if let Some(text) = copied_answer {
+        ui.ctx().copy_text(plain_answer_text(&text));
+    }
     let ctx = ui.ctx().clone();
-    if let Some(question) = suggestion {
-        app.ai.question = question;
+    if clear_chat {
+        app.ai.history.clear();
+        app.ai.answer = None;
+    }
+    if let Some(prompt) = suggestion {
+        app.ai.question = prompt;
         ask = true;
     }
-    if ask || input.submitted {
+    if ask || input_submitted {
         app.ai_ask(&ctx);
     }
-    if settings {
-        app.ai.open = true;
+    if settings.get() {
+        app.ai.settings_open = true;
     }
     if let (Some(page), Some((_, id))) = (go_to, app.active_ids()) {
         app.ai_go_to(id, page);

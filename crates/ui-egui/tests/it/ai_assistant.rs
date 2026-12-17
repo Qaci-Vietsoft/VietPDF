@@ -325,4 +325,32 @@ fn summarize_command_in_vietpdf_layout_opens_side_chat_instead_of_modal_popup() 
     h.run_steps(4);
     assert!(!h.state().ai.open, "over a document, tools.ai_assistant opens the side panel, not the modal dialog");
     assert_eq!(crate::support::right(h.state()), Some(pdfcraft_ui_egui::RightPanel::Ai));
+    assert_eq!(h.state().ai.selected_provider(), pdfcraft_ai::Provider::Gemini, "Gemini is the default provider");
+}
+
+#[test]
+fn change_button_in_ai_chat_opens_settings_only_dialog() {
+    let mut h = Harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = crate::control::new_app();
+        app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+        app.vietpdf_layout = true;
+        app.open_bytes(&egui::Context::default(), "a.pdf", None, text_pages(&["noi dung".to_owned()])).unwrap();
+        app
+    });
+    h.run_steps(4);
+    h.query_all_by_label("Hỏi AI").next().unwrap().click();
+    h.run_steps(4);
+    h.query_all_by_label("Thay đổi").next().expect("Change button in chat panel").click();
+    h.run_steps(3);
+    assert!(h.state().ai.settings_open, "settings-only popup opens");
+    assert!(!h.state().ai.open, "full Ask dialog stays closed");
+    let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "Cấu hình Trợ lý AI");
+    assert!(dialog.query_by_label("Mô hình").is_some(), "settings popup has Model field");
+    assert!(dialog.query_by_label("Khóa API").is_some(), "settings popup has API key field");
+    assert!(dialog.query_by_label("Câu hỏi").is_none(), "settings popup must not show Question input");
+    assert!(dialog.query_by_label("Hỏi").is_none(), "settings popup must not show Ask button");
+    dialog.get_by_label("Xong").click();
+    h.run_steps(2);
+    assert!(!h.state().ai.settings_open, "Done closes settings popup");
 }

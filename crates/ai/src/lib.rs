@@ -31,7 +31,7 @@ pub enum Provider {
 }
 
 impl Provider {
-    pub const ALL: [Provider; 3] = [Provider::Claude, Provider::OpenAi, Provider::Gemini];
+    pub const ALL: [Provider; 3] = [Provider::Gemini, Provider::Claude, Provider::OpenAi];
 
     /// The name its key is kept under in the system's key store.
     pub fn id(self) -> &'static str {

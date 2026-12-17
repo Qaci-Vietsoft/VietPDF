@@ -677,9 +677,9 @@ impl PdfCraftApp {
         }
     }
 
-    /// Read mode and full screen hide the hotbar (the quick tools), and its tools window with it.
+    /// Read mode, full screen, and VietPDF's desktop layout hide the legacy quick-tools hotbar.
     pub(crate) fn hotbar_hidden(&self) -> bool {
-        self.mode == crate::Mode::Read || self.screen_mode.body_only()
+        self.vietpdf_layout || self.mode == crate::Mode::Read || self.screen_mode.body_only()
     }
 
     /// The pages are covered, and no page key reaches them, a menu click's included: by a dialog or
@@ -712,6 +712,7 @@ impl PdfCraftApp {
             || self.cert_viewer.is_some()
             || self.js_dialog.is_some()
             || self.ai.open
+            || self.ai.settings_open
             || self.comment_props.is_some()
             || self.stamp_dialog.is_some()
     }
