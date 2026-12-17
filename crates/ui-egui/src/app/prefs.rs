@@ -279,6 +279,8 @@ impl PdfCraftApp {
         // with the tools on the rail rather than in a panel beside it.
         self.vietpdf_layout = true;
         self.set_left_open(false);
+        // The AI assistant keeps the user's keys in the system's key store between sessions.
+        self.ai.keys = pdfcraft_ai::Keys::system();
     }
 
     pub fn apply_settings(&mut self, s: &PdfCraftSettings) {
@@ -301,14 +303,15 @@ impl PdfCraftApp {
     }
 
     fn apply_dock(&mut self, s: &settings::Dock) {
-        if let Some(workspace) = parsed(&s.dock).and_then(|v| serde_json::from_value(v).ok()) {
-            std::sync::Arc::make_mut(&mut self.dock).replace(workspace);
-        }
         if let Some(side) = s.rail_side.as_deref().and_then(from_name) {
             self.rail_side = side;
         }
         if let Some(top) = s.rail_controls_top {
             self.rail_controls_top = top;
+        }
+        if let Some(workspace) = parsed(&s.dock).and_then(|v| serde_json::from_value(v).ok()) {
+            std::sync::Arc::make_mut(&mut self.dock).replace(workspace);
+            crate::side_panels::reconcile(self);
         }
     }
 

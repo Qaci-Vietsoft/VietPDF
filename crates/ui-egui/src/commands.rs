@@ -1017,7 +1017,11 @@ impl PdfCraftApp {
             // PLAN: assumed `js_dialogs::{open_console, open_document_scripts}(&mut PdfCraftApp)` at `crate::js_dialogs` (pdf-forms-w17); the latter starts a fresh draft.
             "tools.js_console" => crate::js_dialogs::open_console(self),
             "tools.document_js" => crate::js_dialogs::open_document_scripts(self),
-            "tools.ai_assistant" => crate::ai_assistant::open(self),
+            "tools.ai_assistant" => {
+                if !(self.vietpdf_layout && self.active_ids().is_some() && crate::side_panels::try_show_panel(self, crate::side_panels::PanelId::Ai)) {
+                    crate::ai_assistant::open(self);
+                }
+            }
             "a11y.report" => self.show_accessibility_report(),
             "a11y.autotag" => {
                 if self.apply_edit(ctx, pdfcraft_engine::Edit::AutoTagText) {

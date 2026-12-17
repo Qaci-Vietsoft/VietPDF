@@ -78,7 +78,7 @@ const ANSWER: &str = "Giá thuê kho là 50 triệu đồng mỗi tháng [Trang 
 fn reply_of(provider: Provider) -> Value {
     match provider {
         Provider::Claude => json!({ "content": [{ "type": "text", "text": ANSWER }], "stop_reason": "end_turn" }),
-        Provider::VietSoft | Provider::OpenAi => json!({ "choices": [{ "message": { "role": "assistant", "content": ANSWER } }] }),
+        Provider::OpenAi => json!({ "choices": [{ "message": { "role": "assistant", "content": ANSWER } }] }),
         Provider::Gemini => json!({ "candidates": [{ "content": { "role": "model", "parts": [{ "text": ANSWER }] } }] }),
     }
 }
@@ -120,7 +120,7 @@ fn citations_are_read_back() {
 
 #[test]
 fn each_provider_is_asked_in_its_own_format_and_its_answer_cites_the_pages_sent() {
-    for provider in Provider::ALL.into_iter().filter(|p| p.needs_key()) {
+    for provider in Provider::ALL {
         let (base, received) = mock(200, reply_of(provider));
         let config = Config { provider, api_key: "khoa-thu-123".into(), model: String::new(), base_url: Some(base) };
         let answer = ask(&config, &document(), "Giá thuê kho là bao nhiêu?").unwrap();
@@ -145,7 +145,6 @@ fn each_provider_is_asked_in_its_own_format_and_its_answer_cites_the_pages_sent(
                 assert_eq!(request.body["messages"][0]["role"], "system");
                 assert!(request.body["messages"][1]["content"].as_str().unwrap().contains("[Trang 42]"));
             }
-            Provider::VietSoft => unreachable!("VietSoft AI needs no key"),
             Provider::Gemini => {
                 assert_eq!(request.path, format!("/v1beta/models/{model}:generateContent"));
                 assert_eq!(request.header("x-goog-api-key"), Some("khoa-thu-123"));
@@ -166,7 +165,7 @@ fn a_model_entered_by_the_user_is_the_one_asked() {
 
 #[test]
 fn a_rejected_key_says_so_in_vietnamese() {
-    for provider in Provider::ALL.into_iter().filter(|p| p.needs_key()) {
+    for provider in Provider::ALL {
         let (base, _received) = mock(401, json!({ "error": { "type": "authentication_error", "message": "invalid x-api-key" } }));
         let config = Config { provider, api_key: "sai".into(), model: String::new(), base_url: Some(base) };
         let error = ask(&config, &document(), "thuê kho").unwrap_err();
@@ -210,78 +209,29 @@ fn a_question_no_page_matches_goes_with_the_first_pages_that_have_text() {
     assert!(request.body["messages"][0]["content"].as_str().unwrap().contains("[Trang 2]"));
 }
 
-/// VietSoft AI with the AI on this computer that VietLauncher provides (`FECO_AI_MODE=local`,
-/// `FECO_AI_URL`, `FECO_AI_KEY`): no API key typed, only the chosen pages sent, pages cited.
+/// The user's keys are kept per provider, forgotten on request; the desktop app keeps them in the
+/// system's key store (`Keys::system`), whose round trip is `system_key_store_round_trip` below.
 #[test]
-fn vietsoft_ai_asks_the_ai_vietlauncher_provides_without_a_key() {
-    // The SDK reads the process environment, which a test may not change: run the check below in a
-    // child process with the variables VietLauncher would set.
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let base = format!("http://{}/v1/", listener.local_addr().unwrap());
-    let served = std::thread::spawn(move || serve_local_ai(listener));
-    let status = std::process::Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", "vietsoft_ai_in_a_launched_process", "--nocapture"])
-        .env("VIETPDF_AI_CHILD", "1")
-        .env("FECO_AI_MODE", "local")
-        .env("FECO_AI_URL", &base)
-        .env("FECO_AI_KEY", "khoa-tai-cho")
-        .env_remove("FECO_LAUNCH_CODE")
-        .status()
-        .unwrap();
-    assert!(status.success(), "the launched process asked and got its answer");
-    let (path, auth, body) = served.join().unwrap();
-    assert!(path.ends_with("chat/completions"), "{path}");
-    assert_eq!(auth, "Bearer khoa-tai-cho");
-    let user = body["messages"][1]["content"].as_str().unwrap();
-    assert!(user.contains("[Trang 18]") && user.contains("[Trang 42]") && !user.contains("an toàn lao động"), "{user}");
+fn keys_are_kept_per_provider_and_forgotten() {
+    let mut keys = pdfcraft_ai::Keys::default();
+    assert_eq!(keys.get(Provider::Claude), None);
+    keys.set(Provider::Claude, "sk-ant-thu").unwrap();
+    keys.set(Provider::Gemini, "gemini-thu").unwrap();
+    assert_eq!(keys.get(Provider::Claude).as_deref(), Some("sk-ant-thu"));
+    assert_eq!(keys.get(Provider::OpenAi), None);
+    keys.forget(Provider::Claude).unwrap();
+    assert_eq!(keys.get(Provider::Claude), None);
+    assert_eq!(keys.get(Provider::Gemini).as_deref(), Some("gemini-thu"));
 }
 
-/// The child of the test above; does nothing in an ordinary run.
+/// The real store on this machine (Windows Credential Manager, macOS Keychain). It writes to the
+/// user's store, so it runs only when asked: `cargo test -p pdfcraft-ai -- --ignored system_key`.
 #[test]
-fn vietsoft_ai_in_a_launched_process() {
-    if std::env::var_os("VIETPDF_AI_CHILD").is_none() {
-        return;
-    }
-    let answer = ask(&Config::new(Provider::VietSoft, ""), &document(), "Giá thuê kho là bao nhiêu?").unwrap();
-    assert_eq!((answer.sent.as_slice(), answer.cited.as_slice()), ([18, 42].as_slice(), [18, 42].as_slice()));
-}
-
-/// VietLauncher's AI on this computer, faked: answers the SDK's check (GET models) and one
-/// question (POST chat/completions); returns the question's path, authorization and body.
-fn serve_local_ai(listener: TcpListener) -> (String, String, Value) {
-    let mut asked = None;
-    for stream in listener.incoming().take(2) {
-        let mut stream = stream.unwrap();
-        let mut reader = BufReader::new(stream.try_clone().unwrap());
-        let mut line = String::new();
-        reader.read_line(&mut line).unwrap();
-        let path = line.split_whitespace().nth(1).unwrap_or_default().to_owned();
-        let (mut length, mut auth) = (0, String::new());
-        loop {
-            let mut header = String::new();
-            reader.read_line(&mut header).unwrap();
-            let header = header.trim_end();
-            if header.is_empty() {
-                break;
-            }
-            let (k, v) = header.split_once(':').unwrap();
-            if k.eq_ignore_ascii_case("content-length") {
-                length = v.trim().parse().unwrap();
-            }
-            if k.eq_ignore_ascii_case("authorization") {
-                auth = v.trim().to_owned();
-            }
-        }
-        let mut body = vec![0; length];
-        reader.read_exact(&mut body).unwrap();
-        let reply = if path.ends_with("models") {
-            json!({ "data": [{ "id": "vietai" }] })
-        } else {
-            asked = Some((path, auth, serde_json::from_slice::<Value>(&body).unwrap()));
-            json!({ "choices": [{ "message": { "role": "assistant", "content": ANSWER } }] })
-        }
-        .to_string();
-        write!(stream, "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{reply}", reply.len()).unwrap();
-    }
-    asked.expect("the question was asked")
+#[ignore]
+fn system_key_store_round_trip() {
+    let mut keys = pdfcraft_ai::Keys::system();
+    keys.set(Provider::Gemini, "khoa-thu-he-thong").unwrap();
+    assert_eq!(keys.get(Provider::Gemini).as_deref(), Some("khoa-thu-he-thong"));
+    keys.forget(Provider::Gemini).unwrap();
+    assert_eq!(keys.get(Provider::Gemini), None);
 }

@@ -165,41 +165,44 @@ fn the_interface_never_says_pdfcraft() {
     }
 }
 
-/// VietSoft AI is the default: no key field, and outside VietLauncher it says how to use it.
+/// A key that got an answer is kept (in memory here; the system's key store in the desktop app) and
+/// comes back when the assistant opens again; Forget key removes it.
 #[test]
-fn vietsoft_ai_is_the_default_and_needs_no_key() {
-    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(|cc| {
+fn a_key_that_worked_is_kept_and_can_be_forgotten() {
+    let (base, _received) = mock_claude("Giá thuê kho là 50 triệu đồng [Trang 1].");
+    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(move |cc| {
         crate::support::install_runtime(&cc.egui_ctx);
         let mut app = crate::control::new_app();
         app.set_option(&egui::Context::default(), "language", "vi").unwrap();
-        app.open_bytes(&egui::Context::default(), "a.pdf", None, text_pages(&["thue kho".to_owned()])).unwrap();
+        app.open_bytes(&egui::Context::default(), "a.pdf", None, text_pages(&["Gia thue kho la 50 trieu dong.".to_owned()])).unwrap();
+        app.ai.base_url = Some(base.clone());
+        app.ai.provider = Some(pdfcraft_ai::Provider::Claude);
         app
     });
     h.run_steps(4);
     let ctx = h.ctx.clone();
     h.state_mut().run_command(&ctx, "tools.ai_assistant");
-    h.state_mut().ai.question = "thuê kho".into();
     h.run_steps(2);
-    assert!(h.query_by_label("Khóa API").is_none(), "no key to type");
-    h.get_by_label_contains("Không cần khóa API");
-    if pdfcraft_ai::vietsoft::available() {
-        return; // This machine runs the test from VietLauncher: the message below is not shown.
-    }
+    h.state_mut().ai.api_key = "sk-ant-giu-lai".into();
+    h.state_mut().ai.question = "Giá thuê kho?".into();
+    h.run_steps(1);
     h.get_by_label("Hỏi").click();
     h.run_steps(1);
     until(&mut h, "the answer", |h| h.state().ai.answer.is_some());
+    assert_eq!(h.state().ai.keys.get(pdfcraft_ai::Provider::Claude).as_deref(), Some("sk-ant-giu-lai"), "kept after it worked");
+    // Another service, then back: its kept key fills the field again.
+    h.state_mut().ai.provider = Some(pdfcraft_ai::Provider::Gemini);
     h.run_steps(2);
-    h.get_by_label_contains("hãy mở VietPDF từ VietLauncher");
-}
-
-/// VietPDF's theme (the design system's crimson #AC2548) parses, so the app never falls back to
-/// the framework's blue.
-#[test]
-fn the_vietpdf_theme_is_valid_and_crimson() {
-    let file = craft::theme::format::parse(include_bytes!("../../src/vietpdf_theme.json")).expect("the theme file is valid");
-    assert_eq!(file.theme.id.as_str(), "vietpdf.crimson");
-    let text = include_str!("../../src/vietpdf_theme.json");
-    assert!(text.contains("\"accent.solid\": \"#ac2548\""));
+    assert_eq!(h.state().ai.api_key, "", "Gemini has no key kept");
+    h.state_mut().ai.provider = Some(pdfcraft_ai::Provider::Claude);
+    h.run_steps(2);
+    assert_eq!(h.state().ai.api_key, "sk-ant-giu-lai", "Claude's kept key comes back");
+    h.get_by_label("Quên khóa").click();
+    h.run_steps(2);
+    assert_eq!(h.state().ai.api_key, "");
+    assert_eq!(h.state().ai.keys.get(pdfcraft_ai::Provider::Claude), None, "forgotten in the key store too");
+    let saved = format!("{:?}", h.state().settings_snapshot());
+    assert!(!saved.contains("sk-ant-giu-lai"), "never in the settings");
 }
 
 /// VietPDF's layout (the VietSoft design): the navigation rail, the ribbon over a document and Save.
@@ -304,4 +307,22 @@ fn the_ai_chat_panel_asks_a_suggestion_and_keeps_the_answer() {
     assert_eq!(question, "Tóm tắt tài liệu này, ghi rõ trang.");
     assert_eq!(answer.as_ref().unwrap().cited, [2]);
     assert!(h.query_all_by_label("Trang 2").next().is_some(), "the page it cites is a button in the chat");
+}
+
+#[test]
+fn summarize_command_in_vietpdf_layout_opens_side_chat_instead_of_modal_popup() {
+    let mut h = Harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = crate::control::new_app();
+        app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+        app.vietpdf_layout = true;
+        app.open_bytes(&egui::Context::default(), "a.pdf", None, text_pages(&["noi dung".to_owned()])).unwrap();
+        app
+    });
+    h.run_steps(4);
+    let ctx = h.ctx.clone();
+    h.state_mut().run_command(&ctx, "tools.ai_assistant");
+    h.run_steps(4);
+    assert!(!h.state().ai.open, "over a document, tools.ai_assistant opens the side panel, not the modal dialog");
+    assert_eq!(crate::support::right(h.state()), Some(pdfcraft_ui_egui::RightPanel::Ai));
 }

@@ -60,11 +60,17 @@ pub(super) fn nav_rail(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     if rail_item(ui, "folder", tl!("Files"), false, dark) {
         app.open_dialog();
     }
-    if rail_item(ui, "sparkles", tl!("Ask AI"), app.ai.open, dark) {
-        if app.active_ids().is_some() {
-            app.set_right(Some(crate::RightPanel::Ai));
+    let ai_open = app.ai.open || app.right() == Some(crate::RightPanel::Ai);
+    if rail_item(ui, "sparkles", tl!("Ask AI"), ai_open, dark) {
+        if app.right() == Some(crate::RightPanel::Ai) {
+            app.choose_right_panel(None);
         } else {
-            crate::workflows::ai_assistant::open(app);
+            // The chat beside an open document; the dialog on Home, or when a layout saved before the
+            // chat existed has no room for it.
+            let chat = app.active_ids().is_some() && crate::side_panels::try_show_panel(app, crate::side_panels::PanelId::Ai);
+            if !chat {
+                crate::workflows::ai_assistant::open(app);
+            }
         }
     }
     // Help and Settings at the foot of the rail.

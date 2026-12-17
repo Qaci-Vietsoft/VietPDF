@@ -1879,3 +1879,82 @@ fn each_printer_keeps_whether_it_prints_the_pages_reversed() {
     r.settle();
     assert_eq!(reversed(&r), (to("Stacker"), true));
 }
+
+// ── Kiểm lần 2 của agent kiểm thử (17/12/2026) ────────────────────────────────────────────────
+
+/// The text layer and the 2× raster of each page of `pdf`.
+fn qa_pages(pdf: &[u8]) -> Vec<(String, Vec<u8>)> {
+    use pdfcraft_render::{PageRenderer, RenderRequest, RequestKind};
+    let mut r = PageRenderer::new(Arc::new(pdf.to_vec()), Default::default());
+    (0..r.page_count())
+        .map(|p| {
+            let text = r.render(RenderRequest { page: p, kind: RequestKind::Text, scale: 1.0, ..Default::default() });
+            let pixels = r.render(RenderRequest { page: p, kind: RequestKind::Pixels, scale: 2.0, ..Default::default() });
+            assert!(pixels.error.is_none(), "{:?}", pixels.error);
+            (text.text.map(|t| t.plain_text().trim().to_string()).unwrap_or_default(), pixels.rgba.to_vec())
+        })
+        .collect()
+}
+
+/// add-page-organization / printing-and-safe-save, scenario "In tài liệu tiếng Việt ra PDF trên macOS".
+///
+/// GIVEN tài liệu 5 trang có chữ tiếng Việt; WHEN mở hộp thoại In, chọn phạm vi `1-3` và lưu thành
+/// PDF; THEN tệp PDF có đúng 3 trang và chữ tiếng Việt hiển thị đủ dấu như bản gốc. Chạy trên
+/// Windows qua hai đường: (a) đích "Save as PDF" của hộp thoại In; (b) bản PDF app gửi cho trình
+/// in hệ thống (trên macOS, nút PDF ▸ Lưu thành PDF của hộp thoại in hệ thống nhận chính bản này).
+/// CHƯA chạy trên macOS và hộp thoại in của macOS.
+#[test]
+fn scenario_in_tai_lieu_tieng_viet_ra_pdf_pham_vi_1_3() {
+    let texts = ["Trang một: Cộng hòa Xã hội Chủ nghĩa", "Trang hai: Độc lập — Tự do — Hạnh phúc", "Trang ba: nghiệp vụ, lực lượng, ở đó, mẫu", "Trang bốn", "Trang năm"];
+    let blank = pdfcraft_engine::Session::new().create_blank(300.0, 200.0, 5).unwrap();
+    let mut h = rig_on(saves(1), move |app| {
+        app.open_bytes(&egui::Context::default(), "Tài liệu tiếng Việt.pdf", None, blank.to_vec()).unwrap();
+    });
+    let ctx_h = h.ctx.clone();
+    for (page, text) in texts.iter().enumerate() {
+        let added = pdfcraft_engine::AddedText { rect: [20.0, 150.0, 290.0, 175.0], text: (*text).into(), ..Default::default() };
+        assert!(h.state_mut().apply_edit(&ctx_h, pdfcraft_engine::Edit::AddText { page, text: added }), "trang {page}");
+    }
+    h.run_steps(2);
+    let tab = h.state().views.len() - 1;
+    let original = h.state().session.save_bytes(h.state().views[tab].id).unwrap();
+    let source = qa_pages(&original);
+    assert_eq!(source.iter().map(|(t, _)| t.as_str()).collect::<Vec<_>>(), texts, "bản gốc có chữ tiếng Việt");
+    let check = |what: &str, pdf: &[u8]| {
+        let printed = qa_pages(pdf);
+        assert_eq!(printed.len(), 3, "{what}: đúng 3 trang");
+        for (i, ((text, pixels), (want_text, want_pixels))) in printed.iter().zip(&source).enumerate() {
+            assert_eq!(text, want_text, "{what}: trang {} giữ chữ tiếng Việt", i + 1);
+            assert!(pixels == want_pixels, "{what}: trang {} hiển thị giống bản gốc", i + 1);
+        }
+    };
+
+    // (a) Save as PDF của hộp thoại In.
+    h.open();
+    h.pick(None);
+    h.set("which", json!("range"));
+    h.set("range", json!("1-3"));
+    h.ok();
+    assert!(!h.is_open());
+    check("Save as PDF", &h.saved(0));
+
+    // (b) Bản PDF gửi cho trình in hệ thống (đường macOS dùng cho Lưu thành PDF).
+    let sent: Arc<Mutex<Vec<Vec<u8>>>> = Arc::default();
+    let kept = sent.clone();
+    h.state_mut().spooler = Some(Arc::new(move |pdf: &[u8], _job: &spool::Job| {
+        kept.lock().unwrap().push(pdf.to_vec());
+        Ok(String::new())
+    }));
+    list_printers(&mut h, &["Lưu thành PDF"]);
+    h.open();
+    h.settle();
+    h.pick(Some("Lưu thành PDF"));
+    h.settle();
+    h.set("which", json!("range"));
+    h.set("range", json!("1-3"));
+    h.ok();
+    h.run_print();
+    let sent = sent.lock().unwrap();
+    assert_eq!(sent.len(), 1, "một lệnh in tới hệ thống");
+    check("PDF gửi trình in hệ thống", &sent[0]);
+}

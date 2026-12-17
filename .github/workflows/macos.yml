@@ -1,0 +1,49 @@
+# VietPDF for macOS, built on a GitHub macOS runner when started by hand (Actions > macOS > Run
+# workflow): no build on push. The result is VietPDF.app as a DMG and as the zip VietLauncher
+# installs (vietpdf-<version>-macos-aarch64.zip), kept as the run's artifact for testers.
+# Unsigned (ad-hoc) unless the MACOS_* and APPLE_* secrets are set; macOS then asks the tester to
+# allow it in System Settings > Privacy & Security.
+name: macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: "aarch64 (Apple silicon), x86_64 (Intel) or universal"
+        default: aarch64
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-14
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: VietPDF
+      # The fonts VietPDF embeds (CRAFT_FONTS_DIR = ../craft-fonts), at the commit pdfcraft pins.
+      - uses: actions/checkout@v4
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Package
+        working-directory: VietPDF
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: packaging/macos/package.sh --arch "${{ inputs.arch }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vietpdf-macos-${{ inputs.arch }}
+          path: VietPDF/dist/release/vietpdf-*
+          if-no-files-found: error

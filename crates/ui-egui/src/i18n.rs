@@ -272,7 +272,7 @@ impl Lang {
         LANGUAGES.iter().filter_map(|l| Lang::from_code(l.code))
     }
 
-    /// Every registered language in the order a picker lists them: English first (the source
+    /// Every registered language in the order a picker lists them: Tiếng Việt first (VietPDF), then English (the source
     /// language and the fallback), then the rest by their own name with accents folded, so
     /// Čeština sits under C rather than after Z. Names in other scripts follow the Latin ones in
     /// code point order: Greek, Cyrillic, Hebrew, Arabic, then the CJK languages.
@@ -286,9 +286,11 @@ impl Lang {
     /// Latin-script fallback with the other Latin names when a script's face is missing, rather
     /// than sorting it into a block of unrenderable labels.
     pub fn for_picker_by(mut shown: impl FnMut(Lang) -> &'static str) -> Vec<Lang> {
-        let mut rest: Vec<Lang> = Lang::all().filter(|l| l.code() != Lang::EN.code()).collect();
+        // VietPDF: Tiếng Việt first, where its users look for it, then English.
+        let first: Vec<Lang> = Lang::from_code("vi").into_iter().chain(std::iter::once(Lang::EN)).collect();
+        let mut rest: Vec<Lang> = Lang::all().filter(|l| !first.iter().any(|f| f.code() == l.code())).collect();
         rest.sort_by_cached_key(|l| name_sort_key(shown(*l)));
-        std::iter::once(Lang::EN).chain(rest).collect()
+        first.into_iter().chain(rest).collect()
     }
 
     /// The language's name in itself (its `@id language.name` row), shown in the Preferences
@@ -762,11 +764,12 @@ mod picker_order_tests {
     use super::*;
 
     #[test]
-    fn picker_lists_english_first_then_names_alphabetically() {
+    fn picker_lists_vietnamese_and_english_first_then_names_alphabetically() {
         let order = Lang::for_picker();
-        assert_eq!(order.first().map(|l| l.code()), Some(Lang::EN.code()));
+        let codes: Vec<&str> = order.iter().take(2).map(|l| l.code()).collect();
+        assert_eq!(codes, ["vi", Lang::EN.code()], "Tiếng Việt, then English");
         assert_eq!(order.len(), Lang::all().count());
-        let keys: Vec<String> = order[1..].iter().map(|l| name_sort_key(l.name())).collect();
+        let keys: Vec<String> = order[2..].iter().map(|l| name_sort_key(l.name())).collect();
         assert!(keys.windows(2).all(|w| w[0] <= w[1]), "{keys:?}");
         assert_eq!(name_sort_key("Čeština"), "cestina");
         assert_eq!(name_sort_key("Türkçe"), "turkce");

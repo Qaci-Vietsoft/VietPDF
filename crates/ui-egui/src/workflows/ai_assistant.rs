@@ -19,10 +19,11 @@ use craft::theme::variant::Tone;
 use craft::ui::contract::Pad;
 use craft::ui::layout_components::{Row, Stack};
 use craft::ui::notices::Notice;
-use craft::ui::style::SurfaceKind;
+use craft::ui::primitives::Span;
 use craft::ui::sections::{DialogRole, FooterButton};
-use craft::ui::text::{SelectableText, TextField};
-use pdfcraft_ai::{Answer, Config, Provider};
+use craft::ui::style::SurfaceKind;
+use craft::ui::text::TextField;
+use pdfcraft_ai::{Answer, Config, Keys, Provider};
 use pdfcraft_engine::DocId;
 
 use crate::PdfCraftApp;
@@ -46,6 +47,11 @@ pub struct AiAssistant {
     asked: Option<String>,
     /// The chat beside the page: each question and its answer, oldest first.
     pub history: Vec<(String, Result<Answer, String>)>,
+    /// Where the user's keys are kept between sessions: the system's key store in the desktop app
+    /// ([`Keys::system`]), memory elsewhere. Never the settings file.
+    pub keys: Keys,
+    /// The provider whose kept key is in `api_key`.
+    loaded: Option<Provider>,
 }
 
 impl AiAssistant {
@@ -53,9 +59,29 @@ impl AiAssistant {
         self.pending.is_some()
     }
 
+    /// The chosen provider's kept key in the key field, once each time the provider changes.
+    fn load_key(&mut self) {
+        let provider = self.provider.unwrap_or(Provider::Claude);
+        if self.loaded != Some(provider) {
+            if let Some(kept) = self.keys.get(provider) {
+                self.api_key = kept;
+            } else if self.loaded.is_some() {
+                self.api_key.clear();
+            }
+            self.loaded = Some(provider);
+        }
+    }
+
+    /// Forgets the chosen provider's key, in the field and in the key store.
+    pub fn forget_key(&mut self) {
+        let provider = self.provider.unwrap_or(Provider::Claude);
+        let _ = self.keys.forget(provider);
+        self.api_key.clear();
+    }
+
     fn config(&self) -> Config {
         Config {
-            provider: self.provider.unwrap_or(Provider::VietSoft),
+            provider: self.provider.unwrap_or(Provider::Claude),
             api_key: self.api_key.trim().to_owned(),
             model: self.model.clone(),
             base_url: self.base_url.clone(),
@@ -104,6 +130,12 @@ impl PdfCraftApp {
         let Some((id, rx)) = &self.ai.pending else { return };
         match rx.try_recv() {
             Ok(result) => {
+                // A key that got an answer is kept for the next session.
+                if result.is_ok() && !self.ai.api_key.trim().is_empty() {
+                    let provider = self.ai.provider.unwrap_or(Provider::Claude);
+                    let key = self.ai.api_key.trim().to_owned();
+                    let _ = self.ai.keys.set(provider, &key);
+                }
                 let question = self.ai.asked.take().unwrap_or_default();
                 self.ai.history.push((question, result.clone()));
                 self.ai.answer = Some((*id, result));
@@ -158,7 +190,7 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         }
         let service = tl!("AI service").to_string();
         Field::new(service.clone()).show(ui, |ui, _| {
-            let mut provider = ai.provider.unwrap_or(Provider::VietSoft);
+            let mut provider = ai.provider.unwrap_or(Provider::Claude);
             RadioGroup::new(service.clone(), Bind::bound(&mut provider)).show(ui, |ui, _| {
                 // Side by side, as the design lays the services out.
                 Row::new().show(ui, |ui, _| {
@@ -169,24 +201,26 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
             });
             ai.provider = Some(provider);
         });
-        let provider = ai.provider.unwrap_or(Provider::VietSoft);
-        if provider.needs_key() {
-            Row::new().show(ui, |ui, _| {
-                TextField::new(tl!("API key"), Bind::bound(&mut ai.api_key)).masked().placeholder(tl!("Paste your own key")).show(ui);
-                TextField::new(tl!("Model"), Bind::bound(&mut ai.model)).placeholder(provider.default_model()).show(ui);
-            });
-            Text::new(tl!(
-                "Your key stays on this computer for this session only. Asking sends the question and at most 5 pages of this document to the service you chose."
-            ))
-            .shade(Shade::Muted)
-            .show(ui);
-        } else {
-            Text::new(tl!(
-                "No key needed: VietSoft AI uses your VietSoft account when VietLauncher opens VietPDF. Asking sends the question and at most 5 pages of this document to the AI your account chose (VietSoft's server or this computer)."
-            ))
-            .shade(Shade::Muted)
-            .show(ui);
+        ai.load_key();
+        let provider = ai.provider.unwrap_or(Provider::Claude);
+        let mut forget = false;
+        Row::new().show(ui, |ui, _| {
+            TextField::new(tl!("API key"), Bind::bound(&mut ai.api_key)).masked().placeholder(tl!("Paste your own key")).show(ui);
+            TextField::new(tl!("Model"), Bind::bound(&mut ai.model)).placeholder(provider.default_model()).show(ui);
+            if !ai.api_key.is_empty()
+                && Button::new(tl!("Forget key")).id_salt("ai-forget-key").variant(craft::theme::variant::Variant::GHOST).show(ui).response().clicked()
+            {
+                forget = true;
+            }
+        });
+        if forget {
+            ai.forget_key();
         }
+        Text::new(tl!(
+            "Your key is kept in this computer's secure store (Windows Credential Manager or macOS Keychain), never in VietPDF's settings. Asking sends the question and at most 5 pages of this document to the service you chose."
+        ))
+        .shade(Shade::Muted)
+        .show(ui);
         let input = TextField::new(tl!("Question"), Bind::bound(&mut ai.question))
             .lines(3)
             .submits()
@@ -202,15 +236,27 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                 // The answer card: the text, the pages it cites as chips, and the AI notice.
                 Stack::new().label(tl!("Answer")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Regular).show(ui, |ui, _| {
                     Text::new(tl!("Answer")).role(TypeRole::Heading).show(ui);
-                    SelectableText::new(tl!("Answer"), &answer.text).multiline().show(ui);
-                    if !answer.cited.is_empty() {
-                        Row::new().show(ui, |ui, _| {
-                            for &page in &answer.cited {
-                                if Button::new(format!("{} {page}", tl!("Page"))).icon(IconId::new("file")).show(ui).response().clicked() {
-                                    go_to = Some((id, page));
-                                }
+                    Text::styled(markdown_spans(&answer.text)).show(ui);
+                    let mut copy = false;
+                    Row::new().show(ui, |ui, _| {
+                        for &page in &answer.cited {
+                            if Button::new(format!("{} {page}", tl!("Page"))).icon(IconId::new("file")).show(ui).response().clicked() {
+                                go_to = Some((id, page));
                             }
-                        });
+                        }
+                        if Button::new(tl!("Copy"))
+                            .id_salt("ai-dialog-copy")
+                            .icon(IconId::new("copy"))
+                            .variant(craft::theme::variant::Variant::GHOST)
+                            .show(ui)
+                            .response()
+                            .clicked()
+                        {
+                            copy = true;
+                        }
+                    });
+                    if copy {
+                        ui.ctx().copy_text(plain_answer_text(&answer.text));
                     }
                     let _ = Notice::new(Tone::Warn, tl!("Generated by AI. Check it against the pages cited.").to_string()).show(ui);
                 });
@@ -251,6 +297,7 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     let about = app.active_ids().and_then(|(_, id)| app.session.get(id)).map(|doc| doc.display_name());
     let (mut ask, mut settings, mut go_to, mut suggestion) = (false, false, None, None);
     let ai = &mut app.ai;
+    ai.load_key();
     if let Some(name) = &about {
         Text::new(crate::i18n::fmt(tl!("Asking about {name}"), &[("name", name)])).shade(Shade::Muted).show(ui);
     }
@@ -260,16 +307,28 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
             let _ = Notice::new(Tone::Accent, question.clone()).show(ui);
             match answer {
                 Ok(answer) => {
-                    SelectableText::new(tl!("Answer"), &answer.text).multiline().show(ui);
-                    if !answer.cited.is_empty() {
-                        Row::new().show(ui, |ui, _| {
-                            for &page in &answer.cited {
-                                let label = format!("{} {page}", tl!("Page"));
-                                if Button::new(label).id_salt(("ai-chat-page", at, page)).icon(IconId::new("file")).show(ui).response().clicked() {
-                                    go_to = Some(page);
-                                }
+                    Text::styled(markdown_spans(&answer.text)).show(ui);
+                    let mut copy = false;
+                    Row::new().show(ui, |ui, _| {
+                        for &page in &answer.cited {
+                            let label = format!("{} {page}", tl!("Page"));
+                            if Button::new(label).id_salt(("ai-chat-page", at, page)).icon(IconId::new("file")).show(ui).response().clicked() {
+                                go_to = Some(page);
                             }
-                        });
+                        }
+                        if Button::new(tl!("Copy"))
+                            .id_salt(("ai-chat-copy", at))
+                            .icon(IconId::new("copy"))
+                            .variant(craft::theme::variant::Variant::GHOST)
+                            .show(ui)
+                            .response()
+                            .clicked()
+                        {
+                            copy = true;
+                        }
+                    });
+                    if copy {
+                        ui.ctx().copy_text(plain_answer_text(&answer.text));
                     }
                 }
                 Err(message) => {
@@ -296,7 +355,7 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         if Button::new(tl!("Ask")).id_salt("ai-chat-ask").variant(craft::theme::variant::Variant::PRIMARY).show(ui).response().clicked() {
             ask = true;
         }
-        let provider = ai.provider.unwrap_or(Provider::VietSoft);
+        let provider = ai.provider.unwrap_or(Provider::Claude);
         Text::new(provider.label()).shade(Shade::Muted).show(ui);
         if Button::new(tl!("Change")).id_salt("ai-chat-change").variant(craft::theme::variant::Variant::GHOST).show(ui).response().clicked() {
             settings = true;
@@ -315,5 +374,216 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     }
     if let (Some(page), Some((_, id))) = (go_to, app.active_ids()) {
         app.ai_go_to(id, page);
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
+struct InlineStyle {
+    strong: bool,
+    italic: bool,
+    mono: bool,
+    strikethrough: bool,
+}
+
+fn push_span(out: &mut Vec<Span<'static>>, text: &str, style: InlineStyle) {
+    if text.is_empty() {
+        return;
+    }
+    if let Some(last) = out.last_mut()
+        && last.strong == style.strong
+        && last.italic == style.italic
+        && last.mono == style.mono
+        && last.strikethrough == style.strikethrough
+    {
+        last.text.to_mut().push_str(text);
+        return;
+    }
+    let mut span = Span::new(text.to_owned());
+    if style.strong {
+        span = span.strong();
+    }
+    if style.italic {
+        span = span.italic();
+    }
+    if style.mono {
+        span = span.mono();
+    }
+    if style.strikethrough {
+        span = span.strikethrough();
+    }
+    out.push(span);
+}
+
+fn find_closing_delim(s: &str, delim: &str) -> Option<usize> {
+    let mut chars = s.char_indices();
+    while let Some((idx, ch)) = chars.next() {
+        if ch == '\\' {
+            let _ = chars.next();
+            continue;
+        }
+        if idx > 0 && s[idx..].starts_with(delim) {
+            if delim.len() == 1 {
+                // Avoid matching a single `*` or `_` inside a `**` or `__` run, or preceded by space.
+                let prev = s[..idx].chars().next_back();
+                let next = s[idx + delim.len()..].chars().next();
+                if prev.is_some_and(char::is_whitespace) || next == Some(ch) {
+                    continue;
+                }
+                if delim == "_" && next.is_some_and(char::is_alphanumeric) {
+                    continue;
+                }
+            }
+            return Some(idx);
+        }
+    }
+    None
+}
+
+fn parse_inline(s: &str, style: InlineStyle, out: &mut Vec<Span<'static>>) {
+    let mut rest = s;
+    let mut prev_char: Option<char> = None;
+    while !rest.is_empty() {
+        if let Some(after_slash) = rest.strip_prefix('\\')
+            && let Some(ch) = after_slash.chars().next()
+            && matches!(ch, '\\' | '*' | '_' | '`' | '~' | '#' | '[' | ']')
+        {
+            let mut buf = [0u8; 4];
+            let s_ch = ch.encode_utf8(&mut buf);
+            push_span(out, s_ch, style);
+            prev_char = Some(ch);
+            rest = &after_slash[ch.len_utf8()..];
+            continue;
+        }
+        if let Some(after) = rest.strip_prefix('`')
+            && let Some(end) = after.find('`')
+        {
+            push_span(out, &after[..end], InlineStyle { mono: true, ..style });
+            prev_char = Some('`');
+            rest = &after[end + 1..];
+            continue;
+        }
+        if let Some((delim, next_style)) = [
+            ("***", InlineStyle { strong: true, italic: true, ..style }),
+            ("___", InlineStyle { strong: true, italic: true, ..style }),
+            ("**", InlineStyle { strong: true, ..style }),
+            ("__", InlineStyle { strong: true, ..style }),
+            ("~~", InlineStyle { strikethrough: true, ..style }),
+        ]
+        .into_iter()
+        .find_map(|(d, st)| rest.strip_prefix(d).map(|after| (d, after, st)))
+        .and_then(|(d, after, st)| find_closing_delim(after, d).map(|end| (d, (after, end, st))))
+        {
+            let (after, end, st) = next_style;
+            parse_inline(&after[..end], st, out);
+            prev_char = delim.chars().next();
+            rest = &after[end + delim.len()..];
+            continue;
+        }
+        let single_delim = if rest.starts_with('*') && !rest.starts_with("**") {
+            Some('*')
+        } else if rest.starts_with('_') && !rest.starts_with("__") && !prev_char.is_some_and(char::is_alphanumeric) {
+            Some('_')
+        } else {
+            None
+        };
+        if let Some(d) = single_delim {
+            let after = &rest[1..];
+            let mut buf = [0u8; 4];
+            let delim_str = d.encode_utf8(&mut buf);
+            if !after.chars().next().is_none_or(char::is_whitespace)
+                && let Some(end) = find_closing_delim(after, delim_str)
+            {
+                parse_inline(&after[..end], InlineStyle { italic: true, ..style }, out);
+                prev_char = Some(d);
+                rest = &after[end + 1..];
+                continue;
+            }
+        }
+        let next_special = rest
+            .char_indices()
+            .skip(1)
+            .find(|&(_, c)| matches!(c, '\\' | '`' | '*' | '_' | '~'))
+            .map_or(rest.len(), |(i, _)| i);
+        let chunk = &rest[..next_special];
+        push_span(out, chunk, style);
+        prev_char = chunk.chars().next_back();
+        rest = &rest[next_special..];
+    }
+}
+
+/// Converts Markdown from an LLM reply into rich [`Span`]s (bold, italic, monospace, bullet
+/// points) so raw `**` or `*` markers never clutter the UI.
+pub(crate) fn markdown_spans(text: &str) -> Vec<Span<'static>> {
+    let normalized = text.replace("\r\n", "\n");
+    let mut out = Vec::new();
+    let mut in_fence = false;
+    let mut first_line = true;
+    for line in normalized.split('\n') {
+        let trimmed_start = line.trim_start();
+        if trimmed_start.starts_with("```") {
+            in_fence = !in_fence;
+            continue;
+        }
+        if !first_line {
+            push_span(&mut out, "\n", InlineStyle::default());
+        }
+        first_line = false;
+        if in_fence {
+            push_span(&mut out, line, InlineStyle { mono: true, ..InlineStyle::default() });
+            continue;
+        }
+        let hashes = trimmed_start.bytes().take_while(|&b| b == b'#').count();
+        if (1..=6).contains(&hashes) && trimmed_start[hashes..].starts_with([' ', '\t']) {
+            let heading = trimmed_start[hashes..].trim().trim_end_matches('#').trim_end();
+            parse_inline(heading, InlineStyle { strong: true, ..InlineStyle::default() }, &mut out);
+            continue;
+        }
+        let indent = line.len() - trimmed_start.len();
+        if let Some(after_bullet) = trimmed_start.strip_prefix("* ").or_else(|| trimmed_start.strip_prefix("- ")).or_else(|| trimmed_start.strip_prefix("+ ")) {
+            let bullet = if indent >= 2 { "  • " } else { "• " };
+            push_span(&mut out, bullet, InlineStyle::default());
+            parse_inline(after_bullet, InlineStyle::default(), &mut out);
+            continue;
+        }
+        parse_inline(line, InlineStyle::default(), &mut out);
+    }
+    if out.is_empty() {
+        out.push(Span::new(""));
+    }
+    out
+}
+
+/// Plain text of a formatted AI answer (for clipboard copy).
+pub(crate) fn plain_answer_text(text: &str) -> String {
+    markdown_spans(text).into_iter().map(|s| s.text.into_owned()).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn markdown_formats_bullets_and_bold_without_asterisks() {
+        let raw = "Dựa trên tài liệu:\n\n* **Cuộc kháng chiến chống Tống năm 981:** Giúp bảo vệ nền độc lập [Trang 6].\n* **Nguyên nhân:** Thắng lợi của `Trần Hưng Đạo` [Trang 8].";
+        let spans = markdown_spans(raw);
+        let plain: String = spans.iter().map(|s| s.text.as_ref()).collect();
+        assert!(!plain.contains('*'), "no raw asterisks in: {plain}");
+        assert!(!plain.contains('`'), "no raw backticks in: {plain}");
+        assert!(plain.contains("• Cuộc kháng chiến chống Tống năm 981: Giúp bảo vệ"), "{plain}");
+        assert!(spans.iter().any(|s| s.strong && s.text == "Cuộc kháng chiến chống Tống năm 981:"));
+        assert!(spans.iter().any(|s| s.mono && s.text == "Trần Hưng Đạo"));
+    }
+
+    #[test]
+    fn markdown_preserves_math_and_snake_case_while_formatting_headings_and_emphasis() {
+        let raw = "### Tóm tắt\nGiá trị 2 * 3 = 6 và biến `ten_bien_1` hoặc ten_bien_2, ***rất quan trọng*** và *ghi chú*.";
+        let spans = markdown_spans(raw);
+        let plain = plain_answer_text(raw);
+        assert!(plain.starts_with("Tóm tắt\n"), "{plain}");
+        assert!(plain.contains("2 * 3 = 6"), "{plain}");
+        assert!(plain.contains("ten_bien_2"), "{plain}");
+        assert!(spans.iter().any(|s| s.strong && s.text == "Tóm tắt"));
+        assert!(spans.iter().any(|s| s.strong && s.italic && s.text == "rất quan trọng"));
+        assert!(spans.iter().any(|s| s.italic && !s.strong && s.text == "ghi chú"));
     }
 }

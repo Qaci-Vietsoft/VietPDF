@@ -748,15 +748,34 @@ fn show_panel(app: &mut PdfCraftApp, panel: PanelId, visible: bool) -> Result<()
     set_shown(Arc::make_mut(&mut app.dock), panel, visible).map_err(|_| refused())
 }
 
+/// Fits a loaded workspace to the current panel set, adding newly introduced panels (such as
+/// `PanelId::Ai` in layouts saved before it existed) and repairing any column invariants.
+pub(crate) fn reconcile(app: &mut PdfCraftApp) {
+    let default = default_workspace(app.rail_side);
+    Arc::make_mut(&mut app.dock).reconcile(|_| true, permissions, &default);
+}
+
 /// Shows or hides `panel` in `workspace`. A side panel stays in the layout as an icon of its column: showing it
 /// expands the column with it in front, hiding it collapses the column to its icons. One closed from its tab comes
 /// back to its recorded place first.
 fn set_shown(workspace: &mut Workspace<PanelId>, panel: PanelId, visible: bool) -> Result<(), DockError> {
-    let fallback = (panel != PanelId::Toolbar && workspace.layout().contains(&PanelId::Toolbar)).then_some(PanelId::Toolbar);
     if panel.side().is_none() {
-        return workspace.set_visible(panel, visible, fallback, false, permissions);
+        if visible && panel == PanelId::Tools && !workspace.layout().contains(&panel) {
+            let mut trial = workspace.clone();
+            if trial.set_visible(panel, true, None, false, permissions).is_ok() && edge_of(&trial, panel).is_some() {
+                *workspace = trial;
+                return Ok(());
+            }
+            if let Some(anchor) = dock_columns(workspace, DockEdge::Start).last().and_then(|c| c.panels().next()).copied() {
+                return workspace
+                    .apply_all([Action::open_at(panel, anchor, DockPlacement::column(true)), Action::activate(panel)], false, permissions)
+                    .map(drop);
+            }
+        }
+        return workspace.set_visible(panel, visible, None, false, permissions);
     }
     if visible {
+        let fallback = SIDE.into_iter().find(|p| *p != panel && workspace.layout().contains(p));
         workspace.set_visible(panel, true, fallback, false, permissions)?;
         return workspace.apply(Action::set_iconic(panel, false), false, permissions).map(drop);
     }
@@ -769,6 +788,11 @@ fn set_shown(workspace: &mut Workspace<PanelId>, panel: PanelId, visible: bool) 
 /// The side panel `workspace` has open, `None` when every side panel is closed.
 pub(crate) fn right_of(workspace: &Workspace<PanelId>) -> Option<RightPanel> {
     open_side(workspace).and_then(PanelId::side)
+}
+
+/// Shows `panel`, saying nothing when the dock refuses; whether it shows.
+pub(crate) fn try_show_panel(app: &mut PdfCraftApp, panel: PanelId) -> bool {
+    show_panel(app, panel, true).is_ok() && app.dock.layout().contains(&panel)
 }
 
 /// Opens or closes `panel`, telling the user when the dock refuses.
@@ -1325,5 +1349,53 @@ mod tests {
             }
             assert!(SIDE.iter().all(|panel| workspace.layout().contains(panel)), "{close:?} dropped a rail icon");
         }
+    }
+
+    /// A saved workspace from before `PanelId::Ai` existed (or where `Tools` was hidden while anchored to a floating
+    /// `Toolbar`) reconciles cleanly and opens both `PanelId::Ai` and `PanelId::Tools` without refusing.
+    #[test]
+    fn legacy_saved_dock_reconciles_and_opens_ai_and_tools() {
+        let legacy = json!({
+            "version": 4,
+            "layout": {
+                "root": {
+                    "Split": {
+                        "axis": "X",
+                        "size": {"Ratio": 0.25},
+                        "first": {
+                            "Dock": {
+                                "side": "Start",
+                                "columns": [{
+                                    "groups": [{"panels": ["comments","bookmarks","pages","fields","layers","attachments","signatures","accessibility","tags","search","compare"], "active": 0, "minimized": false, "height": null}],
+                                    "width": 112.8,
+                                    "iconic": true,
+                                    "iconic_width": 76.0
+                                }]
+                            }
+                        },
+                        "second": {"Tabs": {"panels": ["document"], "active": 0}}
+                    }
+                },
+                "floating": [{
+                    "id": 2,
+                    "column": {"groups": [{"panels": ["toolbar"], "active": 0, "minimized": false, "height": null}], "width": null, "iconic": false, "iconic_width": null, "steps": 1},
+                    "rect": [279.6, 130.9, 52.0, 300.0]
+                }]
+            },
+            "hidden": [[
+                "tools",
+                {"floating": null, "anchor": "toolbar", "placement": {"Column": {"after": true}}, "size": null, "stack": null, "sibling": [], "group": {"minimized": false, "height": null, "column": {"side": "Start", "width": 240.4, "iconic": false, "iconic_width": null}}}
+            ]]
+        });
+        let mut h = harness(move |app| {
+            let mut settings = app.settings_snapshot();
+            settings.dock.rail_side = Some("Start".into());
+            settings.dock.dock = Some(legacy.to_string());
+            app.apply_desktop_settings(&settings);
+        });
+        assert!(try_show_panel(h.state_mut(), PanelId::Ai), "AI panel opens in legacy saved dock");
+        assert_eq!(h.state().right(), Some(RightPanel::Ai));
+        h.state_mut().set_left_open(true);
+        assert!(h.state().left_open(), "Tools panel opens even when its hidden anchor floated");
     }
 }
