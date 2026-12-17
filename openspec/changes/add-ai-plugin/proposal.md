@@ -7,7 +7,7 @@
 ## Thay đổi chính (What Changes)
 
 - **Bổ sung tầng cấu hình Plug-in AI theo ADR-0012**:
-  - Phạm vi PIC chốt 17/12/2026: người dùng tự nhập API key (BYOK: Claude, OpenAI, Gemini), giữ trong bộ nhớ của phiên, không ghi ra đĩa; và AI bên ngoài (Claude, Gemini, GPT) điều khiển VietPDF qua cổng MCP (`pdfcraft-cli mcp`). Mô hình chạy trên máy (Ollama, LM Studio) không thuộc phạm vi.
+  - Phạm vi PIC chốt 17/12/2026: người dùng tự nhập API key (BYOK: Claude, OpenAI, Gemini), giữ trong kho bảo mật của hệ điều hành (Windows Credential Manager, macOS Keychain), không ghi vào tệp cấu hình; và AI bên ngoài (Claude, Gemini, GPT) điều khiển VietPDF qua cổng MCP (`pdfcraft-cli mcp`). Mô hình chạy trên máy (Ollama, LM Studio) không thuộc phạm vi.
   - **Không** có chức năng "Đăng nhập bằng Claude" (OAuth tài khoản Anthropic) và **không** tự động gửi dữ liệu tài liệu khi người dùng chưa yêu cầu.
 - **Bổ sung trợ lý tóm tắt & hỏi đáp tiếng Việt có trích dẫn trang (RAG cục bộ)**:
   - Trích xuất và tìm kiếm trên máy trước (tái sử dụng chuẩn hóa không dấu tiếng Việt từ `pdfcraft-render`) để chọn ra tối đa các trang liên quan nhất, **chỉ gửi các trang liên quan** (thay vì toàn bộ file PDF) tới nhà cung cấp AI đã chọn.
@@ -36,7 +36,7 @@
 
 ### Năng lực mới (New Capabilities)
 
-- `ai-provider-byok-local`: Trợ lý AI bằng API key tự cấp (BYOK: Claude, OpenAI, Gemini), khóa chỉ giữ trong phiên; AI bên ngoài điều khiển VietPDF qua MCP.
+- `ai-provider-byok-local`: Trợ lý AI bằng API key tự cấp (BYOK: Claude, OpenAI, Gemini), khóa giữ trong kho bảo mật của hệ điều hành; AI bên ngoài điều khiển VietPDF qua MCP.
 - `ai-local-rag-qa`: Tìm kiếm lọc trang liên quan trên máy trước, tóm tắt tài liệu và hỏi đáp tiếng Việt có trích dẫn số trang tương tác được.
 
 ### Năng lực sửa đổi (Modified Capabilities)
@@ -48,4 +48,4 @@
 - **Crate / module dự kiến bổ sung** (chỉ thiết kế ở mức hợp đồng, chưa viết code):
   - Tạo crate hoặc module mới (ví dụ `pdfcraft-ai` / `crates/ai` theo ADR chung) tách rời khỏi nhân `pdfcraft-render` và `pdfcraft-engine` để giữ nguyên ranh giới offline cho app lõi.
   - `pdfcraft-ui-egui`: bảng bên phải Trợ lý AI (AI Assistant panel) và mục cài đặt nhà cung cấp AI trong Preferences.
-- **Ràng buộc bảo mật & giấy phép**: API key chỉ giữ trong bộ nhớ phiên (không ghi vào tệp cấu hình hay nhật ký); thư viện HTTP/keyring dùng giấy phép nằm trong danh sách cho phép của F-Eco; tôn trọng quyền cấm trích xuất hoặc cảnh báo rõ với tài liệu bảo mật nội bộ.
+- **Ràng buộc bảo mật & giấy phép**: API key lưu qua keyring hệ điều hành (không ghi vào tệp cấu hình hay nhật ký); thư viện HTTP/keyring dùng giấy phép nằm trong danh sách cho phép của F-Eco; tôn trọng quyền cấm trích xuất hoặc cảnh báo rõ với tài liệu bảo mật nội bộ.

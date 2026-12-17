@@ -16,9 +16,9 @@
 - [x] 2.1 Tạo module/crate `pdfcraft-ai` (hoặc tích hợp `vs-ai-client` của VietSoft theo `design.md`) hỗ trợ cấu hình BYOK (Claude, OpenAI, Gemini), không chứa luồng OAuth hãng AI; kèm unit test. (Phạm vi chốt 17/12/2026: bỏ Ollama, LM Studio.)
   Xác minh: unit test cấu hình và chuyển đổi payload request/response mock cho cả 3 nhà cung cấp đạt 100% pass.
   Kết quả (15/12/2026): crate `crates/ai` (Claude, OpenAI, Gemini; BYOK, chưa có Ollama/LM Studio theo phạm vi PIC chốt). `cargo test -p pdfcraft-ai` 9/9 với máy chủ giả 127.0.0.1.
-- [x] 2.2 API key chỉ giữ trong bộ nhớ phiên, không ghi ra đĩa, và khởi chạy app / mở PDF không tự ý gọi mạng tới AI; kèm test. (Phạm vi chốt 17/12/2026, thay cho kho bảo mật hệ điều hành.)
-  Xác minh: cài đặt lưu ra đĩa không chứa API key và số request mạng phát sinh khi mở PDF là `0`.
-  Kết quả (17/12/2026): `cargo test -p pdfcraft-ui-egui --test it nothing_is_sent_without_a_key` 1/1 (khóa không có trong `settings_snapshot`, không gửi khi chưa có khóa); `cargo test -p pdfcraft-ai` 12/12 (`nothing_is_sent_without_a_key_a_question_or_text_and_the_key_is_never_printed`).
+- [x] 2.2 Lưu API key bằng kho bảo mật hệ điều hành (Windows Credential Manager, macOS Keychain) và bảo đảm khởi chạy app / mở PDF không tự ý gọi mạng tới AI; kèm test.
+  Xác minh: tệp cấu hình trên đĩa không chứa chuỗi API key dạng rõ và số request mạng phát sinh khi mở PDF là `0`.
+  Kết quả (17/12/2026): khóa hỏi thành công được lưu qua `keyring` (mục "VietPDF AI"), có Quên khóa. `cargo test -p pdfcraft-ui-egui --test it ai_assistant` 10/10 (gồm `a_key_that_worked_is_kept_and_can_be_forgotten`: khóa không có trong `settings_snapshot`; `nothing_is_sent_without_a_key_and_the_key_is_not_saved`); `cargo test -p pdfcraft-ai` 11 đạt, 1 bỏ qua (`system_key_store_round_trip` chạy tay với kho thật).
 - [x] 2.3 AI bên ngoài (Claude, Gemini, GPT) điều khiển VietPDF qua MCP stdio (`pdfcraft-cli mcp`), có giới hạn thư mục; kèm test.
   Xác minh: phiên MCP qua stdio liệt kê và gọi được công cụ, từ chối tệp ngoài thư mục được phép, thoát mã `0` khi đóng stdin.
   Kết quả (17/12/2026): `cargo test -p pdfcraft-automation --test it mcp_session_over_stdio` 1/1; giới hạn thư mục kiểm ở add-batch-cli-mcp (test-report.md).

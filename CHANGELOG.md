@@ -8,8 +8,13 @@ Giao diện theo thiết kế VietSoft ("V-Launcher — layout desktop - VietPDF
 - Ribbon khi mở tài liệu: Xem, Chú thích, Chỉnh sửa, Trang, Biểu mẫu, Ký; In và nút Lưu.
 - Ô tìm công cụ và lệnh trên thanh tiêu đề; thanh chuyển trang và phóng to dưới trang.
 - Trang chủ: ô thả tệp nền hồng viền đứt (Tạo PDF mới, Mở tệp), 8 thẻ công cụ có dòng mô tả.
-- Trợ lý AI dạng chat bên phải (gợi ý Tóm tắt tài liệu, Liệt kê số liệu chính, chip trang), vẫn giữ
-  hộp thoại Trợ lý AI.
+- Trợ lý AI dạng chat bên phải, song song với trang (gợi ý Tóm tắt tài liệu, Liệt kê số liệu chính,
+  chip trang, Sao chép); câu trả lời hiển thị đậm/nghiêng/gạch đầu dòng, không còn ký tự `**`.
+- Trợ lý AI theo phạm vi chốt: khóa API của bạn (Gemini mặc định, Claude, OpenAI) giữ trong kho bảo mật
+  của máy (Windows Credential Manager, macOS Keychain), có Quên khóa; AI bên ngoài qua MCP. Bỏ VietSoft AI.
+- Sửa lỗi "Khu neo không cho phép thay đổi đó với bảng này" với bố cục đã lưu từ bản cũ.
+- Tiếng Việt đứng đầu danh sách ngôn ngữ; ẩn thanh công cụ nhanh trùng lặp.
+- Gói macOS mang tên VietPDF (VietPDF.app, DMG và zip cho VietLauncher), build bằng tay qua workflow macOS.
 
 Xem `docs/design-vietsoft.md` cho phần thiết kế đã làm và chưa làm.
 

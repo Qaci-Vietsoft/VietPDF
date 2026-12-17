@@ -322,7 +322,7 @@ fn vietpdf_store_shots() {
     save(&mut h, &dir, "3-tro-ly-ai");
 
     // Fill & Sign on the drawing: the typed Vietnamese signature under the rose.
-    let mut h = open("Hoa hồng.pdf", &art, "Trần Thị Hoa");
+    let mut h = open("Hoa hồng.pdf", &art, "Nguyễn Minh Trí");
     // The drawing's strokes carry the author name of the computer they were drawn on: keep the Comments panel shut.
     let ctx = h.ctx.clone();
     h.state_mut().set_option(&ctx, "panel", "none").unwrap();

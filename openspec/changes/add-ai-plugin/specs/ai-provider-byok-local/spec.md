@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Cho phép người dùng dùng AI với VietPDF theo hai cách đã chốt (PIC, 17/12/2026): trợ lý AI trong app bằng API key cá nhân (BYOK: Claude, OpenAI, Gemini), và AI bên ngoài (Claude, Gemini, GPT) điều khiển VietPDF qua cổng MCP. Tuân thủ ADR-0012, không lưu khóa ra đĩa, không gọi mạng khi người dùng chưa hỏi. Mô hình chạy trên máy (Ollama, LM Studio) không thuộc phạm vi.
+Cho phép người dùng dùng AI với VietPDF theo hai cách đã chốt (PIC, 17/12/2026): trợ lý AI trong app bằng API key cá nhân (BYOK: Claude, OpenAI, Gemini), và AI bên ngoài (Claude, Gemini, GPT) điều khiển VietPDF qua cổng MCP. Tuân thủ ADR-0012, khóa lưu trong kho bảo mật của hệ điều hành, không gọi mạng khi người dùng chưa hỏi. Mô hình chạy trên máy (Ollama, LM Studio) không thuộc phạm vi.
 
 ## ADDED Requirements
 
@@ -22,8 +22,8 @@ Hệ thống SHALL cung cấp máy chủ MCP qua stdio (`pdfcraft-cli mcp`) đ�
 - **WHEN** ứng dụng gửi `initialize`, liệt kê công cụ và gọi một công cụ trên tệp PDF trong thư mục đó
 - **THEN** máy chủ trả danh sách công cụ và kết quả gọi công cụ đúng giao thức MCP, từ chối tệp ngoài thư mục được phép (`isError: true`) và thoát mã `0` khi đóng stdin.
 
-### Requirement: API key không ghi ra đĩa và chỉ gửi dữ liệu khi người dùng thao tác
-Hệ thống MUST chỉ giữ API key trong bộ nhớ của phiên làm việc (không ghi vào tệp cấu hình hay nhật ký) và chỉ gửi trích đoạn trang khi người dùng chủ động gửi lệnh tóm tắt hoặc hỏi đáp.
+### Requirement: API key lưu trong kho bảo mật và chỉ gửi dữ liệu khi người dùng thao tác
+Hệ thống MUST lưu API key trong kho bảo mật của hệ điều hành (Windows Credential Manager, macOS Keychain), không ghi vào tệp cấu hình hay nhật ký, và chỉ gửi trích đoạn trang khi người dùng chủ động gửi lệnh tóm tắt hoặc hỏi đáp.
 
 #### Scenario: API key không lộ trong tệp cấu hình và không tự ý gọi mạng
 - **GIVEN** người dùng nhập một API key thử nghiệm trong trợ lý AI
