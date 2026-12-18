@@ -8,6 +8,9 @@
 //!
 //! Nothing here touches the network until [`ask`] is called: opening a PDF or starting the app
 //! makes no request. The key is the caller's to keep; this crate neither stores nor logs it.
+//!
+//! Without a key, the AI tool the user has signed in to on this computer (Claude Code, Codex,
+//! Gemini CLI) answers instead: [`cli`] runs it with the question on stdin.
 
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
@@ -19,19 +22,41 @@ pub const MAX_PAGES: usize = 5;
 /// Characters of one page sent, at most; the rest of a very long page is left out.
 pub const MAX_PAGE_CHARS: usize = 6000;
 
+#[cfg(not(target_arch = "wasm32"))]
+pub mod cli;
 mod keys;
 pub use keys::{KeyStore, Keys, MemoryKeys};
 
-/// The AI services the assistant can ask, each with the user's own API key (PIC's scope, 17/12/2026).
+/// The AI services the assistant can ask: with the user's own API key, or through the AI tool the
+/// user has signed in to on this computer (no key; PIC, 18/12/2026).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Provider {
     Claude,
     OpenAi,
     Gemini,
+    /// Claude Code, signed in with the user's Claude plan.
+    ClaudeCode,
+    /// Codex, signed in with the user's ChatGPT plan.
+    Codex,
+    /// Gemini CLI, signed in with the user's Google account.
+    GeminiCli,
 }
 
 impl Provider {
-    pub const ALL: [Provider; 3] = [Provider::Gemini, Provider::Claude, Provider::OpenAi];
+    pub const ALL: [Provider; 6] =
+        [Provider::Gemini, Provider::Claude, Provider::OpenAi, Provider::ClaudeCode, Provider::Codex, Provider::GeminiCli];
+    /// The ones that need no key.
+    pub const CLI: [Provider; 3] = [Provider::ClaudeCode, Provider::Codex, Provider::GeminiCli];
+
+    /// Whether it is an AI tool on this computer rather than a service asked with a key.
+    pub fn is_cli(self) -> bool {
+        Provider::CLI.contains(&self)
+    }
+
+    /// Whether the user enters an API key for it.
+    pub fn needs_key(self) -> bool {
+        !self.is_cli()
+    }
 
     /// The name its key is kept under in the system's key store.
     pub fn id(self) -> &'static str {
@@ -39,6 +64,9 @@ impl Provider {
             Provider::Claude => "claude",
             Provider::OpenAi => "openai",
             Provider::Gemini => "gemini",
+            Provider::ClaudeCode => "claude-code",
+            Provider::Codex => "codex",
+            Provider::GeminiCli => "gemini-cli",
         }
     }
 
@@ -47,15 +75,19 @@ impl Provider {
             Provider::Claude => "Claude (Anthropic)",
             Provider::OpenAi => "OpenAI",
             Provider::Gemini => "Gemini (Google)",
+            Provider::ClaudeCode => "Claude Code",
+            Provider::Codex => "Codex (ChatGPT)",
+            Provider::GeminiCli => "Gemini CLI",
         }
     }
 
-    /// The model used when none is entered.
+    /// The model used when none is entered; empty for a tool's own default.
     pub fn default_model(self) -> &'static str {
         match self {
             Provider::Claude => "claude-sonnet-5-5",
             Provider::OpenAi => "gpt-5-mini",
             Provider::Gemini => "gemini-2.5-flash",
+            Provider::ClaudeCode | Provider::Codex | Provider::GeminiCli => "",
         }
     }
 
@@ -64,6 +96,7 @@ impl Provider {
             Provider::Claude => "https://api.anthropic.com",
             Provider::OpenAi => "https://api.openai.com",
             Provider::Gemini => "https://generativelanguage.googleapis.com",
+            Provider::ClaudeCode | Provider::Codex | Provider::GeminiCli => "",
         }
     }
 }
@@ -75,7 +108,8 @@ pub struct Config {
     pub api_key: String,
     /// Empty for [`Provider::default_model`].
     pub model: String,
-    /// The service's address; `None` for its public one. Tests point it at a local server.
+    /// The service's address; `None` for its public one. Tests point it at a local server. For an AI
+    /// tool, its program in place of looking for it.
     pub base_url: Option<String>,
 }
 
@@ -119,6 +153,10 @@ pub enum Error {
     Network { provider: &'static str, message: String },
     #[error("{0} trả về nội dung không đọc được.")]
     BadReply(&'static str),
+    #[error("Chưa cài {provider} trên máy này. Cài bằng lệnh: {install} (cần Node.js), rồi đăng nhập.")]
+    NoTool { provider: &'static str, install: &'static str },
+    #[error("{provider} chưa đăng nhập. Mở cửa sổ dòng lệnh, chạy: {login}, đăng nhập rồi hỏi lại.")]
+    SignedOut { provider: &'static str, login: &'static str },
 }
 
 /// A request to send: where, with which headers and what body.
@@ -168,6 +206,12 @@ pub fn build_request(config: &Config, user: &str) -> Request {
                 "contents": [{ "role": "user", "parts": [{ "text": user }] }],
             }),
         },
+        // An AI tool reads one text on stdin: the instructions, then the pages and the question.
+        Provider::ClaudeCode | Provider::Codex | Provider::GeminiCli => Request {
+            url: base.to_owned(),
+            headers: Vec::new(),
+            body: json!({ "prompt": format!("{SYSTEM_PROMPT}\n\n{user}") }),
+        },
     }
 }
 
@@ -186,6 +230,7 @@ pub fn parse_reply(provider: Provider, reply: &Value) -> Result<String, Error> {
         Provider::Claude => texts(reply["content"].as_array(), Some("text")),
         Provider::OpenAi => reply["choices"][0]["message"]["content"].as_str().unwrap_or_default().to_owned(),
         Provider::Gemini => texts(reply["candidates"][0]["content"]["parts"].as_array(), None),
+        Provider::ClaudeCode | Provider::Codex | Provider::GeminiCli => reply["text"].as_str().unwrap_or_default().to_owned(),
     };
     if text.trim().is_empty() { Err(Error::BadReply(provider.label())) } else { Ok(text.trim().to_owned()) }
 }
@@ -285,7 +330,7 @@ pub struct Answer {
 
 /// What [`ask`] would send for `question`: the pages chosen and the request. No network.
 pub fn prepare(config: &Config, pages: &[String], question: &str) -> Result<(Vec<usize>, Request), Error> {
-    if config.api_key.trim().is_empty() {
+    if config.provider.needs_key() && config.api_key.trim().is_empty() {
         return Err(Error::NoKey(config.provider.label()));
     }
     if question.trim().is_empty() {
@@ -308,11 +353,27 @@ pub fn prepare(config: &Config, pages: &[String], question: &str) -> Result<(Vec
 /// the service answers; run it off the UI thread.
 pub fn ask(config: &Config, pages: &[String], question: &str) -> Result<Answer, Error> {
     let (chosen, request) = prepare(config, pages, question)?;
-    let reply = send(config.provider, &request)?;
-    let text = parse_reply(config.provider, &reply)?;
+    let text = if config.provider.is_cli() {
+        ask_tool(config, &request)?
+    } else {
+        let reply = send(config.provider, &request)?;
+        parse_reply(config.provider, &reply)?
+    };
     let sent: Vec<u32> = chosen.iter().map(|&p| p as u32 + 1).collect();
     let cited = citations(&text).into_iter().filter(|n| sent.contains(n)).collect();
     Ok(Answer { text, cited, sent })
+}
+
+#[cfg(target_arch = "wasm32")]
+fn ask_tool(config: &Config, _request: &Request) -> Result<String, Error> {
+    Err(Error::Network { provider: config.provider.label(), message: "trợ lý AI chưa chạy được trên bản web".into() })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn ask_tool(config: &Config, request: &Request) -> Result<String, Error> {
+    let program = config.base_url.as_deref().filter(|p| !p.trim().is_empty());
+    let prompt = request.body["prompt"].as_str().unwrap_or_default();
+    cli::ask(config.provider, program, config.model(), prompt)
 }
 
 #[cfg(target_arch = "wasm32")]

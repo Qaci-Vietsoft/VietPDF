@@ -8,6 +8,7 @@ bạn, không cần tài khoản. Chỉ Trợ lý AI gửi dữ liệu ra ngoài
 1. Mở **VietLauncher**, vào cửa hàng, tìm **VietPDF**, bấm **Cài đặt**.
 2. Bấm **Mở** trong VietLauncher. VietLauncher cũng tự cập nhật và gỡ VietPDF.
 3. Đổi ngôn ngữ giao diện: **Cài đặt** (góc dưới thanh bên trái) ▸ Ngôn ngữ. Tiếng Việt nằm đầu danh sách.
+   Sáng/tối: **Cài đặt** ▸ Giao diện ▸ Chế độ hiển thị.
 
 Yêu cầu: Windows 10/11 64-bit. Bản macOS đang được kiểm thử.
 
@@ -88,6 +89,10 @@ trong Cài đặt nếu tin nguồn tệp.
 - Muốn gỡ khóa khỏi máy: bấm **Thay đổi** ▸ **Quên khóa**.
 - Mỗi lần hỏi, VietPDF chỉ gửi câu hỏi và tối đa 5 trang liên quan nhất. Mở app hay mở tệp không gửi gì.
 - Câu trả lời do AI tạo. Hãy đối chiếu với trang được trích dẫn.
+
+**Không có khóa API?** Nếu máy đã cài và đăng nhập Claude Code, Codex hoặc Gemini CLI: **Thay đổi** ▸
+**Thiết lập tự động**. VietPDF dùng công cụ đó, tính vào gói Claude / ChatGPT / Google của bạn (cách cài
+xem [ai-assistant.md](ai-assistant.md)).
 
 **Dùng AI bên ngoài (Claude, Gemini, GPT) qua MCP**, dành cho người dùng kỹ thuật: chạy
 `pdfcraft-cli mcp --root <thư mục>` (cài theo [mcp.md](mcp.md)). AI chỉ đọc và ghi được tệp trong thư

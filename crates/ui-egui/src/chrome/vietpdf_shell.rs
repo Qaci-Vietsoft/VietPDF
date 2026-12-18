@@ -33,12 +33,22 @@ fn rail_item(ui: &mut egui::Ui, icon: &'static str, label: &'static str, selecte
     // The design's crimson for the chosen item, grey for the others, in the app's appearance.
     let rgb = egui::Color32::from_rgb;
     let (accent, muted) = if dark { (rgb(0xe2, 0x57, 0x7b), rgb(0xae, 0xae, 0xb6)) } else { (rgb(0xac, 0x25, 0x48), rgb(0x5e, 0x5e, 0x66)) };
-    ui.vertical_centered(|ui| {
-        let button = IconButton::new(IconId::new(icon)).label(label).selected(selected).show(ui).clicked();
-        let text = egui::RichText::new(label).size(12.0).color(if selected { accent } else { muted });
-        let name = ui.add(egui::Label::new(text).sense(egui::Sense::click()).selectable(false)).clicked();
-        ui.add_space(6.0);
-        button || name
+    ui.push_id(("vietpdf-rail", icon), |ui| {
+        ui.vertical_centered(|ui| {
+            let button = IconButton::new(IconId::new(icon)).label(label).selected(selected).show(ui).clicked();
+            let text = egui::RichText::new(label).size(12.0).color(if selected { accent } else { muted });
+            // The name is clicked by where the pointer is, not as a widget of its own: a pass that lays the
+            // rail out twice (a dialog changing size) would give a clickable label a second id and flash
+            // egui's red id-clash warning over the rail.
+            let name = ui.add(egui::Label::new(text).selectable(false));
+            let clicked = name.contains_pointer() && ui.input(|i| i.pointer.primary_clicked());
+            if name.contains_pointer() {
+                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+            }
+            ui.add_space(6.0);
+            button || clicked
+        })
+        .inner
     })
     .inner
 }

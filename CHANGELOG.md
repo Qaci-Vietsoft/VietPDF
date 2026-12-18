@@ -1,5 +1,15 @@
 # Nhật ký thay đổi VietPDF
 
+## Chưa phát hành (18/12/2026)
+
+- Trợ lý AI không cần khóa: dùng Claude Code, Codex hoặc Gemini CLI đã đăng nhập trên máy (nút Thiết lập
+  tự động), chạy trong thư mục tạm rỗng, tắt công cụ đọc tệp và chạy lệnh của AI.
+- Sửa chữ đỏ "First use of widget ID…" nhấp nháy ở thanh điều hướng trái khi gõ mật khẩu (Bảo vệ) hoặc khi
+  hộp thoại đổi kích thước; dịch "Strength" thành "Độ mạnh".
+- Bỏ các tùy chọn không có tác dụng trong bố cục VietPDF: ô chọn giao diện sáng/tối (thay bằng Chế độ hiển
+  thị: Theo hệ thống, Sáng, Tối), phía bảng công cụ, phía thanh điều hướng, vị trí điều khiển chuyển trang,
+  kiểm tra cập nhật khi khởi động (VietLauncher cập nhật app); ẩn các lệnh tương ứng khỏi Ctrl+K.
+
 ## 0.2.2 (17/12/2026)
 
 Giao diện theo thiết kế VietSoft ("V-Launcher — layout desktop - VietPDF"), bật ở app desktop:

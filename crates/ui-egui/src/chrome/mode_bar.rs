@@ -126,5 +126,10 @@ fn palette_entries(app: &PdfCraftApp, ctx: &egui::Context) -> Vec<HelpEntry> {
             }
         }
     }
+    // VietPDF's layout places the rails itself and VietLauncher updates the app: these would do nothing.
+    if app.vietpdf_layout {
+        const INERT: [&str; 5] = ["view.rail.left", "view.rail.right", "view.rail.top", "view.rail.in_rail", "help.check_updates"];
+        entries.retain(|e| !INERT.contains(&e.command().id.as_str()));
+    }
     entries
 }

@@ -80,6 +80,7 @@ fn reply_of(provider: Provider) -> Value {
         Provider::Claude => json!({ "content": [{ "type": "text", "text": ANSWER }], "stop_reason": "end_turn" }),
         Provider::OpenAi => json!({ "choices": [{ "message": { "role": "assistant", "content": ANSWER } }] }),
         Provider::Gemini => json!({ "candidates": [{ "content": { "role": "model", "parts": [{ "text": ANSWER }] } }] }),
+        Provider::ClaudeCode | Provider::Codex | Provider::GeminiCli => json!({ "text": ANSWER }),
     }
 }
 
@@ -120,7 +121,7 @@ fn citations_are_read_back() {
 
 #[test]
 fn each_provider_is_asked_in_its_own_format_and_its_answer_cites_the_pages_sent() {
-    for provider in Provider::ALL {
+    for provider in Provider::ALL.into_iter().filter(|p| p.needs_key()) {
         let (base, received) = mock(200, reply_of(provider));
         let config = Config { provider, api_key: "khoa-thu-123".into(), model: String::new(), base_url: Some(base) };
         let answer = ask(&config, &document(), "Giá thuê kho là bao nhiêu?").unwrap();
@@ -151,6 +152,7 @@ fn each_provider_is_asked_in_its_own_format_and_its_answer_cites_the_pages_sent(
                 assert!(request.body["systemInstruction"]["parts"][0]["text"].as_str().unwrap().contains("[Trang N]"));
                 assert!(request.body["contents"][0]["parts"][0]["text"].as_str().unwrap().contains("[Trang 18]"));
             }
+            Provider::ClaudeCode | Provider::Codex | Provider::GeminiCli => unreachable!("no key, no service"),
         }
     }
 }
@@ -165,7 +167,7 @@ fn a_model_entered_by_the_user_is_the_one_asked() {
 
 #[test]
 fn a_rejected_key_says_so_in_vietnamese() {
-    for provider in Provider::ALL {
+    for provider in Provider::ALL.into_iter().filter(|p| p.needs_key()) {
         let (base, _received) = mock(401, json!({ "error": { "type": "authentication_error", "message": "invalid x-api-key" } }));
         let config = Config { provider, api_key: "sai".into(), model: String::new(), base_url: Some(base) };
         let error = ask(&config, &document(), "thuê kho").unwrap_err();
@@ -234,4 +236,76 @@ fn system_key_store_round_trip() {
     assert_eq!(keys.get(Provider::Gemini).as_deref(), Some("khoa-thu-he-thong"));
     keys.forget(Provider::Gemini).unwrap();
     assert_eq!(keys.get(Provider::Gemini), None);
+}
+
+/// An AI tool signed in on this computer needs no key: one text goes on stdin, the instructions
+/// first, then the chosen pages and the question.
+#[test]
+fn an_ai_tool_needs_no_key_and_gets_one_text_with_the_instructions_and_pages() {
+    for provider in Provider::CLI {
+        assert!(!provider.needs_key() && provider.is_cli());
+        let config = Config { provider, api_key: String::new(), model: String::new(), base_url: None };
+        let (chosen, request) = prepare(&config, &document(), "Giá thuê kho là bao nhiêu?").unwrap();
+        assert_eq!(chosen, [17, 41]);
+        let prompt = request.body["prompt"].as_str().unwrap();
+        assert!(prompt.starts_with("Bạn là trợ lý đọc tài liệu PDF của VietPDF"), "{provider:?}");
+        assert!(prompt.contains("[Trang 18]") && prompt.contains("[Trang 42]") && !prompt.contains("[Trang 1]"));
+    }
+}
+
+/// Each tool's output read as the guide says: Claude Code's JSON `result`, Codex's answer file,
+/// Gemini CLI's JSON `response` after other text; a tool that isn't signed in says how to sign in.
+#[test]
+fn each_ai_tool_answer_is_read_from_its_own_output() {
+    use pdfcraft_ai::cli::parse_output;
+    let claude = json!({ "type": "result", "is_error": false, "result": ANSWER }).to_string();
+    assert_eq!(parse_output(Provider::ClaudeCode, &claude, "", None).unwrap(), ANSWER);
+    assert_eq!(parse_output(Provider::Codex, "", "", Some(&format!("{ANSWER}\n"))).unwrap(), ANSWER);
+    let gemini = format!("Loaded cached credentials.\n{}", json!({ "response": ANSWER, "stats": {} }));
+    assert_eq!(parse_output(Provider::GeminiCli, &gemini, "", None).unwrap(), ANSWER);
+
+    let signed_out = json!({ "is_error": true, "result": "Invalid API key · Please run /login" }).to_string();
+    let error = parse_output(Provider::ClaudeCode, &signed_out, "", None).unwrap_err();
+    assert_eq!(error, Error::SignedOut { provider: "Claude Code", login: "claude auth login" });
+    assert!(error.to_string().contains("chưa đăng nhập"));
+    let codex = parse_output(Provider::Codex, "", r#"ERROR: {"message":"The 'gpt-9' model is not supported"}"#, None).unwrap_err();
+    assert!(matches!(&codex, Error::Refused { message, .. } if message.contains("not supported")), "{codex:?}");
+    let quota = json!({ "error": { "message": "Quota exceeded" } }).to_string();
+    assert!(matches!(parse_output(Provider::GeminiCli, &quota, "", None), Err(Error::Refused { .. })));
+    assert_eq!(parse_output(Provider::GeminiCli, "", "", None), Err(Error::Refused { provider: "Gemini CLI", status: 0, message: String::new() }));
+}
+
+/// A stand-in for Claude Code, run as a real child process: it gets the question on stdin in an
+/// empty folder, and its answer comes back with the pages it cites.
+#[cfg(windows)]
+#[test]
+fn a_signed_in_ai_tool_is_run_with_the_question_on_stdin() {
+    let dir = std::env::temp_dir().join(format!("vietpdf-ai-fake-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let seen = dir.join("stdin.txt");
+    let tool = dir.join("claude.cmd");
+    let reply = json!({ "is_error": false, "result": ANSWER }).to_string();
+    std::fs::write(&tool, format!("@echo off\r\nmore > \"{}\"\r\necho {}\r\n", seen.display(), reply.replace('%', "%%"))).unwrap();
+    let config = Config { provider: Provider::ClaudeCode, api_key: String::new(), model: String::new(), base_url: Some(tool.display().to_string()) };
+    let answer = ask(&config, &document(), "Giá thuê kho là bao nhiêu?").unwrap();
+    assert_eq!(answer.text, ANSWER);
+    assert_eq!(answer.cited, [18, 42]);
+    let stdin = std::fs::read(&seen).unwrap();
+    assert!(String::from_utf8_lossy(&stdin).contains("Trang 18"), "the pages went on stdin");
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+/// No tool installed: the message says how to install it.
+#[test]
+fn a_missing_ai_tool_says_how_to_install_it() {
+    let config = Config {
+        provider: Provider::Codex,
+        api_key: String::new(),
+        model: String::new(),
+        base_url: Some("Z:/khong-co/codex.exe".into()),
+    };
+    let error = ask(&config, &document(), "thuê kho").unwrap_err();
+    assert!(matches!(error, Error::Network { .. }), "{error:?}");
+    let install = Error::NoTool { provider: "Codex (ChatGPT)", install: pdfcraft_ai::cli::install_command(Provider::Codex) };
+    assert!(install.to_string().contains("npm install -g @openai/codex"));
 }

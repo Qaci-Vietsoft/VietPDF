@@ -1,6 +1,6 @@
 [package]
 name = "pdfcraft-ai"
-description = "VietPDF AI assistant: questions about a document answered by Claude, OpenAI or Gemini with the user's own API key, citing pages as [Trang N]"
+description = "VietPDF AI assistant: questions about a document answered by Claude, OpenAI or Gemini with the user's own API key, or by the Claude Code, Codex or Gemini CLI the user signed in to, citing pages as [Trang N]"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

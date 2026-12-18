@@ -29,3 +29,11 @@ Hệ thống MUST lưu API key trong kho bảo mật của hệ điều hành (W
 - **GIVEN** người dùng nhập một API key thử nghiệm trong trợ lý AI
 - **WHEN** kiểm tra cài đặt được lưu ra đĩa và theo dõi yêu cầu mạng lúc mở một tệp PDF mà chưa bấm Tóm tắt hay Hỏi
 - **THEN** API key không xuất hiện trong cài đặt được lưu và có `0` yêu cầu mạng gửi tới API AI.
+
+### Requirement: Trợ lý AI bằng công cụ AI đã đăng nhập trên máy, không cần API key
+Hệ thống SHALL cho phép chọn Claude Code, Codex hoặc Gemini CLI đã cài và đăng nhập trên máy người dùng làm nhà cung cấp, gửi câu hỏi qua stdin của tiến trình con chạy trong thư mục tạm rỗng với công cụ đọc tệp/chạy lệnh của AI bị tắt, và MUST NOT đọc, in hay lưu token đăng nhập của các công cụ đó (PIC bổ sung 18/12/2026).
+
+#### Scenario: Hỏi bằng công cụ AI đã đăng nhập
+- **GIVEN** một tài liệu PDF đang mở và người dùng chọn Claude Code, Codex hoặc Gemini CLI (hoặc bấm Thiết lập tự động) mà không nhập API key
+- **WHEN** người dùng đặt một câu hỏi và bấm Hỏi
+- **THEN** hệ thống chạy công cụ đó với câu hỏi và tối đa 5 trang liên quan qua stdin, đọc câu trả lời từ đầu ra của công cụ và hiển thị kèm trích dẫn trang; công cụ chưa cài thì báo lệnh cài, chưa đăng nhập thì báo lệnh đăng nhập, bằng tiếng Việt.

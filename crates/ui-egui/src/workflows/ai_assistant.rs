@@ -1,9 +1,10 @@
 //! The AI assistant (VietPDF, add-ai-plugin, WBS 4.14): a question about the open document,
-//! answered by Claude, OpenAI or Gemini with the user's own API key ([`pdfcraft_ai`]). The
-//! answer cites pages as `[Trang N]`; each is a button that goes to that page.
+//! answered by Claude, OpenAI or Gemini with the user's own API key, or by the Claude Code, Codex
+//! or Gemini CLI the user signed in to on this computer, no key ([`pdfcraft_ai`]). The answer
+//! cites pages as `[Trang N]`; each is a button that goes to that page.
 //!
-//! The key is kept in memory for this session only, never in the settings file. Nothing is sent
-//! until Ask is pressed, and then only the question and at most five pages' text.
+//! The key is kept in the system's key store, never in the settings file. Nothing is sent until
+//! Ask is pressed, and then only the question and at most five pages' text.
 
 use std::sync::mpsc;
 
@@ -56,6 +57,10 @@ pub struct AiAssistant {
     pub keys: Keys,
     /// The provider whose kept key is in `api_key`.
     loaded: Option<Provider>,
+    /// "Set up automatically" looking for a signed-in AI tool, off the UI thread.
+    detecting: Option<mpsc::Receiver<Result<Provider, String>>>,
+    /// What the last look found, shown under the service.
+    pub tool_note: Option<Result<String, String>>,
 }
 
 impl AiAssistant {
@@ -87,6 +92,45 @@ impl AiAssistant {
         self.api_key.clear();
     }
 
+    /// Whether Ask can go: a key for a service, nothing for an AI tool on this computer.
+    pub fn ready(&self) -> bool {
+        !self.selected_provider().needs_key() || !self.api_key.trim().is_empty()
+    }
+
+    /// Looks for a signed-in AI tool (Claude Code, Codex, Gemini CLI) and chooses the first one.
+    pub fn detect_tool(&mut self, ctx: &egui::Context) {
+        if self.detecting.is_some() || cfg!(target_arch = "wasm32") {
+            return;
+        }
+        let (tx, rx) = mpsc::channel();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || {
+            let _ = tx.send(detect());
+            ctx.request_repaint();
+        });
+        self.detecting = Some(rx);
+        self.tool_note = None;
+    }
+
+    /// Takes what the look found.
+    fn detect_poll(&mut self) {
+        let Some(rx) = &self.detecting else { return };
+        match rx.try_recv() {
+            Ok(Ok(provider)) => {
+                self.provider = Some(provider);
+                let note = crate::i18n::fmt(tl!("Using {tool}, signed in on this computer."), &[("tool", provider.label())]);
+                self.tool_note = Some(Ok(note));
+                self.detecting = None;
+            }
+            Ok(Err(why)) => {
+                self.tool_note = Some(Err(why));
+                self.detecting = None;
+            }
+            Err(mpsc::TryRecvError::Empty) => {}
+            Err(mpsc::TryRecvError::Disconnected) => self.detecting = None,
+        }
+    }
+
     fn config(&self) -> Config {
         Config {
             provider: self.selected_provider(),
@@ -95,6 +139,28 @@ impl AiAssistant {
             base_url: self.base_url.clone(),
         }
     }
+}
+
+/// The first signed-in AI tool, or why there is none.
+#[cfg(not(target_arch = "wasm32"))]
+fn detect() -> Result<Provider, String> {
+    use pdfcraft_ai::cli;
+    match cli::detect() {
+        Some((provider, status)) if status.usable() => Ok(provider),
+        Some((provider, _)) => Err(crate::i18n::fmt(
+            tl!("{tool} is installed but not signed in. Open a terminal and run: {login}"),
+            &[("tool", provider.label()), ("login", cli::login_command(provider))],
+        )),
+        None => {
+            Err(tl!("No Claude Code, Codex or Gemini CLI found. Install one (needs Node.js), for example: npm install -g @google/gemini-cli, then sign in.")
+                .to_string())
+        }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn detect() -> Result<Provider, String> {
+    Err(tl!("The AI assistant isn't available in the web version yet.").to_string())
 }
 
 /// Opens the assistant dialog.
@@ -139,7 +205,7 @@ impl PdfCraftApp {
         match rx.try_recv() {
             Ok(result) => {
                 // A key that got an answer is kept for the next session.
-                if result.is_ok() && !self.ai.api_key.trim().is_empty() {
+                if result.is_ok() && self.ai.selected_provider().needs_key() && !self.ai.api_key.trim().is_empty() {
                     let provider = self.ai.selected_provider();
                     let key = self.ai.api_key.trim().to_owned();
                     let _ = self.ai.keys.set(provider, &key);
@@ -190,25 +256,79 @@ fn show_provider_settings(ai: &mut AiAssistant, ui: &mut egui::Ui) {
         ai.provider = Some(provider);
     });
     ai.load_key();
+    ai.detect_poll();
     let provider = ai.selected_provider();
-    let mut forget = false;
+    let mut detect = false;
     Row::new().wrap(true).show(ui, |ui, _| {
-        TextField::new(tl!("API key"), Bind::bound(&mut ai.api_key)).masked().placeholder(tl!("Paste your own key")).show(ui);
-        TextField::new(tl!("Model"), Bind::bound(&mut ai.model)).placeholder(provider.default_model()).show(ui);
-        if !ai.api_key.is_empty()
-            && Button::new(tl!("Forget key")).id_salt("ai-forget-key").variant(Variant::GHOST).show(ui).response().clicked()
-        {
-            forget = true;
+        let label = if ai.detecting.is_some() { tl!("Looking…") } else { tl!("Set up automatically") };
+        if Button::new(label).id_salt("ai-detect-tool").icon(IconId::new("sparkles")).show(ui).response().clicked() {
+            detect = true;
         }
+        Text::new(tl!("Uses Claude Code, Codex or Gemini CLI signed in on this computer: no API key."))
+            .role(TypeRole::Caption)
+            .shade(Shade::Muted)
+            .show(ui);
     });
-    if forget {
-        ai.forget_key();
+    if detect {
+        ai.detect_tool(ui.ctx());
     }
-    Text::new(tl!(
-        "Your key is kept in this computer's secure store (Windows Credential Manager or macOS Keychain), never in VietPDF's settings. Asking sends the question and at most 5 pages of this document to the service you chose."
-    ))
-    .shade(Shade::Muted)
-    .show(ui);
+    match &ai.tool_note {
+        Some(Ok(note)) => {
+            Text::new(note.clone()).tone(Tone::Good).role(TypeRole::Caption).show(ui);
+        }
+        Some(Err(why)) => {
+            Text::new(why.clone()).tone(Tone::Warn).role(TypeRole::Caption).show(ui);
+        }
+        None => {}
+    }
+    if provider.needs_key() {
+        let mut forget = false;
+        Row::new().wrap(true).show(ui, |ui, _| {
+            TextField::new(tl!("API key"), Bind::bound(&mut ai.api_key)).masked().placeholder(tl!("Paste your own key")).show(ui);
+            TextField::new(tl!("Model"), Bind::bound(&mut ai.model)).placeholder(provider.default_model()).show(ui);
+            if !ai.api_key.is_empty()
+                && Button::new(tl!("Forget key")).id_salt("ai-forget-key").variant(Variant::GHOST).show(ui).response().clicked()
+            {
+                forget = true;
+            }
+        });
+        if forget {
+            ai.forget_key();
+        }
+        Text::new(tl!(
+            "Your key is kept in this computer's secure store (Windows Credential Manager or macOS Keychain), never in VietPDF's settings. Asking sends the question and at most 5 pages of this document to the service you chose."
+        ))
+        .shade(Shade::Muted)
+        .show(ui);
+    } else {
+        TextField::new(tl!("Model"), Bind::bound(&mut ai.model)).placeholder(tl!("The tool's default")).show(ui);
+        Text::new(crate::i18n::fmt(
+            tl!("No key needed: VietPDF asks {tool} signed in on this computer, with your own plan. Asking sends the question and at most 5 pages of this document through it. Not installed: {install}. Not signed in: {login}."),
+            &[("tool", provider.label()), ("install", cli_install(provider)), ("login", cli_login(provider))],
+        ))
+        .shade(Shade::Muted)
+        .show(ui);
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn cli_install(provider: Provider) -> &'static str {
+    pdfcraft_ai::cli::install_command(provider)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn cli_login(provider: Provider) -> &'static str {
+    pdfcraft_ai::cli::login_command(provider)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn cli_install(_: Provider) -> &'static str {
+    ""
+}
+
+#[cfg(target_arch = "wasm32")]
+fn cli_login(_: Provider) -> &'static str {
+    ""
 }
 
 /// Shows the settings-only popup for changing AI service, API key and model (no question form).
@@ -335,7 +455,7 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     ai.load_key();
     let provider = ai.selected_provider();
     let model_name = if ai.model.trim().is_empty() { provider.default_model() } else { ai.model.trim() }.to_owned();
-    let has_key = !ai.api_key.trim().is_empty();
+    let has_key = ai.ready();
     let asking = ai.asking();
     let history = &ai.history;
     let has_history = !history.is_empty();
@@ -406,7 +526,7 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                     {
                         ask = true;
                     }
-                    Text::new(format!("{} · {model_name}", provider.label())).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
+                    Text::new(if model_name.is_empty() { provider.label().to_owned() } else { format!("{} · {model_name}", provider.label()) }).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
                     if Button::new(tl!("Change")).id_salt("ai-chat-change").variant(Variant::GHOST).show(ui).response().clicked() {
                         settings.set(true);
                     }

@@ -669,6 +669,25 @@ impl PreferencesModel for Prefs<'_> {
             return false;
         }
         let before = self.selection.clone();
+        // VietPDF draws in its own theme, light and dark: only the mode is a choice. The theme rows
+        // of the suite's page would change nothing.
+        if self.app.vietpdf_layout {
+            use craft::theme::ModeChoice;
+            use craft::ui::contract::ShowContainer as _;
+            let label = tl!("Display mode").to_string();
+            let mode = self.selection.mode.unwrap_or(self.app.theme_preference);
+            let modes = [
+                Entry::new(ModeChoice::System, tl!("Follow the system").to_string()),
+                Entry::new(ModeChoice::Light, tl!("Light").to_string()),
+                Entry::new(ModeChoice::Dark, tl!("Dark").to_string()),
+            ];
+            craft::ui::form::Field::new(label.clone()).show(ui, |ui, _| {
+                if let Some(picked) = craft::ui::pickers::Select::new(label.clone(), Bind::given(mode), &modes).show(ui).value().copied() {
+                    self.selection.mode = Some(picked);
+                }
+            });
+            return *self.selection != before;
+        }
         // PdfCraft keeps its own appearance and no favourite themes (L-224).
         let suite = self.app.suite_view();
         let system_dark = craft::ui::runtime::env::system_appearance(self.ctx).appearance.mode == Some(craft::theme::Mode::Dark);
@@ -884,11 +903,14 @@ impl Prefs<'_> {
             RowSpec::new("general.language", tl!("Interface language"), RowKind::choice(language, languages)),
             RowSpec::new("general.scale", tl!("Interface size"), RowKind::choice(scale, scales))
                 .help(tl!("Auto follows the system's text size. Pages always render at the display's full resolution.")),
-            choice_row("general.tools_side", tl!("Tools panel side"), d.tools_right, &side_table()),
-            choice_row("general.rail_side", tl!("Navigation rail side"), d.rail_right, &side_table()),
-            choice_row("general.rail_controls", tl!("Page navigation controls"), d.controls_top, &controls_table()),
-            choice_row("general.animation", tl!("Animation effects"), d.animation, &animation_table()),
         ];
+        // VietPDF's layout places the tools, the rails and the page controls itself: these would do nothing.
+        if !self.app.vietpdf_layout {
+            rows.push(choice_row("general.tools_side", tl!("Tools panel side"), d.tools_right, &side_table()));
+            rows.push(choice_row("general.rail_side", tl!("Navigation rail side"), d.rail_right, &side_table()));
+            rows.push(choice_row("general.rail_controls", tl!("Page navigation controls"), d.controls_top, &controls_table()));
+        }
+        rows.push(choice_row("general.animation", tl!("Animation effects"), d.animation, &animation_table()));
         #[cfg(not(target_arch = "wasm32"))]
         {
             rows.push(RowSpec::new(
@@ -902,7 +924,10 @@ impl Prefs<'_> {
                 RowKind::Bool(d.restore_last_view),
             ));
             rows.push(RowSpec::new("general.reload", tl!("Reload documents when their files change on disk"), RowKind::Bool(d.reload_changed_files)));
-            rows.push(RowSpec::new("general.updates", tl!("Check for updates when PdfCraft starts"), RowKind::Bool(d.update_check_at_start)));
+            // VietLauncher updates VietPDF; the app checks nothing itself.
+            if !self.app.vietpdf_layout {
+                rows.push(RowSpec::new("general.updates", tl!("Check for updates when PdfCraft starts"), RowKind::Bool(d.update_check_at_start)));
+            }
         }
         rows.push(RowSpec::new("general.secured_notice", tl!("Show a notice when a document is secured"), RowKind::Bool(d.show_secured_notice)));
         #[cfg(not(target_arch = "wasm32"))]

@@ -4922,3 +4922,17 @@ document scrollbar width	Wide	Rộng
 	Ask anything about this document, or pick a suggestion below.	Đặt câu hỏi về tài liệu này hoặc chọn gợi ý bên dưới.
 	No API key yet for {provider}.	Chưa có khóa API cho {provider}.
 	Enter key	Nhập khóa
+	Display mode	Chế độ hiển thị
+	Follow the system	Theo hệ thống
+	Light	Sáng
+	Dark	Tối
+	Set up automatically	Thiết lập tự động
+	Looking…	Đang tìm…
+	Uses Claude Code, Codex or Gemini CLI signed in on this computer: no API key.	Dùng Claude Code, Codex hoặc Gemini CLI đã đăng nhập trên máy này: không cần khóa API.
+	Using {tool}, signed in on this computer.	Đang dùng {tool} đã đăng nhập trên máy này.
+	{tool} is installed but not signed in. Open a terminal and run: {login}	{tool} đã cài nhưng chưa đăng nhập. Mở cửa sổ dòng lệnh và chạy: {login}
+	No Claude Code, Codex or Gemini CLI found. Install one (needs Node.js), for example: npm install -g @google/gemini-cli, then sign in.	Chưa có Claude Code, Codex hay Gemini CLI trên máy. Cài một công cụ (cần Node.js), ví dụ: npm install -g @google/gemini-cli, rồi đăng nhập.
+	The tool's default	Mặc định của công cụ
+	No key needed: VietPDF asks {tool} signed in on this computer, with your own plan. Asking sends the question and at most 5 pages of this document through it. Not installed: {install}. Not signed in: {login}.	Không cần khóa: VietPDF hỏi {tool} đã đăng nhập trên máy này, tính vào gói của bạn. Khi hỏi, câu hỏi và tối đa 5 trang của tài liệu này được gửi qua công cụ đó. Chưa cài: {install}. Chưa đăng nhập: {login}.
+	Strength: {strength}	Độ mạnh: {strength}
+	Password strength	Độ mạnh mật khẩu

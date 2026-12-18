@@ -22,6 +22,9 @@
 - [x] 2.3 AI bên ngoài (Claude, Gemini, GPT) điều khiển VietPDF qua MCP stdio (`pdfcraft-cli mcp`), có giới hạn thư mục; kèm test.
   Xác minh: phiên MCP qua stdio liệt kê và gọi được công cụ, từ chối tệp ngoài thư mục được phép, thoát mã `0` khi đóng stdin.
   Kết quả (17/12/2026): `cargo test -p pdfcraft-automation --test it mcp_session_over_stdio` 1/1; giới hạn thư mục kiểm ở add-batch-cli-mcp (test-report.md).
+- [x] 2.4 Nhà cung cấp không cần API key: Claude Code, Codex, Gemini CLI đã đăng nhập trên máy (tìm công cụ, kiểm tra đăng nhập, chạy tiến trình con qua stdin trong thư mục tạm rỗng, đọc kết quả, báo lỗi tiếng Việt), nút Thiết lập tự động; kèm test. (PIC bổ sung 18/12/2026.)
+  Xác minh: test đọc kết quả của cả 3 công cụ (gồm lỗi chưa đăng nhập, mô hình bị từ chối), chạy công cụ giả qua tiến trình con nhận câu hỏi qua stdin, báo lệnh cài khi thiếu công cụ.
+  Kết quả (18/12/2026): `cargo test -p pdfcraft-ai` (`an_ai_tool_needs_no_key_and_gets_one_text_with_the_instructions_and_pages`, `each_ai_tool_answer_is_read_from_its_own_output`, `a_signed_in_ai_tool_is_run_with_the_question_on_stdin`, `a_missing_ai_tool_says_how_to_install_it`).
 
 ## 3. Bộ lọc trang cục bộ (Local RAG) và trích dẫn số trang
 

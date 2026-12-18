@@ -1,8 +1,11 @@
 # Trợ lý AI (VietPDF)
 
-Hỏi đáp về tài liệu đang mở, trích dẫn số trang. Phạm vi PIC chốt 17/12/2026, hai cách:
+Hỏi đáp về tài liệu đang mở, trích dẫn số trang. Ba cách:
 
 - **Trợ lý AI trong app** bằng khóa API của bạn (BYOK, ADR-0012): Gemini (mặc định), Claude hoặc OpenAI.
+- **Trợ lý AI trong app, không cần khóa** (PIC bổ sung 18/12/2026): dùng Claude Code, Codex hoặc Gemini CLI
+  đã đăng nhập trên máy, tính vào gói Claude / ChatGPT / Google của bạn. Bấm **Thiết lập tự động** để
+  VietPDF tìm công cụ đã đăng nhập.
 - **AI bên ngoài** (Claude, Gemini, GPT) điều khiển VietPDF qua cổng MCP: `pdfcraft-cli mcp`
   (stdio, giới hạn thư mục được phép).
 
@@ -20,6 +23,27 @@ Hỏi đáp về tài liệu đang mở, trích dẫn số trang. Phạm vi PIC 
 Lấy khóa: Gemini tại aistudio.google.com, Claude tại console.anthropic.com, OpenAI tại
 platform.openai.com.
 
+## Dùng tài khoản đã đăng nhập (không cần khóa)
+
+1. Cài một công cụ (cần [Node.js](https://nodejs.org)) và đăng nhập một lần trong cửa sổ dòng lệnh:
+
+   | Công cụ | Cài | Đăng nhập |
+   |---|---|---|
+   | Claude Code | `npm install -g @anthropic-ai/claude-code` | `claude auth login` |
+   | Codex | `npm install -g @openai/codex` | `codex login` |
+   | Gemini CLI | `npm install -g @google/gemini-cli` | chạy `gemini`, chọn *Login with Google* |
+
+2. Trong Trợ lý AI bấm **Thay đổi** ▸ **Thiết lập tự động**: VietPDF chọn công cụ đầu tiên đã đăng nhập.
+   Hoặc chọn thẳng Claude Code / Codex (ChatGPT) / Gemini CLI trong danh sách dịch vụ.
+3. Hỏi như bình thường. Mỗi câu hỏi chậm hơn vài giây vì VietPDF phải khởi động công cụ.
+
+Cách chạy: VietPDF chạy công cụ như tiến trình con ẩn, gửi câu hỏi qua stdin, trong một thư mục tạm
+rỗng (công cụ không thấy tệp nào của bạn), tắt công cụ đọc tệp/chạy lệnh của AI, dừng sau 180 giây.
+VietPDF không đọc hay lưu token đăng nhập của công cụ.
+
+Lưu ý: việc dùng gói thuê bao cá nhân theo cách này phụ thuộc điều khoản của từng hãng; với tổ chức,
+nên dùng khóa API.
+
 ## Khóa API và dữ liệu gửi đi
 
 - Khóa đã hỏi thành công được giữ trong kho bảo mật của máy (Windows Credential Manager, macOS
@@ -32,12 +56,14 @@ platform.openai.com.
 ## Ngoài phạm vi
 
 - Mô hình chạy trên máy (Ollama, LM Studio), AI qua tài khoản VietSoft: bỏ theo phạm vi chốt 17/12/2026.
+- Antigravity (không có chế độ dòng lệnh): nối qua MCP (`pdfcraft-cli mcp`).
 - Hỏi tài liệu scan chưa có lớp chữ (OCR trước); bản web giữ khóa trong bộ nhớ phiên.
 
 ## Cho lập trình viên
 
 - Crate `crates/ai` (`pdfcraft-ai`): `relevant_pages`, `build_request`, `parse_reply`,
-  `citations`, `ask`, `Keys` (kho khóa: `Keys::system()` ở app desktop, bộ nhớ trong test). Test
+  `citations`, `ask`, `Keys` (kho khóa: `Keys::system()` ở app desktop, bộ nhớ trong test), `cli`
+  (tìm, kiểm tra đăng nhập và chạy Claude Code / Codex / Gemini CLI, đọc kết quả). Test
   dùng máy chủ giả ở `127.0.0.1`, không dùng khóa thật: `cargo test -p pdfcraft-ai`
   (`-- --ignored system_key` thử kho khóa thật của máy).
 - Khung chat và cửa sổ cấu hình: `crates/ui-egui/src/workflows/ai_assistant.rs`, lệnh
