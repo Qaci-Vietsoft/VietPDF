@@ -321,6 +321,10 @@ impl Automation {
                     if let Some(rest) = error.split("unsupported language ").nth(1) {
                         lines.push(format!("{path}: lỗi: chưa có dữ liệu nhận dạng chữ cho ngôn ngữ {}", escape(rest)));
                     }
+                    // VietPDF: the OCR models missing altogether, in Vietnamese too.
+                    if error.contains("text recognition models are not installed") {
+                        lines.push(format!("{path}: lỗi: chưa cài dữ liệu nhận dạng chữ (OCR); hãy cài lại VietPDF"));
+                    }
                 }
                 "skipped" => lines.push(format!("{path}: skipped: {}", escape(f.get("reason").and_then(|v| v.as_str()).unwrap_or("")))),
                 "ok" => {

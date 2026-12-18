@@ -183,7 +183,7 @@ fn scenario_mo_tep_ten_nfd_kieu_macos_hien_du_dau_va_mo_lai_tu_tep_gan_day() {
 }
 
 /// A Helvetica page whose `/ToUnicode` gives every vowel with its marks as separate combining
-/// characters (NFD): "Tiếng Việt cộng hòa" in 19 shown characters, 24 code points.
+/// characters (NFD): "Tiếng Việt cộng hòa" in 19 shown characters, 26 code points.
 fn nfd_text_pdf() -> Vec<u8> {
     let cmap = "/CIDInit /ProcSet findresource begin
 12 dict begin
@@ -240,7 +240,7 @@ fn scenario_sao_chep_van_ban_nfd_cho_ket_qua_nfc() {
     let want = "Ti\u{1EBF}ng Vi\u{1EC7}t c\u{1ED9}ng h\u{F2}a";
     assert_eq!(want.chars().count(), 19);
     let source: String = want.nfd().collect();
-    assert_eq!(source.chars().count(), 24, "chuỗi nguồn trên trang là NFD, dài hơn 19");
+    assert_eq!(source.chars().count(), 26, "chuỗi nguồn trên trang là NFD, dài hơn 19");
     let clipboard = RecordingClipboard::default();
     let app_clipboard = clipboard.clone();
     let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(move |cc| {

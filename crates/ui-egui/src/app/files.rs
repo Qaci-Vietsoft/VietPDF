@@ -138,7 +138,9 @@ impl PdfCraftApp {
     /// Hand `request` to the open queue; the result arrives later as a pending open, under the
     /// returned token.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) fn schedule_open(&mut self, request: OpenRequest) -> u64 {
+    pub(crate) fn schedule_open(&mut self, mut request: OpenRequest) -> u64 {
+        // macOS hands names back decomposed (NFD); the tab and Recent files show them composed.
+        request.name = unicode_normalization::UnicodeNormalization::nfc(request.name.as_str()).collect();
         let token = self.next_open_token.wrapping_add(1);
         self.next_open_token = token;
         // A new document opens with the remembered Highlight fields, which its scripts read; the
