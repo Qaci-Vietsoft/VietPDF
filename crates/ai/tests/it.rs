@@ -309,3 +309,19 @@ fn a_missing_ai_tool_says_how_to_install_it() {
     let install = Error::NoTool { provider: "Codex (ChatGPT)", install: pdfcraft_ai::cli::install_command(Provider::Codex) };
     assert!(install.to_string().contains("npm install -g @openai/codex"));
 }
+
+/// Install and Sign in are only for the AI tools: a service that takes a key has nothing to install,
+/// and signing in to a tool that isn't there says why without opening anything.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn only_an_ai_tool_is_installed_or_signed_in() {
+    use pdfcraft_ai::cli::{self, InstallError};
+    for provider in [Provider::Claude, Provider::OpenAi, Provider::Gemini] {
+        assert_eq!(cli::install(provider).unwrap_err(), InstallError::Failed(String::new()), "{provider:?}");
+    }
+    // On Windows the tool opens in a window of its own; macOS hands the line to Terminal, which can't fail here.
+    if cfg!(windows) {
+        let missing = std::path::Path::new("Z:/khong-co/codex-khong-ton-tai.exe");
+        assert!(cli::login(Provider::Codex, missing).is_err(), "a program that isn't there can't open a sign-in");
+    }
+}

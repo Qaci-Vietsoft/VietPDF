@@ -37,3 +37,8 @@ Hệ thống SHALL cho phép chọn Claude Code, Codex hoặc Gemini CLI đã c�
 - **GIVEN** một tài liệu PDF đang mở và người dùng chọn Claude Code, Codex hoặc Gemini CLI (hoặc bấm Thiết lập tự động) mà không nhập API key
 - **WHEN** người dùng đặt một câu hỏi và bấm Hỏi
 - **THEN** hệ thống chạy công cụ đó với câu hỏi và tối đa 5 trang liên quan qua stdin, đọc câu trả lời từ đầu ra của công cụ và hiển thị kèm trích dẫn trang; công cụ chưa cài thì báo lệnh cài, chưa đăng nhập thì báo lệnh đăng nhập, bằng tiếng Việt.
+
+#### Scenario: Cài và đăng nhập công cụ AI từ trong app
+- **GIVEN** hộp Cấu hình Trợ lý AI đang mở và một công cụ AI chưa cài hoặc chưa đăng nhập
+- **WHEN** người dùng bấm Cài đặt hoặc Đăng nhập cạnh công cụ đó
+- **THEN** hệ thống cài công cụ bằng npm (cài Node.js trước bằng winget nếu máy Windows chưa có), hoặc mở lệnh đăng nhập chính thức của công cụ để công cụ mở trình duyệt, rồi tự kiểm tra lại và hiện Đã đăng nhập; hệ thống MUST NOT tự hiện màn đăng nhập riêng hay đọc token của công cụ.

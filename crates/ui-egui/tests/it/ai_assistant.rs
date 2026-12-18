@@ -328,8 +328,11 @@ fn summarize_command_in_vietpdf_layout_opens_side_chat_instead_of_modal_popup() 
     assert_eq!(h.state().ai.selected_provider(), pdfcraft_ai::Provider::Gemini, "Gemini is the default provider");
 }
 
+/// The chat's connection card (VietSlide's design): with no key and no AI account, one tap to set one
+/// up, and Other options for the settings dialog: the AI accounts first, the API key under Other
+/// options, Save and Cancel; no question.
 #[test]
-fn change_button_in_ai_chat_opens_settings_only_dialog() {
+fn other_options_in_the_ai_chat_opens_the_settings_and_save_keeps_them() {
     let mut h = Harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|cc| {
         crate::support::install_runtime(&cc.egui_ctx);
         let mut app = crate::control::new_app();
@@ -341,16 +344,62 @@ fn change_button_in_ai_chat_opens_settings_only_dialog() {
     h.run_steps(4);
     h.query_all_by_label("Hỏi AI").next().unwrap().click();
     h.run_steps(4);
-    h.query_all_by_label("Thay đổi").next().expect("Change button in chat panel").click();
+    assert!(h.query_all_by_label("Kết nối AI một chạm").next().is_some(), "no key yet: the one-tap card shows");
+    assert!(h.query_all_by_label("Thiết lập tự động").next().is_some());
+    h.query_all_by_label("Tùy chọn khác").next().expect("Other options in the chat").click();
     h.run_steps(3);
-    assert!(h.state().ai.settings_open, "settings-only popup opens");
-    assert!(!h.state().ai.open, "full Ask dialog stays closed");
+    assert!(h.state().ai.settings_open, "the settings open");
+    assert!(!h.state().ai.open, "the full Ask dialog stays closed");
     let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "Cấu hình Trợ lý AI");
-    assert!(dialog.query_by_label("Mô hình").is_some(), "settings popup has Model field");
-    assert!(dialog.query_by_label("Khóa API").is_some(), "settings popup has API key field");
-    assert!(dialog.query_by_label("Câu hỏi").is_none(), "settings popup must not show Question input");
-    assert!(dialog.query_by_label("Hỏi").is_none(), "settings popup must not show Ask button");
-    dialog.get_by_label("Xong").click();
+    for text in ["Tài khoản AI của bạn", "Claude Code", "Codex (ChatGPT)", "Gemini CLI", "Tùy chọn khác: khóa API", "Kiểm tra kết nối"] {
+        assert!(dialog.query_all_by_label(text).next().is_some(), "the settings show {text}");
+    }
+    assert!(dialog.query_by_label("Mô hình").is_some(), "Gemini takes a key: its fields show");
+    assert!(dialog.query_by_label("Khóa API").is_some());
+    assert!(dialog.query_by_label("Câu hỏi").is_none(), "no question in the settings");
+    h.state_mut().ai.api_key = "khoa-gemini".into();
+    h.run_steps(1);
+    h.get_by_role_and_label(egui::accesskit::Role::Dialog, "Cấu hình Trợ lý AI").get_by_label("Lưu cấu hình").click();
     h.run_steps(2);
-    assert!(!h.state().ai.settings_open, "Done closes settings popup");
+    assert!(!h.state().ai.settings_open, "Save closes the settings");
+    assert_eq!(h.state().ai.keys.get(pdfcraft_ai::Provider::Gemini).as_deref(), Some("khoa-gemini"), "Save keeps the key");
+    assert!(h.query_all_by_label("AI đã kết nối").next().is_some(), "with a key the card says connected");
+}
+
+/// An AI account that is signed in has Use; Cancel puts the settings back as they were.
+#[test]
+fn use_picks_a_signed_in_ai_account_and_cancel_puts_the_settings_back() {
+    let mut h = Harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = crate::control::new_app();
+        app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+        app.vietpdf_layout = true;
+        app.open_bytes(&egui::Context::default(), "a.pdf", None, text_pages(&["noi dung".to_owned()])).unwrap();
+        app
+    });
+    h.run_steps(4);
+    let ctx = h.ctx.clone();
+    h.state_mut().ai.open_settings(&ctx);
+    use pdfcraft_ui_egui::ToolState;
+    // The checks of this computer's tools end first; then Codex is made signed in, Claude Code signed out.
+    until(&mut h, "the tool checks", |h| h.state().ai.tools.iter().all(|row| row.state != ToolState::Checking));
+    h.state_mut().ai.tools[0].state = ToolState::SignedOut;
+    h.state_mut().ai.tools[1].state = ToolState::SignedIn;
+    h.state_mut().ai.tools[2].state = ToolState::Missing;
+    h.run_steps(2);
+    let dialog = h.get_by_role_and_label(egui::accesskit::Role::Dialog, "Cấu hình Trợ lý AI");
+    assert!(dialog.query_all_by_label("Chưa đăng nhập").next().is_some());
+    assert!(dialog.query_all_by_label("Đã đăng nhập").next().is_some());
+    assert!(dialog.query_all_by_label("Chưa cài").next().is_some());
+    assert!(dialog.query_all_by_label("Đăng nhập").next().is_some(), "signed out: Sign in");
+    assert!(dialog.query_all_by_label("Cài đặt").next().is_some(), "missing: Install");
+    dialog.get_by_label("Dùng").click();
+    h.run_steps(2);
+    assert_eq!(h.state().ai.selected_provider(), pdfcraft_ai::Provider::Codex, "Use picks Codex");
+    assert!(h.query_all_by_label("Đã đăng nhập · Đang dùng").next().is_some(), "Codex is in use");
+    assert!(h.query_by_label("Khóa API").is_none(), "an AI account needs no key field");
+    h.get_by_role_and_label(egui::accesskit::Role::Dialog, "Cấu hình Trợ lý AI").get_by_label("Hủy").click();
+    h.run_steps(2);
+    assert!(!h.state().ai.settings_open);
+    assert_eq!(h.state().ai.selected_provider(), pdfcraft_ai::Provider::Gemini, "Cancel puts Gemini back");
 }

@@ -87,6 +87,7 @@ pub use files::{ExtractOptions, FilePurpose, SplitPlan};
 pub use recovery::AUTOSAVE_SECS;
 pub use workflows::js_dialogs::JsDialog;
 pub use workflows::ocr_verify::{OcrVerify, Phase};
+pub use workflows::ai_assistant::ToolState;
 
 pub mod agent_scope;
 #[cfg(not(target_arch = "wasm32"))]

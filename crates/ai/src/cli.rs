@@ -71,6 +71,11 @@ pub fn install_command(provider: Provider) -> &'static str {
     }
 }
 
+/// The tool's npm package.
+fn package(provider: Provider) -> Option<&'static str> {
+    install_command(provider).strip_prefix("npm install -g ")
+}
+
 /// The command the user runs to sign in.
 pub fn login_command(provider: Provider) -> &'static str {
     match provider {
@@ -82,20 +87,120 @@ pub fn login_command(provider: Provider) -> &'static str {
 }
 
 /// The tool's program: on `PATH`, in npm's global folder (an app opened from Explorer may not get the
-/// terminal's `PATH`) or in `~/.local/bin`. On Windows only `.exe`, `.cmd` and `.bat`: npm's folder
-/// also holds a shell script of the same name that Windows can't run.
+/// terminal's `PATH`, nor a folder added since it started) or in `~/.local/bin`.
 pub fn find(provider: Provider) -> Option<PathBuf> {
-    let name = name(provider)?;
+    find_in(&search_dirs(), name(provider)?)
+}
+
+/// npm, from Node.js: on `PATH` or where its installer puts it.
+pub fn find_npm() -> Option<PathBuf> {
+    find_in(&search_dirs(), "npm")
+}
+
+/// `name`'s program in `dirs`. On Windows only `.exe`, `.cmd` and `.bat`: npm's folder also holds a
+/// shell script of the same name that Windows can't run.
+fn find_in(dirs: &[PathBuf], name: &str) -> Option<PathBuf> {
+    let files: Vec<String> =
+        if cfg!(windows) { ["exe", "cmd", "bat"].iter().map(|ext| format!("{name}.{ext}")).collect() } else { vec![name.to_owned()] };
+    dirs.iter().flat_map(|dir| files.iter().map(move |f| dir.join(f))).find(|p| p.is_file())
+}
+
+/// Where the tools and Node.js are looked for: `PATH`, npm's global folder, `~/.local/bin`, and the
+/// folders Node.js's installer uses. Also the `PATH` the tools run with, so an npm launcher finds
+/// `node` installed after VietPDF started.
+fn search_dirs() -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = std::env::var_os("PATH").map(|p| std::env::split_paths(&p).collect()).unwrap_or_default();
-    if let Some(appdata) = std::env::var_os("APPDATA") {
-        dirs.push(PathBuf::from(appdata).join("npm"));
+    let var = |name: &str| std::env::var_os(name).map(PathBuf::from);
+    if let Some(appdata) = var("APPDATA") {
+        dirs.push(appdata.join("npm"));
     }
     if let Some(home) = home() {
         dirs.push(home.join(".local").join("bin"));
     }
-    let files: Vec<String> =
-        if cfg!(windows) { ["exe", "cmd", "bat"].iter().map(|ext| format!("{name}.{ext}")).collect() } else { vec![name.to_owned()] };
-    dirs.iter().flat_map(|dir| files.iter().map(move |f| dir.join(f))).find(|p| p.is_file())
+    if cfg!(windows) {
+        dirs.extend(var("ProgramFiles").map(|p| p.join("nodejs")));
+        dirs.extend(var("LOCALAPPDATA").map(|p| p.join("Programs").join("nodejs")));
+    } else {
+        dirs.extend(["/usr/local/bin", "/opt/homebrew/bin"].map(PathBuf::from));
+    }
+    dirs
+}
+
+/// Why a tool couldn't be installed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum InstallError {
+    /// No Node.js, and it couldn't be installed here (not Windows, or winget failed).
+    NoNode(String),
+    /// npm failed: its last line.
+    Failed(String),
+}
+
+/// How long installing Node.js or a tool may take.
+const INSTALL_TIMEOUT: Duration = Duration::from_secs(600);
+
+/// Installs `provider`'s tool with npm; on Windows, installs Node.js first with winget when it's
+/// missing (Windows asks the user's permission). Takes minutes; returns the tool's program.
+pub fn install(provider: Provider) -> Result<PathBuf, InstallError> {
+    let Some(package) = package(provider) else { return Err(InstallError::Failed(String::new())) };
+    let npm = match find_npm() {
+        Some(npm) => npm,
+        None => {
+            install_node()?;
+            find_npm().ok_or_else(|| InstallError::NoNode(String::new()))?
+        }
+    };
+    let out = run(&npm, &["install", "-g", package], "", INSTALL_TIMEOUT).map_err(InstallError::Failed)?;
+    if !out.success {
+        return Err(InstallError::Failed(last_line(&out.stderr, &out.stdout)));
+    }
+    find(provider).ok_or_else(|| InstallError::Failed(last_line(&out.stderr, &out.stdout)))
+}
+
+/// Node.js's LTS release from winget, the package manager in Windows 10 and 11.
+fn install_node() -> Result<(), InstallError> {
+    if !cfg!(windows) {
+        return Err(InstallError::NoNode(String::new()));
+    }
+    let args = ["install", "--id", "OpenJS.NodeJS.LTS", "-e", "--silent", "--accept-package-agreements", "--accept-source-agreements"];
+    let out = run(Path::new("winget"), &args, "", INSTALL_TIMEOUT).map_err(InstallError::NoNode)?;
+    // winget fails when Node.js is already there but not where it's looked for; npm tells.
+    if out.success || find_npm().is_some() { Ok(()) } else { Err(InstallError::NoNode(last_line(&out.stdout, &out.stderr))) }
+}
+
+/// Opens `provider`'s sign-in in a window of its own: the tool opens the browser, the user signs in
+/// there and the window closes (Gemini CLI: choose Login with Google, then type /quit). Returns once
+/// the window is open; [`status`] tells when the sign-in is done.
+pub fn login(provider: Provider, program: &Path) -> Result<(), String> {
+    let args: &[&str] = match provider {
+        Provider::ClaudeCode => &["auth", "login"],
+        Provider::Codex => &["login"],
+        _ => &[],
+    };
+    let path = std::env::join_paths(search_dirs()).map_err(|e| e.to_string())?;
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NEW_CONSOLE: u32 = 0x0000_0010;
+        let mut command = Command::new(program);
+        command.args(args).env("PATH", path).creation_flags(CREATE_NEW_CONSOLE);
+        if let Some(home) = home() {
+            command.current_dir(home);
+        }
+        command.spawn().map(drop).map_err(|e| e.to_string())
+    }
+    #[cfg(target_os = "macos")]
+    {
+        // A shell line in Terminal, quoted for the shell and then for AppleScript.
+        let quote = |s: &str| format!("'{}'", s.replace('\'', r"'\''"));
+        let words: Vec<String> = std::iter::once(program.to_string_lossy().into_owned()).chain(args.iter().map(|a| (*a).to_owned())).collect();
+        let line = format!("PATH={} {}", quote(&path.to_string_lossy()), words.iter().map(|w| quote(w)).collect::<Vec<_>>().join(" "));
+        let script = format!("tell application \"Terminal\" to do script \"{}\"", line.replace('\\', r"\\").replace('"', "\\\""));
+        Command::new("osascript").args(["-e", &script, "-e", "tell application \"Terminal\" to activate"]).spawn().map(drop).map_err(|e| e.to_string())
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        Command::new("x-terminal-emulator").arg("-e").arg(program).args(args).env("PATH", path).spawn().map(drop).map_err(|e| e.to_string())
+    }
 }
 
 fn home() -> Option<PathBuf> {
@@ -232,6 +337,9 @@ fn run(program: &Path, args: &[&str], stdin: &str, timeout: Duration) -> Result<
 fn run_in(program: &Path, args: &[&str], stdin: &str, timeout: Duration, dir: Option<&Path>) -> Result<Output, String> {
     let mut command = Command::new(program);
     command.args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    if let Ok(path) = std::env::join_paths(search_dirs()) {
+        command.env("PATH", path);
+    }
     if let Some(dir) = dir {
         command.current_dir(dir);
     }

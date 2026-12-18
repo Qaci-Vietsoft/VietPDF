@@ -4915,12 +4915,10 @@ document scrollbar width	Wide	Rộng
 	List the key figures in this document, citing pages.	Liệt kê các số liệu chính trong tài liệu này, ghi rõ trang.
 	Ask about this document…	Hỏi về tài liệu này…
 	Forget key	Quên khóa
-	Your key is kept in this computer's secure store (Windows Credential Manager or macOS Keychain), never in VietPDF's settings. Asking sends the question and at most 5 pages of this document to the service you chose.	Khóa API được giữ trong kho bảo mật của máy (Windows Credential Manager hoặc macOS Keychain), không lưu trong cài đặt của VietPDF. Khi hỏi, VietPDF gửi câu hỏi và tối đa 5 trang của tài liệu này tới dịch vụ bạn chọn.
 	AI Assistant settings	Cấu hình Trợ lý AI
 	You	Bạn
 	Clear chat	Xóa cuộc trò chuyện
 	Ask anything about this document, or pick a suggestion below.	Đặt câu hỏi về tài liệu này hoặc chọn gợi ý bên dưới.
-	No API key yet for {provider}.	Chưa có khóa API cho {provider}.
 	Enter key	Nhập khóa
 	Display mode	Chế độ hiển thị
 	Follow the system	Theo hệ thống
@@ -4928,11 +4926,44 @@ document scrollbar width	Wide	Rộng
 	Dark	Tối
 	Set up automatically	Thiết lập tự động
 	Looking…	Đang tìm…
-	Uses Claude Code, Codex or Gemini CLI signed in on this computer: no API key.	Dùng Claude Code, Codex hoặc Gemini CLI đã đăng nhập trên máy này: không cần khóa API.
 	Using {tool}, signed in on this computer.	Đang dùng {tool} đã đăng nhập trên máy này.
-	{tool} is installed but not signed in. Open a terminal and run: {login}	{tool} đã cài nhưng chưa đăng nhập. Mở cửa sổ dòng lệnh và chạy: {login}
-	No Claude Code, Codex or Gemini CLI found. Install one (needs Node.js), for example: npm install -g @google/gemini-cli, then sign in.	Chưa có Claude Code, Codex hay Gemini CLI trên máy. Cài một công cụ (cần Node.js), ví dụ: npm install -g @google/gemini-cli, rồi đăng nhập.
-	The tool's default	Mặc định của công cụ
-	No key needed: VietPDF asks {tool} signed in on this computer, with your own plan. Asking sends the question and at most 5 pages of this document through it. Not installed: {install}. Not signed in: {login}.	Không cần khóa: VietPDF hỏi {tool} đã đăng nhập trên máy này, tính vào gói của bạn. Khi hỏi, câu hỏi và tối đa 5 trang của tài liệu này được gửi qua công cụ đó. Chưa cài: {install}. Chưa đăng nhập: {login}.
 	Strength: {strength}	Độ mạnh: {strength}
 	Password strength	Độ mạnh mật khẩu
+	AI connected	AI đã kết nối
+	Answers come from your {tool} account on this computer.	Câu trả lời đến từ tài khoản {tool} của bạn trên máy này.
+	Answers come from {provider} with your API key.	Câu trả lời đến từ {provider} bằng khóa API của bạn.
+	Check connection	Kiểm tra kết nối
+	Checking the connection…	Đang kiểm tra kết nối…
+	Checking…	Đang kiểm tra…
+	Choose a service above to use an API key in place of the account.	Chọn một dịch vụ ở trên để dùng khóa API thay cho tài khoản.
+	Choose an AI account signed in on this computer, or an API key.	Chọn tài khoản AI đã đăng nhập trên máy này, hoặc khóa API.
+	Connected: {provider} answered.	Đã kết nối: {provider} đã trả lời.
+	Connection	Kết nối
+	Connection not checked	Chưa kiểm tra kết nối
+	Couldn't install {tool}: {why}	Không cài được {tool}: {why}
+	Couldn't open the sign-in: {why}	Không mở được đăng nhập: {why}
+	In the window that opened, choose Login with Google and sign in in the browser, then type /quit.	Trong cửa sổ vừa mở, chọn Login with Google, đăng nhập trên trình duyệt, rồi gõ /quit.
+	In use	Đang dùng
+	Installed	Đã cài
+	Installing with npm (Node.js first if it's missing; Windows may ask your permission). This takes a few minutes.	Đang cài bằng npm (cài Node.js trước nếu máy chưa có; Windows có thể hỏi quyền). Mất vài phút.
+	Installing…	Đang cài…
+	No Claude Code, Codex or Gemini CLI on this computer. Press Other options to install one and sign in.	Máy này chưa có Claude Code, Codex hay Gemini CLI. Bấm Tùy chọn khác để cài và đăng nhập.
+	Node.js is needed and couldn't be installed. Install it from nodejs.org, then press Install again. {why}	Cần Node.js nhưng không cài tự động được. Cài từ nodejs.org rồi bấm Cài đặt lại. {why}
+	Not installed	Chưa cài
+	Not signed in	Chưa đăng nhập
+	One-tap AI connection	Kết nối AI một chạm
+	Other options: API key	Tùy chọn khác: khóa API
+	Reconnect	Kết nối lại
+	Save settings	Lưu cấu hình
+	Sign in in the browser that opened, then come back here.	Đăng nhập trên trình duyệt vừa mở, rồi quay lại đây.
+	Signed in	Đã đăng nhập
+	Signing in…	Đang đăng nhập…
+	Use Codex, Claude Code or Gemini CLI signed in on this computer. No API key needed.	Dùng tài khoản Codex, Claude Code hoặc Gemini CLI đã đăng nhập trên máy này. Không cần khóa API.
+	Your AI accounts	Tài khoản AI của bạn
+	Your key is kept in this computer's secure store (Windows Credential Manager or macOS Keychain), never in VietPDF's settings.	Khóa được giữ trong kho bảo mật của máy (Windows Credential Manager hoặc macOS Keychain), không bao giờ ghi vào cài đặt của VietPDF.
+	{tool} is installed but not signed in. Press Other options, then Sign in.	{tool} đã cài nhưng chưa đăng nhập. Bấm Tùy chọn khác, rồi Đăng nhập.
+	{tool} isn't installed.	{tool} chưa được cài.
+	Install	Cài đặt
+	Sign in	Đăng nhập
+	Use	Dùng
+	Asking sends the question and at most 5 pages of this document to the account you choose. Nothing changes until you press Save.	Khi hỏi, câu hỏi và tối đa 5 trang của tài liệu này được gửi tới tài khoản bạn chọn. Không có gì thay đổi cho tới khi bạn bấm Lưu cấu hình.

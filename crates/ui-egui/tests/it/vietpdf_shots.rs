@@ -347,3 +347,53 @@ fn vietpdf_store_shots() {
     save(&mut h, &dir, "5-sap-xep-trang");
 
 }
+
+/// The AI assistant's settings and chat cards (Refine UI AI, after VietSlide's design), for the UI review.
+/// Runs only with `VIETPDF_AI_SHOTS=<folder>`. The AI tools' states are set, not this computer's.
+#[test]
+fn vietpdf_ai_shots() {
+    let Some(dir) = std::env::var_os("VIETPDF_AI_SHOTS").map(std::path::PathBuf::from) else { return };
+    std::fs::create_dir_all(&dir).unwrap();
+    use pdfcraft_ui_egui::ToolState;
+    let report = Session::new().create_from_text("Báo cáo tiến độ", REPORT).unwrap().to_vec();
+    let mut h = Harness::builder().with_size(SIZE).build_eframe(move |cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        let mut app = crate::control::new_app();
+        app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+        app.vietpdf_layout = true;
+        app.set_left_open(false);
+        app.open_bytes(&egui::Context::default(), "Báo cáo tiến độ VietPDF.pdf", None, report.clone()).unwrap();
+        app
+    });
+    h.run_steps(8);
+    h.query_all_by_label("Hỏi AI").next().unwrap().click();
+    h.run_steps(4);
+    save(&mut h, &dir, "ai-1-ket-noi-mot-cham");
+
+    h.query_all_by_label("Tùy chọn khác").next().unwrap().click();
+    crate::support::wait_until(&mut h, "the tool checks", |app| app.ai.tools.iter().all(|row| row.state != ToolState::Checking));
+    let set = |h: &mut Harness<'static, PdfCraftApp>, states: [ToolState; 3]| {
+        for (row, state) in h.state_mut().ai.tools.iter_mut().zip(states) {
+            row.state = state;
+            row.error = None;
+        }
+    };
+    set(&mut h, [ToolState::SignedOut, ToolState::SignedIn, ToolState::Missing]);
+    h.state_mut().ai.provider = Some(pdfcraft_ai::Provider::Codex);
+    h.run_steps(2);
+    // An AI account in use: the API keys stay folded away.
+    assert!(h.query_by_label("Khóa API").is_none());
+    save(&mut h, &dir, "ai-2-cau-hinh");
+
+    set(&mut h, [ToolState::SigningIn, ToolState::SignedIn, ToolState::Installing]);
+    save(&mut h, &dir, "ai-3-dang-cai-va-dang-nhap");
+
+    h.query_all_by_label("Tùy chọn khác: khóa API").next().unwrap().click();
+    h.state_mut().ai.provider = Some(pdfcraft_ai::Provider::Gemini);
+    h.run_steps(2);
+    save(&mut h, &dir, "ai-4-khoa-api");
+
+    h.state_mut().ai.provider = Some(pdfcraft_ai::Provider::Codex);
+    h.state_mut().ai.settings_open = false;
+    save(&mut h, &dir, "ai-5-da-ket-noi");
+}

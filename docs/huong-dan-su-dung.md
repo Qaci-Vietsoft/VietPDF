@@ -68,8 +68,9 @@ trong Cài đặt nếu tin nguồn tệp.
 
 1. Mở tài liệu, bấm **Hỏi AI** trên thanh trái. Khung chat mở bên phải, cạnh trang PDF, nên bạn vừa đọc
    vừa hỏi được. Bấm lại **Hỏi AI** để đóng.
-2. **Lần đầu:** bấm **Nhập khóa** (hoặc **Thay đổi** dưới ô hỏi), chọn dịch vụ (Gemini, Claude hoặc
-   OpenAI), dán khóa API, rồi bấm **Xong**.
+2. **Lần đầu:** trên khung chat bấm **Thiết lập tự động** (dùng tài khoản AI đã đăng nhập trên máy), hoặc
+   **Tùy chọn khác** để mở **Cấu hình Trợ lý AI**: chọn tài khoản AI, hoặc mở **Tùy chọn khác: khóa API**,
+   chọn dịch vụ (Gemini, Claude hoặc OpenAI), dán khóa API, rồi bấm **Lưu cấu hình**.
 3. Gõ câu hỏi, hoặc bấm gợi ý **Tóm tắt tài liệu** / **Liệt kê số liệu chính**, rồi bấm **Hỏi**.
 4. Câu trả lời có chip **Trang N**: bấm vào để tới trang nguồn. Bấm **Sao chép** để chép câu trả lời,
    **Xóa** để bắt đầu cuộc trò chuyện mới.
@@ -86,13 +87,14 @@ trong Cài đặt nếu tin nguồn tệp.
 
 - Khóa được giữ trong kho bảo mật của máy (Windows Credential Manager hoặc macOS Keychain), không ghi
   vào tệp cài đặt. Mở app lần sau không phải nhập lại.
-- Muốn gỡ khóa khỏi máy: bấm **Thay đổi** ▸ **Quên khóa**.
+- Muốn gỡ khóa khỏi máy: **Tùy chọn khác** ▸ **Tùy chọn khác: khóa API** ▸ **Quên khóa**.
 - Mỗi lần hỏi, VietPDF chỉ gửi câu hỏi và tối đa 5 trang liên quan nhất. Mở app hay mở tệp không gửi gì.
 - Câu trả lời do AI tạo. Hãy đối chiếu với trang được trích dẫn.
 
-**Không có khóa API?** Nếu máy đã cài và đăng nhập Claude Code, Codex hoặc Gemini CLI: **Thay đổi** ▸
-**Thiết lập tự động**. VietPDF dùng công cụ đó, tính vào gói Claude / ChatGPT / Google của bạn (cách cài
-xem [ai-assistant.md](ai-assistant.md)).
+**Không có khóa API?** Dùng tài khoản Claude, ChatGPT hoặc Google: bấm **Tùy chọn khác** trên khung chat,
+bấm **Cài đặt** cạnh công cụ (VietPDF tự cài, cả Node.js nếu máy chưa có), rồi **Đăng nhập** (trình duyệt
+mở ra để bạn đăng nhập), rồi **Dùng** và **Lưu cấu hình**. Lần sau chỉ cần **Thiết lập tự động**. Chi
+tiết xem [ai-assistant.md](ai-assistant.md).
 
 **Dùng AI bên ngoài (Claude, Gemini, GPT) qua MCP**, dành cho người dùng kỹ thuật: chạy
 `pdfcraft-cli mcp --root <thư mục>` (cài theo [mcp.md](mcp.md)). AI chỉ đọc và ghi được tệp trong thư
@@ -108,6 +110,6 @@ cạnh tên tệp trên thẻ cho biết tệp còn thay đổi chưa lưu.
 | Hiện tượng | Cách xử lý |
 |---|---|
 | Không tìm được chữ trong bản scan | Chạy OCR trước |
-| AI báo lỗi khóa | Kiểm tra lại khóa trong **Thay đổi**, hoặc chọn dịch vụ khác |
+| AI báo lỗi khóa | Kiểm tra lại khóa trong **Tùy chọn khác** (nút **Kiểm tra kết nối**), hoặc chọn dịch vụ khác |
 | Tạo PDF từ VietWord/VietCell/VietSlide không được | Cài app tương ứng qua VietLauncher |
 | Báo lỗi hay góp ý | Gửi PIC Nguyễn Minh Trí (Viện QACI), kèm ảnh màn hình |

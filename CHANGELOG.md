@@ -2,6 +2,12 @@
 
 ## Chưa phát hành (18/12/2026)
 
+- **Refine UI AI** (theo giao diện AI của VietSlide, màu VietPDF): hộp Cấu hình Trợ lý AI xếp tài khoản AI
+  trước (Claude Code, Codex, Gemini CLI, mỗi dòng có trạng thái và nút Cài đặt / Đăng nhập / Dùng), khóa API
+  trong mục Tùy chọn khác, Kiểm tra kết nối, Hủy và Lưu cấu hình. Cài đặt tự cài công cụ bằng npm, tự cài
+  Node.js bằng winget khi máy chưa có (Windows); Đăng nhập mở cửa sổ đăng nhập của công cụ, trình duyệt tự
+  mở, VietPDF tự nhận khi đăng nhập xong. Khung chat có thẻ Kết nối AI một chạm / AI đã kết nối và nút cấu
+  hình ở đầu khung.
 - Trợ lý AI không cần khóa: dùng Claude Code, Codex hoặc Gemini CLI đã đăng nhập trên máy (nút Thiết lập
   tự động), chạy trong thư mục tạm rỗng, tắt công cụ đọc tệp và chạy lệnh của AI.
 - Sửa chữ đỏ "First use of widget ID…" nhấp nháy ở thanh điều hướng trái khi gõ mật khẩu (Bảo vệ) hoặc khi

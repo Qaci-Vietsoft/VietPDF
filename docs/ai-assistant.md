@@ -25,17 +25,22 @@ platform.openai.com.
 
 ## Dùng tài khoản đã đăng nhập (không cần khóa)
 
-1. Cài một công cụ (cần [Node.js](https://nodejs.org)) và đăng nhập một lần trong cửa sổ dòng lệnh:
+1. Trong khung Trợ lý AI bấm **Tùy chọn khác** (hoặc nút cấu hình ở đầu khung). Hộp **Cấu hình Trợ lý AI**
+   liệt kê Claude Code, Codex, Gemini CLI với trạng thái từng công cụ:
 
-   | Công cụ | Cài | Đăng nhập |
+   | Trạng thái | Nút | VietPDF làm gì |
    |---|---|---|
-   | Claude Code | `npm install -g @anthropic-ai/claude-code` | `claude auth login` |
-   | Codex | `npm install -g @openai/codex` | `codex login` |
-   | Gemini CLI | `npm install -g @google/gemini-cli` | chạy `gemini`, chọn *Login with Google* |
+   | Chưa cài | **Cài đặt** | Chạy ngầm `npm install -g` gói của công cụ. Máy chưa có Node.js thì cài Node.js LTS bằng `winget` trước (Windows hỏi quyền quản trị); trên macOS báo cài Node.js từ nodejs.org. Mất vài phút. |
+   | Chưa đăng nhập | **Đăng nhập** | Mở cửa sổ chạy lệnh đăng nhập của công cụ (`claude auth login`, `codex login`, `gemini`); công cụ tự mở trình duyệt. VietPDF kiểm tra lại mỗi 3 giây (tối đa 5 phút) và đổi thành Đã đăng nhập. Gemini CLI: chọn *Login with Google* trong cửa sổ, đăng nhập, rồi gõ `/quit`. |
+   | Đã đăng nhập / Đã cài | **Dùng** | Chọn công cụ đó. |
 
-2. Trong Trợ lý AI bấm **Thay đổi** ▸ **Thiết lập tự động**: VietPDF chọn công cụ đầu tiên đã đăng nhập.
-   Hoặc chọn thẳng Claude Code / Codex (ChatGPT) / Gemini CLI trong danh sách dịch vụ.
+   Lệnh cài tay nếu cần: `npm install -g @anthropic-ai/claude-code`, `npm install -g @openai/codex`,
+   `npm install -g @google/gemini-cli`.
+2. Bấm **Kiểm tra kết nối** để gửi một câu hỏi thử, rồi **Lưu cấu hình** (**Hủy** để giữ cấu hình cũ).
+   Hoặc bấm **Thiết lập tự động** trên khung chat: VietPDF chọn công cụ đầu tiên đã đăng nhập.
 3. Hỏi như bình thường. Mỗi câu hỏi chậm hơn vài giây vì VietPDF phải khởi động công cụ.
+
+Khóa API (Gemini, Claude, OpenAI) nằm trong mục **Tùy chọn khác: khóa API** của cùng hộp cấu hình.
 
 Cách chạy: VietPDF chạy công cụ như tiến trình con ẩn, gửi câu hỏi qua stdin, trong một thư mục tạm
 rỗng (công cụ không thấy tệp nào của bạn), tắt công cụ đọc tệp/chạy lệnh của AI, dừng sau 180 giây.

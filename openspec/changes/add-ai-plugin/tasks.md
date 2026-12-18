@@ -25,6 +25,9 @@
 - [x] 2.4 Nhà cung cấp không cần API key: Claude Code, Codex, Gemini CLI đã đăng nhập trên máy (tìm công cụ, kiểm tra đăng nhập, chạy tiến trình con qua stdin trong thư mục tạm rỗng, đọc kết quả, báo lỗi tiếng Việt), nút Thiết lập tự động; kèm test. (PIC bổ sung 18/12/2026.)
   Xác minh: test đọc kết quả của cả 3 công cụ (gồm lỗi chưa đăng nhập, mô hình bị từ chối), chạy công cụ giả qua tiến trình con nhận câu hỏi qua stdin, báo lệnh cài khi thiếu công cụ.
   Kết quả (18/12/2026): `cargo test -p pdfcraft-ai` (`an_ai_tool_needs_no_key_and_gets_one_text_with_the_instructions_and_pages`, `each_ai_tool_answer_is_read_from_its_own_output`, `a_signed_in_ai_tool_is_run_with_the_question_on_stdin`, `a_missing_ai_tool_says_how_to_install_it`).
+- [x] 2.5 Refine UI AI theo giao diện AI của VietSlide (màu VietPDF): hộp Cấu hình Trợ lý AI xếp tài khoản AI trước với trạng thái và nút Cài đặt / Đăng nhập / Dùng, khóa API trong Tùy chọn khác, Kiểm tra kết nối, Hủy / Lưu cấu hình; Cài đặt tự cài công cụ bằng npm và Node.js bằng winget khi thiếu; Đăng nhập mở lệnh đăng nhập của công cụ rồi tự nhận khi xong; thẻ Kết nối AI một chạm / AI đã kết nối trong khung chat. (PIC bổ sung 18/12/2026.)
+  Xác minh: test giao diện mở cấu hình từ khung chat, Lưu giữ khóa, Dùng chọn tài khoản đã đăng nhập, Hủy trả lại cấu hình cũ.
+  Kết quả (18/12/2026): `cargo test -p pdfcraft-ui-egui --test it ai_assistant::` (`other_options_in_the_ai_chat_opens_the_settings_and_save_keeps_them`, `use_picks_a_signed_in_ai_account_and_cancel_puts_the_settings_back`).
 
 ## 3. Bộ lọc trang cục bộ (Local RAG) và trích dẫn số trang
 

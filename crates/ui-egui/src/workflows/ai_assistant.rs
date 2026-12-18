@@ -1,19 +1,22 @@
 //! The AI assistant (VietPDF, add-ai-plugin, WBS 4.14): a question about the open document,
-//! answered by Claude, OpenAI or Gemini with the user's own API key, or by the Claude Code, Codex
-//! or Gemini CLI the user signed in to on this computer, no key ([`pdfcraft_ai`]). The answer
-//! cites pages as `[Trang N]`; each is a button that goes to that page.
+//! answered by the Claude Code, Codex or Gemini CLI the user signed in to on this computer, no key,
+//! or by Claude, OpenAI or Gemini with the user's own API key ([`pdfcraft_ai`]). The answer cites
+//! pages as `[Trang N]`; each is a button that goes to that page.
 //!
-//! The key is kept in the system's key store, never in the settings file. Nothing is sent until
-//! Ask is pressed, and then only the question and at most five pages' text.
+//! The settings follow VietSlide's AI settings (the VietSoft design): the AI accounts first, each
+//! with what it needs next (Install, Sign in, Use), then the API keys under Other options, a
+//! connection check, and Save. The key is kept in the system's key store, never in the settings
+//! file. Nothing is sent until Ask is pressed, and then only the question and at most five pages' text.
 
 use std::sync::mpsc;
 
 use craft::behavior::IconId;
 use craft::theme::TypeRole;
 use craft::theme::variant::{Tone, Variant};
-use craft::ui::buttons::Button;
+use craft::ui::buttons::{Button, IconButton};
 use craft::ui::choice::{Radio, RadioGroup};
 use craft::ui::contract::{Bind, Gap, Outcome as _, Pad, Props as _, Show as _, ShowContainer as _};
+use craft::ui::controls::disclosure::Disclosure;
 use craft::ui::dialog::Dialog;
 use craft::ui::display::{Elide, Shade, Text};
 use craft::ui::form::Field;
@@ -31,12 +34,47 @@ use crate::PdfCraftApp;
 /// Default AI provider when none has been chosen yet.
 const DEFAULT_PROVIDER: Provider = Provider::Gemini;
 
+/// What the settings know of one AI tool (Claude Code, Codex, Gemini CLI).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum ToolState {
+    #[default]
+    Unchecked,
+    Checking,
+    Missing,
+    SignedOut,
+    SignedIn,
+    /// Installed; whether it's signed in shows only when asked (Gemini CLI).
+    Installed,
+    Installing,
+    SigningIn,
+}
+
+impl ToolState {
+    fn busy(&self) -> bool {
+        matches!(self, ToolState::Installing | ToolState::SigningIn)
+    }
+}
+
+/// One AI tool's row in the settings: its state, and why the last Install or Sign in failed.
+#[derive(Clone, Debug, Default)]
+pub struct ToolRow {
+    pub state: ToolState,
+    pub error: Option<String>,
+}
+
+enum ToolEvent {
+    State(ToolState),
+    Failed(String),
+}
+
+type ToolEvents = (mpsc::Sender<(Provider, ToolEvent)>, mpsc::Receiver<(Provider, ToolEvent)>);
+
 /// The assistant's state, kept while the app runs so the key and the last answer survive closing
 /// the window.
 #[derive(Default)]
 pub struct AiAssistant {
     pub open: bool,
-    /// Settings-only dialog opened from "Change" in the chat panel (provider, key, model only).
+    /// The settings dialog, opened from the chat panel (accounts, keys and model; no question).
     pub settings_open: bool,
     pub provider: Option<Provider>,
     pub api_key: String,
@@ -59,8 +97,19 @@ pub struct AiAssistant {
     loaded: Option<Provider>,
     /// "Set up automatically" looking for a signed-in AI tool, off the UI thread.
     detecting: Option<mpsc::Receiver<Result<Provider, String>>>,
-    /// What the last look found, shown under the service.
+    /// What the last look found, shown in the chat's connection card.
     pub tool_note: Option<Result<String, String>>,
+    /// The AI tools in the settings, in [`Provider::CLI`] order.
+    pub tools: [ToolRow; 3],
+    tool_events: Option<ToolEvents>,
+    /// The settings as they were when the dialog opened: Cancel puts them back.
+    before: Option<(Option<Provider>, String, String)>,
+    /// Whether "Other options: API key" is open; `None` until the user opens or closes it, open
+    /// then for a provider that takes a key.
+    api_open: Option<bool>,
+    /// The connection check running, and what the last one found.
+    checking: Option<mpsc::Receiver<Result<(), String>>>,
+    pub check: Option<Result<String, String>>,
 }
 
 impl AiAssistant {
@@ -97,6 +146,15 @@ impl AiAssistant {
         !self.selected_provider().needs_key() || !self.api_key.trim().is_empty()
     }
 
+    /// Opens the settings dialog: remembers the settings for Cancel and checks the AI tools again.
+    pub fn open_settings(&mut self, ctx: &egui::Context) {
+        self.settings_open = true;
+        self.before = Some((self.provider, self.api_key.clone(), self.model.clone()));
+        self.check = None;
+        self.api_open = None;
+        self.check_tools(ctx);
+    }
+
     /// Looks for a signed-in AI tool (Claude Code, Codex, Gemini CLI) and chooses the first one.
     pub fn detect_tool(&mut self, ctx: &egui::Context) {
         if self.detecting.is_some() || cfg!(target_arch = "wasm32") {
@@ -131,6 +189,136 @@ impl AiAssistant {
         }
     }
 
+    fn tool_row(&mut self, provider: Provider) -> Option<&mut ToolRow> {
+        let at = Provider::CLI.iter().position(|p| *p == provider)?;
+        self.tools.get_mut(at)
+    }
+
+    /// Runs `work` for `provider`'s tool off the UI thread; what it sends lands in the tool's row.
+    fn tool_work(&mut self, ctx: &egui::Context, provider: Provider, work: impl FnOnce(&dyn Fn(ToolEvent)) + Send + 'static) {
+        let tx = self.tool_events.get_or_insert_with(mpsc::channel).0.clone();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || {
+            work(&|event| {
+                let _ = tx.send((provider, event));
+                ctx.request_repaint();
+            });
+        });
+    }
+
+    /// Checks whether each AI tool is installed and signed in, off the UI thread.
+    pub fn check_tools(&mut self, ctx: &egui::Context) {
+        for provider in Provider::CLI {
+            let Some(row) = self.tool_row(provider) else { continue };
+            if row.state.busy() {
+                continue;
+            }
+            row.state = ToolState::Checking;
+            self.tool_work(ctx, provider, move |send| send(ToolEvent::State(tools::state(provider))));
+        }
+    }
+
+    /// Installs `provider`'s tool (and Node.js when it's missing), then checks it again.
+    fn install_tool(&mut self, ctx: &egui::Context, provider: Provider) {
+        if let Some(row) = self.tool_row(provider) {
+            *row = ToolRow { state: ToolState::Installing, error: None };
+        }
+        self.tool_work(ctx, provider, move |send| {
+            if let Err(why) = tools::install(provider) {
+                send(ToolEvent::Failed(why));
+            }
+            send(ToolEvent::State(tools::state(provider)));
+        });
+    }
+
+    /// Opens `provider`'s sign-in, then checks every few seconds until it's signed in (five minutes at most).
+    fn sign_in_tool(&mut self, ctx: &egui::Context, provider: Provider) {
+        if let Some(row) = self.tool_row(provider) {
+            *row = ToolRow { state: ToolState::SigningIn, error: None };
+        }
+        self.tool_work(ctx, provider, move |send| {
+            if let Err(why) = tools::sign_in(provider) {
+                send(ToolEvent::Failed(why));
+                send(ToolEvent::State(tools::state(provider)));
+                return;
+            }
+            let start = std::time::Instant::now();
+            loop {
+                std::thread::sleep(std::time::Duration::from_secs(3));
+                let state = tools::state(provider);
+                if state == ToolState::SignedIn || start.elapsed() > std::time::Duration::from_secs(300) {
+                    send(ToolEvent::State(state));
+                    return;
+                }
+            }
+        });
+    }
+
+    /// Takes what the AI tools' checks, installs and sign-ins found.
+    fn tools_poll(&mut self) {
+        let Some((_, rx)) = &self.tool_events else { return };
+        let events: Vec<(Provider, ToolEvent)> = rx.try_iter().collect();
+        for (provider, event) in events {
+            let Some(row) = self.tool_row(provider) else { continue };
+            match event {
+                ToolEvent::State(state) => row.state = state,
+                ToolEvent::Failed(why) => row.error = Some(why),
+            }
+        }
+    }
+
+    /// Sends a one-word question with the settings as they are, off the UI thread.
+    fn check_connection(&mut self, ctx: &egui::Context) {
+        if self.checking.is_some() {
+            return;
+        }
+        let config = self.config();
+        let (tx, rx) = mpsc::channel();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || {
+            let pages = ["VietPDF".to_owned()];
+            let _ = tx.send(pdfcraft_ai::ask(&config, &pages, "Reply with one word: OK").map(drop).map_err(|e| e.to_string()));
+            ctx.request_repaint();
+        });
+        self.checking = Some(rx);
+        self.check = None;
+    }
+
+    fn check_poll(&mut self) {
+        let Some(rx) = &self.checking else { return };
+        match rx.try_recv() {
+            Ok(result) => {
+                let label = self.selected_provider().label();
+                self.check = Some(result.map(|()| crate::i18n::fmt(tl!("Connected: {provider} answered."), &[("provider", label)])));
+                self.checking = None;
+            }
+            Err(mpsc::TryRecvError::Empty) => {}
+            Err(mpsc::TryRecvError::Disconnected) => self.checking = None,
+        }
+    }
+
+    /// Keeps the settings: a key for a service goes to the key store.
+    fn save_settings(&mut self) {
+        let provider = self.selected_provider();
+        if provider.needs_key() && !self.api_key.trim().is_empty() {
+            let key = self.api_key.trim().to_owned();
+            let _ = self.keys.set(provider, &key);
+        }
+        self.before = None;
+        self.settings_open = false;
+    }
+
+    /// Puts the settings back as they were when the dialog opened.
+    fn cancel_settings(&mut self) {
+        if let Some((provider, key, model)) = self.before.take() {
+            self.provider = provider;
+            self.api_key = key;
+            self.model = model;
+            self.loaded = Some(self.selected_provider());
+        }
+        self.settings_open = false;
+    }
+
     fn config(&self) -> Config {
         Config {
             provider: self.selected_provider(),
@@ -141,6 +329,58 @@ impl AiAssistant {
     }
 }
 
+/// The AI tools on this computer, through [`pdfcraft_ai::cli`].
+#[cfg(not(target_arch = "wasm32"))]
+mod tools {
+    use pdfcraft_ai::Provider;
+    use pdfcraft_ai::cli::{self, InstallError, Status};
+
+    use super::ToolState;
+
+    pub fn state(provider: Provider) -> ToolState {
+        match cli::status(provider, None) {
+            Status::Missing => ToolState::Missing,
+            Status::SignedOut(_) => ToolState::SignedOut,
+            Status::SignedIn(_) => ToolState::SignedIn,
+            Status::Unknown(_) => ToolState::Installed,
+        }
+    }
+
+    pub fn install(provider: Provider) -> Result<(), String> {
+        cli::install(provider).map(drop).map_err(|e| match e {
+            InstallError::NoNode(why) => crate::i18n::fmt(
+                tl!("Node.js is needed and couldn't be installed. Install it from nodejs.org, then press Install again. {why}"),
+                &[("why", &why)],
+            ),
+            InstallError::Failed(why) => crate::i18n::fmt(tl!("Couldn't install {tool}: {why}"), &[("tool", provider.label()), ("why", &why)]),
+        })
+    }
+
+    pub fn sign_in(provider: Provider) -> Result<(), String> {
+        let program = cli::find(provider).ok_or_else(|| crate::i18n::fmt(tl!("{tool} isn't installed."), &[("tool", provider.label())]))?;
+        cli::login(provider, &program).map_err(|why| crate::i18n::fmt(tl!("Couldn't open the sign-in: {why}"), &[("why", &why)]))
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+mod tools {
+    use pdfcraft_ai::Provider;
+
+    use super::ToolState;
+
+    pub fn state(_: Provider) -> ToolState {
+        ToolState::Missing
+    }
+
+    pub fn install(_: Provider) -> Result<(), String> {
+        Err(tl!("The AI assistant isn't available in the web version yet.").to_string())
+    }
+
+    pub fn sign_in(provider: Provider) -> Result<(), String> {
+        install(provider)
+    }
+}
+
 /// The first signed-in AI tool, or why there is none.
 #[cfg(not(target_arch = "wasm32"))]
 fn detect() -> Result<Provider, String> {
@@ -148,13 +388,10 @@ fn detect() -> Result<Provider, String> {
     match cli::detect() {
         Some((provider, status)) if status.usable() => Ok(provider),
         Some((provider, _)) => Err(crate::i18n::fmt(
-            tl!("{tool} is installed but not signed in. Open a terminal and run: {login}"),
-            &[("tool", provider.label()), ("login", cli::login_command(provider))],
+            tl!("{tool} is installed but not signed in. Press Other options, then Sign in."),
+            &[("tool", provider.label())],
         )),
-        None => {
-            Err(tl!("No Claude Code, Codex or Gemini CLI found. Install one (needs Node.js), for example: npm install -g @google/gemini-cli, then sign in.")
-                .to_string())
-        }
+        None => Err(tl!("No Claude Code, Codex or Gemini CLI on this computer. Press Other options to install one and sign in.").to_string()),
     }
 }
 
@@ -241,110 +478,206 @@ enum Action {
     Close,
 }
 
-/// Shared service, API key and model fields used by both the full dialog and the settings-only popup.
-fn show_provider_settings(ai: &mut AiAssistant, ui: &mut egui::Ui) {
-    let service = tl!("AI service").to_string();
-    Field::new(service.clone()).show(ui, |ui, _| {
-        let mut provider = ai.selected_provider();
-        RadioGroup::new(service.clone(), Bind::bound(&mut provider)).show(ui, |ui, _| {
+/// A card of the settings and the chat: a raised box the width of its column.
+fn card(ui: &mut egui::Ui, label: &str, content: impl FnMut(&mut egui::Ui, &mut craft::ui::contract::BodyCx<'_>)) {
+    Stack::new().label(label.to_owned()).fill_width().surface(SurfaceKind::Raised).pad(Pad::Control).gap(Gap::Tight).show(ui, content);
+}
+
+fn strong(text: &str) -> Text {
+    Text::styled(vec![Span::new(text.to_owned()).strong()])
+}
+
+/// What a tool's row says, how, and the button that takes it further.
+fn tool_status(state: &ToolState, in_use: bool) -> (String, Option<Tone>, Option<&'static str>) {
+    let (text, tone, action) = match state {
+        ToolState::Unchecked | ToolState::Checking => (tl!("Checking…"), None, None),
+        ToolState::Missing => (tl!("Not installed"), None, Some("Install")),
+        ToolState::SignedOut => (tl!("Not signed in"), Some(Tone::Warn), Some("Sign in")),
+        ToolState::SignedIn => (tl!("Signed in"), Some(Tone::Good), Some("Use")),
+        ToolState::Installed => (tl!("Installed"), None, Some("Use")),
+        ToolState::Installing => (tl!("Installing…"), None, None),
+        ToolState::SigningIn => (tl!("Signing in…"), Some(Tone::Warn), None),
+    };
+    if in_use && action == Some("Use") {
+        (format!("{text} · {}", tl!("In use")), tone, None)
+    } else {
+        (text.to_owned(), tone, action)
+    }
+}
+
+/// The settings, in the settings dialog and in the full assistant dialog: the AI accounts on this
+/// computer, the API keys under Other options, and the connection check.
+fn settings_body(ai: &mut AiAssistant, ui: &mut egui::Ui) {
+    ai.tools_poll();
+    ai.detect_poll();
+    ai.check_poll();
+    let ctx = ui.ctx().clone();
+    if ai.tools.iter().all(|row| row.state == ToolState::Unchecked) {
+        ai.check_tools(&ctx);
+    }
+    if ai.tools.iter().any(|row| row.state.busy() || row.state == ToolState::Checking) || ai.checking.is_some() {
+        ctx.request_repaint_after(std::time::Duration::from_millis(250));
+    }
+
+    // The AI accounts.
+    let mut check_again = false;
+    Row::new().wrap(true).show(ui, |ui, _| {
+        strong(tl!("Your AI accounts")).show(ui);
+        if Button::new(tl!("Check again")).id_salt("ai-tools-check").variant(Variant::GHOST).show(ui).response().clicked() {
+            check_again = true;
+        }
+    });
+    Text::new(tl!(
+        "Asking sends the question and at most 5 pages of this document to the account you choose. Nothing changes until you press Save."
+    ))
+    .role(TypeRole::Caption)
+    .shade(Shade::Muted)
+    .show(ui);
+    let mut picked: Option<(Provider, &'static str)> = None;
+    for (at, provider) in Provider::CLI.into_iter().enumerate() {
+        let row = ai.tools[at].clone();
+        let (status, tone, action) = tool_status(&row.state, ai.provider == Some(provider));
+        card(ui, provider.label(), |ui, _| {
             Row::new().wrap(true).show(ui, |ui, _| {
-                for p in Provider::ALL {
-                    Radio::new(p).label(p.label().to_string()).show(ui);
+                strong(provider.label()).show(ui);
+                let text = Text::new(status.clone()).role(TypeRole::Caption);
+                match tone {
+                    Some(tone) => text.tone(tone).show(ui),
+                    None => text.shade(Shade::Muted).show(ui),
+                };
+                if let Some(action) = action
+                    && Button::new(tl!(action)).id_salt(("ai-tool", provider.id())).variant(Variant::SECONDARY).show(ui).response().clicked()
+                {
+                    picked = Some((provider, action));
                 }
             });
+            let hint = match row.state {
+                ToolState::Installing => Some(tl!("Installing with npm (Node.js first if it's missing; Windows may ask your permission). This takes a few minutes.")),
+                ToolState::SigningIn if provider == Provider::GeminiCli => {
+                    Some(tl!("In the window that opened, choose Login with Google and sign in in the browser, then type /quit."))
+                }
+                ToolState::SigningIn => Some(tl!("Sign in in the browser that opened, then come back here.")),
+                _ => None,
+            };
+            if let Some(hint) = hint {
+                Text::new(hint).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
+            }
+            if let Some(why) = &row.error {
+                Text::new(why.clone()).role(TypeRole::Caption).tone(Tone::Bad).show(ui);
+            }
         });
-        ai.provider = Some(provider);
-    });
-    ai.load_key();
-    ai.detect_poll();
-    let provider = ai.selected_provider();
-    let mut detect = false;
-    Row::new().wrap(true).show(ui, |ui, _| {
-        let label = if ai.detecting.is_some() { tl!("Looking…") } else { tl!("Set up automatically") };
-        if Button::new(label).id_salt("ai-detect-tool").icon(IconId::new("sparkles")).show(ui).response().clicked() {
-            detect = true;
-        }
-        Text::new(tl!("Uses Claude Code, Codex or Gemini CLI signed in on this computer: no API key."))
-            .role(TypeRole::Caption)
-            .shade(Shade::Muted)
-            .show(ui);
-    });
-    if detect {
-        ai.detect_tool(ui.ctx());
     }
-    match &ai.tool_note {
-        Some(Ok(note)) => {
-            Text::new(note.clone()).tone(Tone::Good).role(TypeRole::Caption).show(ui);
-        }
-        Some(Err(why)) => {
-            Text::new(why.clone()).tone(Tone::Warn).role(TypeRole::Caption).show(ui);
+    if check_again {
+        ai.check_tools(&ctx);
+    }
+    match picked {
+        Some((provider, "Install")) => ai.install_tool(&ctx, provider),
+        Some((provider, "Sign in")) => ai.sign_in_tool(&ctx, provider),
+        Some((provider, _)) => {
+            ai.provider = Some(provider);
+            ai.api_open = Some(false);
+            ai.check = None;
         }
         None => {}
     }
-    if provider.needs_key() {
-        let mut forget = false;
-        Row::new().wrap(true).show(ui, |ui, _| {
-            TextField::new(tl!("API key"), Bind::bound(&mut ai.api_key)).masked().placeholder(tl!("Paste your own key")).show(ui);
-            TextField::new(tl!("Model"), Bind::bound(&mut ai.model)).placeholder(provider.default_model()).show(ui);
-            if !ai.api_key.is_empty()
-                && Button::new(tl!("Forget key")).id_salt("ai-forget-key").variant(Variant::GHOST).show(ui).response().clicked()
-            {
-                forget = true;
+
+    // The API keys.
+    let provider = ai.selected_provider();
+    let mut api_open = ai.api_open.unwrap_or(provider.needs_key());
+    let other = tl!("Other options: API key").to_string();
+    Row::new().show(ui, |ui, _| {
+        Disclosure::new(Bind::bound(&mut api_open)).label(other.clone()).show(ui);
+        Text::new(other.clone()).show(ui);
+    });
+    if ai.api_open.is_some() || api_open != provider.needs_key() {
+        ai.api_open = Some(api_open);
+    }
+    if api_open {
+        let service = tl!("AI service").to_string();
+        Field::new(service.clone()).show(ui, |ui, _| {
+            let mut chosen = provider;
+            RadioGroup::new(service.clone(), Bind::bound(&mut chosen)).show(ui, |ui, _| {
+                Row::new().wrap(true).show(ui, |ui, _| {
+                    for p in Provider::ALL.into_iter().filter(|p| p.needs_key()) {
+                        Radio::new(p).label(p.label().to_string()).show(ui);
+                    }
+                });
+            });
+            if chosen != provider {
+                ai.provider = Some(chosen);
+                ai.check = None;
             }
         });
-        if forget {
-            ai.forget_key();
+        ai.load_key();
+        let provider = ai.selected_provider();
+        if provider.needs_key() {
+            let mut forget = false;
+            Row::new().wrap(true).show(ui, |ui, _| {
+                TextField::new(tl!("API key"), Bind::bound(&mut ai.api_key)).masked().placeholder(tl!("Paste your own key")).show(ui);
+                TextField::new(tl!("Model"), Bind::bound(&mut ai.model)).placeholder(provider.default_model()).show(ui);
+                if !ai.api_key.is_empty()
+                    && Button::new(tl!("Forget key")).id_salt("ai-forget-key").variant(Variant::GHOST).show(ui).response().clicked()
+                {
+                    forget = true;
+                }
+            });
+            if forget {
+                ai.forget_key();
+            }
+            Text::new(tl!("Your key is kept in this computer's secure store (Windows Credential Manager or macOS Keychain), never in VietPDF's settings."))
+                .role(TypeRole::Caption)
+                .shade(Shade::Muted)
+                .show(ui);
+        } else {
+            Text::new(tl!("Choose a service above to use an API key in place of the account."))
+                .role(TypeRole::Caption)
+                .shade(Shade::Muted)
+                .show(ui);
         }
-        Text::new(tl!(
-            "Your key is kept in this computer's secure store (Windows Credential Manager or macOS Keychain), never in VietPDF's settings. Asking sends the question and at most 5 pages of this document to the service you chose."
-        ))
-        .shade(Shade::Muted)
-        .show(ui);
-    } else {
-        TextField::new(tl!("Model"), Bind::bound(&mut ai.model)).placeholder(tl!("The tool's default")).show(ui);
-        Text::new(crate::i18n::fmt(
-            tl!("No key needed: VietPDF asks {tool} signed in on this computer, with your own plan. Asking sends the question and at most 5 pages of this document through it. Not installed: {install}. Not signed in: {login}."),
-            &[("tool", provider.label()), ("install", cli_install(provider)), ("login", cli_login(provider))],
-        ))
-        .shade(Shade::Muted)
-        .show(ui);
+    }
+
+    // The connection check.
+    let mut check = false;
+    let checking = ai.checking.is_some();
+    card(ui, tl!("Connection"), |ui, _| {
+        Row::new().wrap(true).show(ui, |ui, _| {
+            match &ai.check {
+                _ if checking => Text::new(tl!("Checking the connection…")).shade(Shade::Muted).show(ui),
+                Some(Ok(note)) => Text::new(note.clone()).tone(Tone::Good).show(ui),
+                Some(Err(why)) => Text::new(why.clone()).tone(Tone::Bad).show(ui),
+                None => Text::new(tl!("Connection not checked")).shade(Shade::Muted).show(ui),
+            };
+            if Button::new(tl!("Check connection")).id_salt("ai-check-connection").loading(checking).show(ui).response().clicked() {
+                check = true;
+            }
+        });
+    });
+    if check {
+        ai.check_connection(&ctx);
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
-fn cli_install(provider: Provider) -> &'static str {
-    pdfcraft_ai::cli::install_command(provider)
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-fn cli_login(provider: Provider) -> &'static str {
-    pdfcraft_ai::cli::login_command(provider)
-}
-
-#[cfg(target_arch = "wasm32")]
-fn cli_install(_: Provider) -> &'static str {
-    ""
-}
-
-#[cfg(target_arch = "wasm32")]
-fn cli_login(_: Provider) -> &'static str {
-    ""
-}
-
-/// Shows the settings-only popup for changing AI service, API key and model (no question form).
+/// The settings dialog: the settings, then Cancel and Save.
 fn show_settings(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     if !app.ai.settings_open {
         return;
     }
-    let mut open = true;
-    let buttons = vec![FooterButton::new(tl!("Done"), DialogRole::Cancel)];
-    let shown = Dialog::new(tl!("AI Assistant settings")).opened(Bind::bound(&mut open)).buttons(buttons).show(ui, |ui, _| {
-        show_provider_settings(&mut app.ai, ui);
-    });
-    if shown.output.picked.is_some() {
-        open = false;
+    let ai = &mut app.ai;
+    if ai.before.is_none() {
+        ai.before = Some((ai.provider, ai.api_key.clone(), ai.model.clone()));
     }
-    app.ai.settings_open = open;
+    let mut open = true;
+    let buttons = vec![FooterButton::new(tl!("Cancel"), DialogRole::Cancel), FooterButton::new(tl!("Save settings"), DialogRole::Accept)];
+    let shown = Dialog::new(tl!("AI Assistant settings")).opened(Bind::bound(&mut open)).buttons(buttons).show(ui, |ui, _| {
+        Text::new(tl!("Choose an AI account signed in on this computer, or an API key.")).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
+        settings_body(ai, ui);
+    });
+    match shown.output.picked {
+        Some(1) => ai.save_settings(),
+        Some(_) => ai.cancel_settings(),
+        None if !open => ai.cancel_settings(),
+        None => {}
+    }
 }
 
 /// Shows the assistant (and settings popup when open).
@@ -372,7 +705,7 @@ pub(crate) fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         if let Some(name) = &about {
             Text::new(crate::i18n::fmt(tl!("Asking about {name}"), &[("name", name)])).shade(Shade::Muted).show(ui);
         }
-        show_provider_settings(ai, ui);
+        settings_body(ai, ui);
         let input = TextField::new(tl!("Question"), Bind::bound(&mut ai.question))
             .lines(3)
             .submits()
@@ -449,13 +782,17 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     let about = app.active_ids().and_then(|(_, id)| app.session.get(id)).map(|doc| doc.display_name());
     let (mut ask, mut clear_chat, mut go_to, mut suggestion) = (false, false, None, None);
     let settings = std::cell::Cell::new(false);
+    let detect = std::cell::Cell::new(false);
     let mut copied_answer: Option<String> = None;
     let mut input_submitted = false;
     let ai = &mut app.ai;
     ai.load_key();
+    ai.detect_poll();
     let provider = ai.selected_provider();
     let model_name = if ai.model.trim().is_empty() { provider.default_model() } else { ai.model.trim() }.to_owned();
-    let has_key = ai.ready();
+    let connected = ai.ready();
+    let detecting = ai.detecting.is_some();
+    let note = ai.tool_note.clone();
     let asking = ai.asking();
     let history = &ai.history;
     let has_history = !history.is_empty();
@@ -466,38 +803,61 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         .gap(Gap::Tight)
         .header(|ui, _| {
             Stack::new().fill_width().gap(Gap::Tight).show(ui, |ui, _| {
-                if about.is_some() || has_history {
+                // The design's head: what the questions are about, the service in use, settings and Clear.
+                Row::new().wrap(true).show(ui, |ui, _| {
+                    let using = if model_name.is_empty() { provider.label().to_owned() } else { format!("{} · {model_name}", provider.label()) };
+                    let about = about.as_ref().map(|name| crate::i18n::fmt(tl!("Asking about {name}"), &[("name", name)]));
+                    Text::new(about.map_or(using.clone(), |about| format!("{about} · {using}"))).role(TypeRole::Caption).shade(Shade::Muted).elide(Elide::End).show(ui);
+                    if IconButton::new(IconId::new("settings")).label(tl!("AI Assistant settings")).show(ui).clicked() {
+                        settings.set(true);
+                    }
+                    if has_history
+                        && Button::new(tl!("Clear"))
+                            .id_salt("ai-chat-clear")
+                            .icon(IconId::new("trash-2"))
+                            .variant(Variant::GHOST)
+                            .tooltip(tl!("Clear chat"))
+                            .show(ui)
+                            .response()
+                            .clicked()
+                    {
+                        clear_chat = true;
+                    }
+                });
+                // The connection card: one tap to use an AI account, or which one answers.
+                let (title, line) = if !connected {
+                    (tl!("One-tap AI connection"), tl!("Use Codex, Claude Code or Gemini CLI signed in on this computer. No API key needed.").to_owned())
+                } else if provider.is_cli() {
+                    (tl!("AI connected"), crate::i18n::fmt(tl!("Answers come from your {tool} account on this computer."), &[("tool", provider.label())]))
+                } else {
+                    (tl!("AI connected"), crate::i18n::fmt(tl!("Answers come from {provider} with your API key."), &[("provider", provider.label())]))
+                };
+                card(ui, title, |ui, _| {
+                    strong(title).show(ui);
+                    Text::new(line.clone()).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
                     Row::new().wrap(true).show(ui, |ui, _| {
-                        if let Some(name) = &about {
-                            Text::new(crate::i18n::fmt(tl!("Asking about {name}"), &[("name", name)]))
-                                .role(TypeRole::Caption)
-                                .shade(Shade::Muted)
-                                .elide(Elide::End)
-                                .show(ui);
-                        }
-                        if has_history
-                            && Button::new(tl!("Clear"))
-                                .id_salt("ai-chat-clear")
-                                .icon(IconId::new("trash-2"))
-                                .variant(Variant::GHOST)
-                                .tooltip(tl!("Clear chat"))
-                                .show(ui)
-                                .response()
-                                .clicked()
+                        let first = if connected && !provider.is_cli() {
+                            None
+                        } else if connected {
+                            Some(tl!("Reconnect"))
+                        } else {
+                            Some(tl!("Set up automatically"))
+                        };
+                        if let Some(first) = first
+                            && Button::new(first).id_salt("ai-chat-detect").variant(Variant::PRIMARY).loading(detecting).show(ui).response().clicked()
                         {
-                            clear_chat = true;
+                            detect.set(true);
                         }
-                    });
-                }
-                if !has_key {
-                    Row::new().wrap(true).show(ui, |ui, _| {
-                        let msg = crate::i18n::fmt(tl!("No API key yet for {provider}."), &[("provider", provider.label())]);
-                        Text::new(msg).tone(Tone::Warn).role(TypeRole::Caption).show(ui);
-                        if Button::new(tl!("Enter key")).id_salt("ai-chat-enter-key").variant(Variant::GHOST).show(ui).response().clicked() {
+                        if Button::new(tl!("Other options")).id_salt("ai-chat-options").show(ui).response().clicked() {
                             settings.set(true);
                         }
                     });
-                }
+                    match &note {
+                        Some(Ok(note)) => Text::new(note.clone()).role(TypeRole::Caption).tone(Tone::Good).show(ui),
+                        Some(Err(why)) => Text::new(why.clone()).role(TypeRole::Caption).tone(Tone::Warn).show(ui),
+                        None => return,
+                    };
+                });
             });
         })
         .footer(|ui, _| {
@@ -525,10 +885,6 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
                         .clicked()
                     {
                         ask = true;
-                    }
-                    Text::new(if model_name.is_empty() { provider.label().to_owned() } else { format!("{} · {model_name}", provider.label()) }).role(TypeRole::Caption).shade(Shade::Muted).show(ui);
-                    if Button::new(tl!("Change")).id_salt("ai-chat-change").variant(Variant::GHOST).show(ui).response().clicked() {
-                        settings.set(true);
                     }
                 });
                 if has_history {
@@ -615,8 +971,11 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     if ask || input_submitted {
         app.ai_ask(&ctx);
     }
+    if detect.get() {
+        app.ai.detect_tool(&ctx);
+    }
     if settings.get() {
-        app.ai.settings_open = true;
+        app.ai.open_settings(&ctx);
     }
     if let (Some(page), Some((_, id))) = (go_to, app.active_ids()) {
         app.ai_go_to(id, page);
