@@ -55,6 +55,9 @@ pub fn with_field_appearances_cached(doc: &Document, cache: &mut FieldAppearance
                     (Some(Object::Stream(_)), _) => false,
                     // An Off state may go without an appearance; an on state needs a stream.
                     (Some(Object::Dict(_)), Some("Off")) => false,
+                    // An on state whose stream draws nothing (some form makers point every state at
+                    // one empty stream) is drawn as if it had none: a ticked box must show its tick.
+                    (Some(Object::Dict(states)), Some(s)) if blank_stream(doc, states, s) => true,
                     (n, s) => !shows_stream(doc, n, s),
                 },
                 FieldKind::Signature => false,
@@ -103,6 +106,16 @@ pub fn with_field_appearances_cached(doc: &Document, cache: &mut FieldAppearance
         }
     }
     copy
+}
+
+/// Whether the stream `states` gives for state `s` has no drawing operators: empty, or only white
+/// space once decoded. A stream that can't be decoded counts as drawing something.
+fn blank_stream(doc: &Document, states: &Dict, s: &str) -> bool {
+    let Some(a) = states.get(&name_bytes(s)) else { return false };
+    match doc.resolve(a).as_ref() {
+        Object::Stream(stream) => stream.raw.is_empty() || stream.decoded_within(4096).is_ok_and(|b| b.iter().all(u8::is_ascii_whitespace)),
+        _ => false,
+    }
 }
 
 /// Whether a widget's normal appearance `normal` (`/AP /N`, resolved) gives a stream to draw: the

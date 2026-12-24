@@ -131,7 +131,8 @@ pub(crate) fn pages_to_extract(text: &str, selected: Vec<usize>, count: usize) -
             let mut seen = std::collections::HashSet::new();
             Ok(p.into_iter().filter(|page| seen.insert(*page)).collect())
         }
-        Err(e) => Err(e.to_string()),
+        // In the interface language, as the Print dialog says it (VietPDF QA F-06).
+        Err(e) => Err(e.said(&crate::i18n::words)),
     }
 }
 
@@ -716,8 +717,8 @@ impl PdfCraftApp {
                 let title = titles.iter().find(|(p, _)| *p + 1 == a).map(|(_, t)| safe(t));
                 let name = match title {
                     Some(t) => format!("{stem} - {t}.pdf"),
-                    None if a == b => format!("{stem} (page {a}).pdf"),
-                    None => format!("{stem} (pages {a}-{b}).pdf"),
+                    None if a == b => crate::i18n::fmt(tl!("{stem} (page {a}).pdf"), &[("stem", &stem), ("a", &a.to_string())]),
+                    None => crate::i18n::fmt(tl!("{stem} (pages {a}-{b}).pdf"), &[("stem", &stem), ("a", &a.to_string()), ("b", &b.to_string())]),
                 };
                 // Equal titles (or titles that sanitize alike) get (2), (3), ... so no part overwrites another; compared case-insensitively.
                 let mut unique = name.clone();
@@ -729,7 +730,7 @@ impl PdfCraftApp {
                 (unique, bytes)
             })
             .collect();
-        self.write_files_from(Some(id), &named, "Choose a folder for the split files");
+        self.write_files_from(Some(id), &named, tl!("Choose a folder for the split files"));
     }
 
     /// Summarize Comments: make the summary and open it as a new document.

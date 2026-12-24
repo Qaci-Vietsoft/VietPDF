@@ -238,7 +238,8 @@ fn preview_slot(width: f32, left: f32) -> ThumbAspect {
 /// The rows of the dialog for a document of `count` pages with `current` on screen; `media` is the current page's
 /// media box and `page_unit` its `/UserUnit`.
 fn params(count: usize, current: usize, media: Option<[f64; 4]>, page_unit: f64) -> Vec<Param> {
-    let boxes = BOXES.iter().map(|(_, id, name)| (id.to_string(), (*name).into())).collect();
+    // The PDF names stay beside the translation ("Hộp cắt (CropBox)"), as prepress people know them.
+    let boxes = BOXES.iter().map(|(_, id, name)| (id.to_string(), tl!(*name).into())).collect();
     let units: Vec<NumberUnit> = Unit::ALL.iter().map(|u| NumberUnit::new(unit_id(*u), unit_kind(*u), u.label(), 1.0 / u.per_point())).collect();
     let unit_choices = Unit::ALL.iter().map(|u| (unit_id(*u).to_string(), u.label().into())).collect();
     let mut rows = vec![

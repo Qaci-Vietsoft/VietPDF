@@ -248,6 +248,34 @@ impl StampKind {
         }
     }
 
+    /// VietPDF: the words printed on the stamp, in Vietnamese. [`label`](Self::label) stays the
+    /// stamp's English name, which automation and the catalog look stamps up by.
+    pub fn text(self) -> &'static str {
+        use StampKind::*;
+        match self {
+            Approved | DynApproved => "ĐÃ DUYỆT",
+            Completed => "HOÀN THÀNH",
+            Confidential | DynConfidential => "MẬT",
+            Draft => "BẢN NHÁP",
+            Final => "BẢN CUỐI",
+            ForComment => "XIN Ý KIẾN",
+            ForPublicRelease => "ĐƯỢC CÔNG BỐ",
+            InformationOnly => "ĐỂ THAM KHẢO",
+            NotApproved => "KHÔNG DUYỆT",
+            NotForPublicRelease => "KHÔNG CÔNG BỐ",
+            PreliminaryResults => "KẾT QUẢ SƠ BỘ",
+            Void => "HỦY BỎ",
+            Accepted => "CHẤP THUẬN",
+            InitialHere => "KÝ TẮT TẠI ĐÂY",
+            Rejected => "TỪ CHỐI",
+            SignHere => "KÝ TẠI ĐÂY",
+            Witness => "NGƯỜI LÀM CHỨNG",
+            DynReceived => "ĐÃ NHẬN",
+            DynReviewed => "ĐÃ XEM",
+            DynRevised => "ĐÃ SỬA",
+        }
+    }
+
     /// `/Name`: the standard stamp names of ISO 32000-2 Table 184 where one exists.
     pub fn name(self) -> &'static str {
         use StampKind::*;

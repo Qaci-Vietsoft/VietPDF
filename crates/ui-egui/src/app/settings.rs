@@ -120,6 +120,9 @@ pub struct View {
     pub reading_colors: Option<pdfcraft_render::ReadingColors>,
     /// Absent follows the system: TOML has no null.
     pub ui_scale: Option<f64>,
+    /// VietPDF: saved under its own key. Builds before 0.2.4 saved the US default (`m/d/yyyy`) as
+    /// `date_format` whether or not it was picked; that key is not read, so dates start day first.
+    #[serde(rename = "fill_sign_date_format")]
     pub date_format: Option<String>,
     pub date_language: Option<String>,
     pub author: Option<String>,
@@ -162,6 +165,9 @@ pub struct Signature {
     pub custom_stamps: Option<String>,
     /// JSON text: the custom actions.
     pub actions: Option<String>,
+    /// VietPDF: saved under its own key. The `javascript` key builds before 0.2.1 wrote (on, their
+    /// default then) is not read, so every install starts with scripts off until the user turns them on.
+    #[serde(rename = "javascript_enabled")]
     pub javascript: Option<bool>,
 }
 
@@ -706,7 +712,7 @@ pub fn import_json(text: &str) -> (PdfCraftSettings, Vec<SectionError>) {
         View {
             reading_colors: r.typed("reading_colors"),
             ui_scale: r.f64("ui_scale"),
-            date_format: r.string("date_format"),
+            date_format: r.string("fill_sign_date_format"),
             date_language: r.string("date_language"),
             author: r.string("author"),
             hide_empty_highlight_hover: r.bool("hide_empty_highlight_hover"),
@@ -733,7 +739,7 @@ pub fn import_json(text: &str) -> (PdfCraftSettings, Vec<SectionError>) {
             trusted: r.list("trusted"),
             custom_stamps: r.text("custom_stamps"),
             actions: r.text("actions"),
-            javascript: r.bool("javascript"),
+            javascript: r.bool("javascript_enabled"),
         }
     };
 

@@ -1294,3 +1294,4 @@ theme	Appearance	Giao diện
 	of {count}	/ {count}
 	Recent files to keep	Số tệp gần đây được giữ
 	Lowering this forgets the oldest files. At 0 there is no list.	Giảm số này sẽ quên các tệp cũ nhất. Đặt 0 thì không giữ danh sách.
+@id	signature.typeTab	Gõ

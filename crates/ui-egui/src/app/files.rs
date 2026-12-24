@@ -158,7 +158,13 @@ impl PdfCraftApp {
                 _ => None,
             },
         };
-        self.opens.submit(token, request.priority, move |cancel| open_worker::run(job, cancel));
+        // The worker thread draws nothing, so it has no interface language of its own: its messages
+        // (a missing VietWord) are written in the one in use now.
+        let lang = crate::i18n::current();
+        self.opens.submit(token, request.priority, move |cancel| {
+            crate::i18n::set_current(lang);
+            open_worker::run(job, cancel)
+        });
         self.pending_opens.push(PendingOpen {
             token,
             name: request.name,

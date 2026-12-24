@@ -67,6 +67,9 @@ pub fn ui_fonts(lang: Lang) -> UiFonts<'static> {
         .app_face("Inter", own_face(platform, "Inter", pdfcraft_fonts::INTER_REGULAR), &[proportional.clone(), monospace.clone()])
         .app_face("Inter-Medium", own_face(platform, "Inter-Medium", INTER_MEDIUM), std::slice::from_ref(&medium))
         .app_face("Inter-SemiBold", own_face(platform, "Inter-SemiBold", INTER_SEMIBOLD), std::slice::from_ref(&semibold))
+        // VietPDF: a typed signature's preview in Dancing Script, the face the signature is placed in (it has
+        // Vietnamese), not the interface face.
+        .app_face("DancingScript", own_face(platform, "DancingScript", DANCING_SCRIPT), &[FontRef::signature()])
         .family(Family::named(MEDIUM).weight(500))
         .family(Family::named(SEMIBOLD).weight(600))
         // As production's default fonts, with no system face: Hack draws the triangles and arrows (▸, ⇧) that
@@ -88,6 +91,7 @@ pub fn ui_fonts(lang: Lang) -> UiFonts<'static> {
 const INTER_MEDIUM: &[u8] = include_bytes!("../../../assets/fonts/Inter-Medium.ttf");
 const INTER_SEMIBOLD: &[u8] = include_bytes!("../../../assets/fonts/Inter-SemiBold.ttf");
 const JETBRAINS_MONO: &[u8] = include_bytes!("../../../assets/fonts/JetBrainsMono-Regular.ttf");
+const DANCING_SCRIPT: &[u8] = include_bytes!("../../../assets/fonts/DancingScript.ttf");
 
 /// The OS locale tag, which orders the regional Han faces when the interface language has none.
 #[cfg(not(target_arch = "wasm32"))]

@@ -1,6 +1,25 @@
 # Nhật ký thay đổi VietPDF
 
-## Chưa phát hành (18/12/2026)
+## 0.2.4 (24/12/2026)
+
+Sửa các lỗi của đợt kiểm thử toàn diện 24/12/2026 (116 test trên bản 0.2.3):
+
+- JavaScript trong tài liệu tắt mặc định trên mọi máy, kể cả máy từng cài bản cũ (khóa cài đặt mới).
+- Nén dưới dung lượng nhận mục tiêu dưới 1 MB (0,1 MB trở lên); tên tệp gợi ý "(đã nén)".
+- Ô kiểm và nút radio hiện dấu tick / chấm khi tệp biểu mẫu để hình trạng thái rỗng.
+- Ngày mặc định dd/mm/yyyy (Điền & Ký, Đầu trang và chân trang); dấu động ghi "tên, dd/mm/yyyy HH:mm".
+- In: máy in mặc định khổ Letter thì VietPDF chọn A4.
+- Con dấu mẫu tiếng Việt đủ dấu: ĐÃ DUYỆT, MẬT, ĐÃ NHẬN, ĐÃ XEM, ĐÃ SỬA, CHẤP THUẬN, TỪ CHỐI, KÝ TẠI ĐÂY…
+- Dịch phần còn tiếng Anh: menu chế độ hiển thị trang, tooltip và tên trợ năng, bảng lệnh Ctrl+K, hộp Phím
+  tắt, Tùy chọn, hộp khôi phục, thông báo in, lỗi phạm vi trang, tên tệp mặc định (Ảnh.pdf, Tệp kết hợp.pdf,
+  "(trang 1-5)"), hộp trang, chứng thư số, thông báo thiếu VietWord; bỏ chữ "PDFCRAFT_MODELS", "GNOME".
+- Chân bảng Xóa nội dung nhạy cảm không còn bị che ở cửa sổ hẹp.
+- Ctrl+Y làm lại; "Áp dụng cho tất cả" khi thoát còn nhiều tệp chưa lưu; ô tìm trong bảng Bình luận; kéo để
+  vẽ đường thẳng (Điền & Ký); thông báo Làm sạch kể rõ đã xóa gì; xem trước chữ ký gõ bằng phông viết tay;
+  đầu khung chat AI chỉ đổi công cụ khi Lưu cấu hình.
+- Giới thiệu ghi đúng phiên bản; trang Người đóng góp chỉ ghi Nguyễn Minh Trí.
+
+## 0.2.3 (18/12/2026)
 
 - **Refine UI AI** (theo giao diện AI của VietSlide, màu VietPDF): hộp Cấu hình Trợ lý AI xếp tài khoản AI
   trước (Claude Code, Codex, Gemini CLI, mỗi dòng có trạng thái và nút Cài đặt / Đăng nhập / Dùng), khóa API

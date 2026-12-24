@@ -427,6 +427,28 @@ impl<'a> FillSignTool<'a> {
     }
 
     /// What a click at `pointer` on `page` makes. Typed text starts above the click, as displayed.
+    /// The Line tool's drag from `from` to `to`, both on one page: a line along the page's reading
+    /// direction, as long as the drag and as thick as a clicked line.
+    fn drawn_line(&self, from: Pos2, to: Pos2) -> Option<FillOutcome> {
+        let (page, xf) = self.page_at(from)?;
+        if self.page_at(to).map(|(p, _)| p) != Some(page) {
+            return None;
+        }
+        let info = self.info;
+        let rotation = i64::from(info.pages.get(page)?.rotation);
+        let (a, b) = (to_user(&xf, info, page, from), to_user(&xf, info, page, to));
+        let half = 2.0;
+        let rect = if matches!(rotation.rem_euclid(360), 90 | 270) {
+            [a[0] - half, a[1].min(b[1]), a[0] + half, a[1].max(b[1])]
+        } else {
+            [a[0].min(b[0]), a[1] - half, a[0].max(b[0]), a[1] + half]
+        };
+        if (rect[2] - rect[0]).max(rect[3] - rect[1]) < 4.0 {
+            return None;
+        }
+        Some(FillOutcome::Edit(Box::new(new(page, Shape::Mark { rect, mark: FillMark::Line }, String::new(), self.input.author))))
+    }
+
     fn click(&mut self, page: usize, xf: PageXform, pointer: Pos2) -> Option<FillOutcome> {
         let info = self.info;
         let p = info.pages.get(page)?;
@@ -492,9 +514,15 @@ impl CanvasTool for FillSignTool<'_> {
 
     fn drag(&mut self, _pointer: &ToolPointer, _cx: &mut ToolContext<'_>) {}
 
-    /// A drag never places anything: only a click does.
+    /// A click places; a drag places nothing, except with the Line tool, whose drag draws the line
+    /// from where it started to where it ended (VietPDF QA M-09).
     fn release(&mut self, pointer: &ToolPointer, _cx: &mut ToolContext<'_>) {
         if !self.press.phase.is_click() {
+            if self.input.tool == FillTool::Line
+                && let Some(origin) = self.press.phase.start().map(|s| s.origin)
+            {
+                *self.outcome = self.drawn_line(origin, pointer.pos);
+            }
             return;
         }
         if let Some((page, xf)) = self.page_at(pointer.pos) {

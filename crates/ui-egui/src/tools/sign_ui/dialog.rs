@@ -239,7 +239,8 @@ fn details(e: &DigitalIdEntry) -> String {
         String::new()
     };
     match &e.unusable {
-        Some(reason) => format!("{store}{reason}"),
+        // The sign crate says why in English (`signing_problem_clause`); the catalog has its clauses.
+        Some(reason) => format!("{store}{}", crate::i18n::t(reason)),
         None => format!(
             "{store}{email}{issued}{issuer}{expires}{date}",
             email = if e.email.is_empty() { String::new() } else { format!("{}  ·  ", e.email) },

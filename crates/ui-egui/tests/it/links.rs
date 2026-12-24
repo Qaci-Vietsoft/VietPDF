@@ -53,15 +53,15 @@ fn settled<'a>(h: &'a mut Harness<'static, PdfCraftApp>, label: &'a str) -> egui
 fn about_dialog_has_contributors_and_models_tabs() {
     let mut h = harness(|app| app.set_option(&egui::Context::default(), "dialog", "about").unwrap());
     settled(&mut h, "Contributors").click();
-    // The owner is always in the compiled-in credits (contributors/contributors.json), shown by username.
-    settled(&mut h, "@echelon");
+    // VietPDF credits only its author (contributors/contributors.json), shown by username.
+    settled(&mut h, "@mintii13");
     settled(&mut h, "Table").click();
     settled(&mut h, "PRs");
     settled(&mut h, "Display name").click();
-    settled(&mut h, "Brandon Thomas");
+    settled(&mut h, "Nguyễn Minh Trí");
     settled(&mut h, "Models").click();
     h.run_steps(4);
-    assert!(h.query_all_by_label("Anthropic").count() >= 1);
+    assert!(h.query_all_by_label("@echelon").next().is_none(), "the upstream contributors are gone");
 }
 
 #[test]

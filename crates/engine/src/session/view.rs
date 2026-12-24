@@ -62,15 +62,16 @@ impl Session {
         return None;
     }
 
-    /// A dynamic stamp's second line: "By Ada at 2:14 pm, Oct 02, 2026" (local time).
+    /// A dynamic stamp's second line, as VietPDF writes it: "Trần Văn Đức, 03/02/2027 14:05"
+    /// (local time); the date and time alone without an author.
     pub fn stamp_by_line(&self, author: &str) -> String {
         let (date, time) = self.stamp_date_time();
-        let who = if author.trim().is_empty() { String::new() } else { format!("By {} ", author.trim()) };
-        format!("{who}at {time}, {date}")
+        let who = if author.trim().is_empty() { String::new() } else { format!("{}, ", author.trim()) };
+        format!("{who}{date} {time}")
     }
 
     /// A custom stamp's text line (#1741): `template` with `{name}` (the author), `{date}`
-    /// ("Oct 02, 2026") and `{time}` ("2:14 pm") filled in now, in local time, as the dynamic
+    /// ("02/10/2026") and `{time}` ("14:14") filled in now, in local time, as the dynamic
     /// stamps' "By" line has them. Cut to [`MAX_STAMP_LINE`](crate::MAX_STAMP_LINE) characters.
     pub fn stamp_line(&self, template: &str, author: &str) -> String {
         let (date, time) = self.stamp_date_time();
@@ -96,16 +97,13 @@ impl Session {
         filled.chars().take(crate::MAX_STAMP_LINE).collect()
     }
 
-    /// Now, as the stamps write it: ("Oct 02, 2026", "2:14 pm"), local time.
+    /// Now, as the stamps write it in Vietnam: ("02/10/2026", "14:14"), local time.
     fn stamp_date_time(&self) -> (String, String) {
         let offset = self.local_offset();
         let d = self.now().map(|t| pdfcraft_cos::pdf_date(t + offset)).unwrap_or_default();
         let num = |a: usize, b: usize| d.get(a..b).and_then(|s| s.parse::<u32>().ok()).unwrap_or(0);
         let (y, mo, day, hh, mm) = (num(2, 6), num(6, 8), num(8, 10), num(10, 12), num(12, 14));
-        const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        let h12 = if hh % 12 == 0 { 12 } else { hh % 12 };
-        let month = MONTHS.get(mo.clamp(1, 12) as usize - 1).copied().unwrap_or("Jan");
-        (format!("{month} {day:02}, {y}"), format!("{h12}:{mm:02} {}", if hh < 12 { "am" } else { "pm" }))
+        (format!("{day:02}/{:02}/{y}", mo.clamp(1, 12)), format!("{hh:02}:{mm:02}"))
     }
 
     /// Today's date in local time: (year, month, day). With an injected clock (tests) the clock

@@ -1442,7 +1442,10 @@ fn stamps_draw_their_label_and_by_line() {
     let s = &summaries(&doc)[0];
     assert_eq!((s.subtype.as_str(), s.index), ("Stamp", i));
     let ap = ap_content(&doc, &list(&doc, 0)[i]);
-    assert!(ap.contains("(APPROVED) Tj") && ap.contains("(By Ada at 2:14 pm, Oct 02, 2026) Tj") && ap.contains("/HelvB"), "{ap}");
+    // VietPDF: "ĐÃ DUYỆT" — the letters Helvetica lacks come from the bundled face (a Type 3 font), the
+    // rest in Helvetica Bold.
+    assert!(ap.contains("(By Ada at 2:14 pm, Oct 02, 2026) Tj") && ap.contains("/HelvB") && ap.contains("/PCTh"), "{ap}");
+    assert!(!ap.contains("(?"), "nothing drawn as ?: {ap}");
     let sign = Shape::Stamp { rect: [100.0, 300.0, 220.0, 330.0], stamp: StampKind::SignHere, by: None };
     let j = add_annotation(
         &mut doc,
@@ -1450,7 +1453,7 @@ fn stamps_draw_their_label_and_by_line() {
         &Meta::default(),
     )
     .unwrap();
-    assert!(ap_content(&doc, &list(&doc, 0)[j]).contains("(SIGN HERE) Tj"));
+    assert!(ap_content(&doc, &list(&doc, 0)[j]).contains("(K"), "KÝ TẠI ĐÂY begins in Helvetica");
     assert_eq!(StampKind::from_name(b"Approved"), Some(StampKind::Approved), "standard names");
     assert!(StampKind::ALL.iter().all(|k| k.size().0 >= 80.0));
 }

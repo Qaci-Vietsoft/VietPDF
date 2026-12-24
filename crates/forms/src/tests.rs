@@ -5057,6 +5057,33 @@ fn normal_appearances_that_give_no_stream_are_drawn() {
     assert!(with_field_appearances(&copy).is_none(), "every widget has a stream now");
 }
 
+/// VietPDF QA G-02: a form maker that points every state of a check box and a radio button at one
+/// empty stream left a ticked box blank. The on state is drawn as if it had no appearance; the
+/// unticked radio button keeps its empty Off look.
+#[test]
+fn an_on_state_whose_appearance_is_an_empty_stream_is_drawn() {
+    let doc = document(&[
+        "<< /Type /Catalog /Pages 2 0 R /AcroForm 4 0 R >>".into(),
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 600 800] >>".into(),
+        "<< /Type /Page /Parent 2 0 R /Annots [5 0 R 7 0 R 8 0 R] >>".into(),
+        "<< /Fields [5 0 R 9 0 R] /DA (/Helv 0 Tf 0 g) >>".into(),
+        "<< /Type /Annot /Subtype /Widget /FT /Btn /T (agree) /V /Yes /AS /Yes /Rect [50 700 65 715] /P 3 0 R /MK << /CA (4) >> /AP << /N << /Yes 6 0 R /Off 6 0 R >> >> >>".into(),
+        "<< /Length 0 >>
+stream
+
+endstream".into(), // 6
+        "<< /Type /Annot /Subtype /Widget /Parent 9 0 R /AS /L /Rect [50 650 65 665] /P 3 0 R /MK << /CA (l) >> /AP << /N << /L 6 0 R /Off 6 0 R >> >> >>".into(),
+        "<< /Type /Annot /Subtype /Widget /Parent 9 0 R /AS /Off /Rect [80 650 95 665] /P 3 0 R /MK << /CA (l) >> /AP << /N << /S 6 0 R /Off 6 0 R >> >> >>".into(),
+        "<< /FT /Btn /Ff 49152 /T (size) /V /L /Kids [7 0 R 8 0 R] >>".into(),
+    ]);
+    let copy = with_field_appearances(&doc).expect("the ticked box and the chosen button draw nothing of their own");
+    let all = fields(&copy);
+    assert!(state_ap(&copy, &field(&all, "agree").widgets[0], "Yes").contains("(4) Tj"), "the tick");
+    let size = field(&all, "size");
+    assert!(state_ap(&copy, &size.widgets[0], "L").contains("(l) Tj"), "the chosen button's dot");
+    assert_eq!(state_ap(&copy, &size.widgets[1], "Off").trim(), "", "the other button stays as the file has it");
+}
+
 /// #3470: refreshing the display copy redraws only the widgets whose inputs changed. Typing in
 /// one field of a form that leaves every appearance to the viewer otherwise redrew all of them.
 #[test]

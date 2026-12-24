@@ -323,7 +323,10 @@ pub(crate) fn finish_sanitize(ctx: &egui::Context, app: &mut PdfCraftApp) {
         if let Some((_, id)) = app.active_ids() {
             app.renew_recovery(id);
         }
-        app.notify_tr("Document sanitized. Save to finish: saving rewrites the whole file.");
+        // VietPDF (QA I-05): what went, as the prompt listed it.
+        app.notify_tr(
+            "Document sanitized: metadata, file attachments, comments, form fields (flattened), hidden text and layers, bookmarks, links, actions and scripts, and private application data were removed. Save to finish: saving rewrites the whole file.",
+        );
     }
 }
 

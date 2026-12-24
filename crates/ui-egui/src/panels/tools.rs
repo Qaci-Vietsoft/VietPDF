@@ -299,12 +299,16 @@ pub(crate) fn footer(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         );
     }
     let mut run = None;
-    if Button::new(tl!("Clear all").to_owned()).enabled(marks > 0).show(ui).clicked() {
-        run = Some("redact.clear");
-    }
-    if Button::new(tl!("Redact all").to_owned()).enabled(marks > 0).show(ui).clicked() {
-        run = Some("redact.apply");
-    }
+    // Side by side: stacked, the second button fell below the footer's height in a short window
+    // (VietPDF QA I-06) and Redact all could not be reached.
+    ui.columns(2, |cols| {
+        if Button::new(tl!("Clear all").to_owned()).enabled(marks > 0).show(&mut cols[0]).clicked() {
+            run = Some("redact.clear");
+        }
+        if Button::new(tl!("Redact all").to_owned()).enabled(marks > 0).show(&mut cols[1]).clicked() {
+            run = Some("redact.apply");
+        }
+    });
     if let Some(cmd) = run {
         app.run_command(ui.ctx(), cmd);
     }

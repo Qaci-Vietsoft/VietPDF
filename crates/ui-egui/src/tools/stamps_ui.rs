@@ -46,7 +46,7 @@ pub struct CustomStamp {
 }
 
 /// The line a new dynamic custom stamp offers: what the built-in dynamic stamps write.
-pub const DEFAULT_LINE: &str = "By {name} at {time}, {date}";
+pub const DEFAULT_LINE: &str = "{name}, {date} {time}";
 
 /// The key of the Create Custom Stamp dialog, which names it to the dialog host.
 const DIALOG_KEY: &str = "comment.stamp";

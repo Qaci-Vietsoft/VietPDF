@@ -21,7 +21,7 @@ fn choosing_and_placing_stamps() {
     assert!(h.execute("comment.stamp"));
     h.run_steps(2);
     h.get_by_label("Stamps");
-    h.get_all_by_label("APPROVED").next().expect("dynamic approved").click();
+    h.get_all_by_label("ĐÃ DUYỆT").next().expect("dynamic approved").click();
     h.run_steps(2);
     assert_eq!(h.state().quick_tool, QuickTool::Stamp(pdfcraft_engine::StampKind::DynApproved));
     let p = {
@@ -221,7 +221,7 @@ fn a_dynamic_custom_stamp_keeps_its_line_and_fills_it_in_when_placed() {
 
     h.get_by_label("OK").click();
     h.run_steps(2);
-    assert_eq!(h.state().custom_stamps[0].line.as_deref(), Some("By {name} at {time}, {date}"));
+    assert_eq!(h.state().custom_stamps[0].line.as_deref(), Some("{name}, {date} {time}"));
     let p = {
         let r = h.state().views[0].page_screen_rect(0).unwrap();
         r.min + egui::vec2(r.width() * 0.5, r.height() * 0.85)
@@ -242,7 +242,7 @@ fn a_dynamic_custom_stamp_keeps_its_line_and_fills_it_in_when_placed() {
             _ => None,
         })
         .expect("placed custom stamp stores PCByLine in the PDF");
-    assert!(line.starts_with("By Ada at "), "expanded stamp line: {line:?}");
+    assert!(line.starts_with("Ada, "), "expanded stamp line: {line:?}");
     assert!(
         !line.contains("{name}") && !line.contains("{date}") && !line.contains("{time}"),
         "the saved stamp line must not contain unexpanded placeholders: {line:?}"

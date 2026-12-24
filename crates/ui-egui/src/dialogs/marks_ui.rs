@@ -208,7 +208,7 @@ impl Default for MarksDraft {
             range_kept: false,
             focused_box: 1,
             page_format: 0,
-            date_format: 0,
+            date_format: VIETNAMESE_DATE,
             fit: true,
             use_file: false,
             file: None,
@@ -418,7 +418,7 @@ fn which_choices(d: &MarksDraft) -> Option<Vec<(String, String)>> {
 
 const PAGE_FORMATS: [&str; 5] = ["<<1>>", "<<1 of n>>", "<<1/n>>", "<<Page 1>>", "<<Page 1 of n>>"];
 // New formats go last: `date_format` is an index into this list.
-const DATE_FORMATS: [&str; 11] = [
+const DATE_FORMATS: [&str; 12] = [
     "<<m/d/yyyy>>",
     "<<mm/dd/yyyy>>",
     "<<d/m/yyyy>>",
@@ -430,7 +430,10 @@ const DATE_FORMATS: [&str; 11] = [
     "<<dd.mm.yyyy>>",
     "<<d.m.yyyy>>",
     "<<dd.mm.yy>>",
+    "<<dd/mm/yyyy>>",
 ];
+/// VietPDF: the date format a new header or footer starts with, day first as Vietnam writes it.
+const VIETNAMESE_DATE: usize = 11;
 const BOX_NAMES: [&str; 6] =
     ["Left Header Text", "Center Header Text", "Right Header Text", "Left Footer Text", "Center Footer Text", "Right Footer Text"];
 
@@ -838,7 +841,7 @@ fn rows(kind: MarkKind, g: &Geometry, which: Option<&[(String, String)]>) -> Vec
                 formats.iter().enumerate().map(|(k, f)| (k.to_string(), f.trim_matches(['<', '>']).to_string())).collect::<Vec<_>>()
             };
             rows.push(Param::new("page_format", tl!("Page number format"), choice(list(&PAGE_FORMATS), "0")));
-            rows.push(Param::new("date_format", tl!("Date format"), choice(list(&DATE_FORMATS), "0")).beside_previous());
+            rows.push(Param::new("date_format", tl!("Date format"), choice(list(&DATE_FORMATS), "11")).beside_previous());
             rows.push(Param::new("hf.start", tl!("Start page number"), ParamKind::int(Some(1), Some(999_999), 1)).beside_previous());
             rows.push(Param::new("shrink", tl!("Shrink the page content to make room for the header and footer"), ParamKind::bool(false)));
         }
@@ -846,7 +849,7 @@ fn rows(kind: MarkKind, g: &Geometry, which: Option<&[(String, String)]>) -> Vec
             let source = [("text".to_string(), tl!("Text").to_string()), ("file".to_string(), tl!("File").to_string())];
             rows.push(Param::new("source", tl!("Source"), ParamKind::radio(source.map(|(i, l)| (i, l.into())).to_vec(), Some("text".into()))));
             file_rows(&mut rows);
-            rows.push(Param::new("wm.text", tl!("Text"), ParamKind::text("")).multiline(2).hint("CONFIDENTIAL").enabled_when("source", "text"));
+            rows.push(Param::new("wm.text", tl!("Text"), ParamKind::text("")).multiline(2).hint(tl!("CONFIDENTIAL")).enabled_when("source", "text"));
             rows.push(Param::new("wm.fit", tl!("Fit to page"), ParamKind::bool(true)).enabled_when("source", "text"));
             rows.push(Param::number("wm.size", tl!("Size"), 72.0, 1.0, 0).bounds(Some(6.0), Some(300.0)).enabled_when("wm.fit", false));
             rows.push(Param::new("marks.wm.colour", tl!("Colour"), ParamKind::color(None)));

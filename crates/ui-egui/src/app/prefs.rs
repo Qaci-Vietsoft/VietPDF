@@ -274,6 +274,9 @@ impl PdfCraftApp {
     /// choice replaces it. `apps/pdfcraft` calls this with the saved settings.
     pub fn apply_desktop_settings(&mut self, s: &PdfCraftSettings) {
         self.session.set_javascript(false);
+        // Fill & Sign dates are written day first, as in Vietnam (24/12/2026), until the user picks
+        // another format; a saved one replaces it.
+        let _ = self.session.set_date_format("dd/mm/yyyy");
         self.apply_settings(s);
         // VietPDF's layout from the VietSoft design: the rail, the ribbon and the page bar; Home opens
         // with the tools on the rail rather than in a panel beside it. The side-panel rail stays on

@@ -297,6 +297,8 @@ pub(crate) fn show(
             message.deletable = map.key(lead, index).is_some_and(|(page, at)| doc.annotation_deletable(page, at));
         }
     }
+    // VietPDF (QA D-09): the search box shows whenever there are comments, to find one by its text.
+    view.session.comments.panel.search_open = !list.is_empty();
     let output = CommentsPanel::new(tl!("Comments"), &list, &mut view.session.comments.panel)
         .header(CommentsHeader::Hosted)
         .page_order(PageOrder::Document)

@@ -349,7 +349,10 @@ impl PdfCraftApp {
         let name = printer.clone();
         self.print_tasks.papers.submit(printer, Priority::VISIBLE, move |_| {
             pdfcraft_engine::guard(|| match (&papers_source, &default_source) {
-                (None, None) => spool::printer_paper_info(&name),
+                (None, None) => {
+                    let (papers, default_paper) = spool::printer_paper_info(&name);
+                    (papers, default_paper.map(a4_for_letter))
+                }
                 (papers_s, def_s) => {
                     let papers = match papers_s {
                         Some(s) => s(&name),
@@ -517,7 +520,7 @@ impl PdfCraftApp {
     fn report_print_job(&mut self, printer: &str, result: Result<String, String>) {
         match result {
             Ok(msg) if msg.is_empty() => self.notify(crate::i18n::fmt(tl!("Sent to {printer}"), &[("printer", printer)])),
-            Ok(msg) => self.notify(crate::i18n::fmt(tl!("Sent to {printer}: {msg}"), &[("printer", printer), ("msg", &msg)])),
+            Ok(msg) => self.notify(crate::i18n::fmt(tl!("Sent to {printer}: {msg}"), &[("printer", printer), ("msg", &spool_report(&msg))])),
             Err(e) => self.notify_error(e),
         }
     }
@@ -803,6 +806,34 @@ pub(crate) fn preview_rasters(
         }
     }
     out.into_iter().map(|(page, scale, _)| (page, scale)).collect()
+}
+
+/// What the Windows spooler reported ("spooled 3 sheet(s)", the print crate's English), in the
+/// interface language; a report of another shape is shown as it is.
+fn spool_report(msg: &str) -> String {
+    let count = |rest: &str| rest.split_once(" sheet(s)").map(|(n, tail)| (n.to_string(), tail.to_string()));
+    let Some((n, tail)) = msg.strip_prefix("spooled ").and_then(count) else { return msg.to_string() };
+    if !n.chars().all(|c| c.is_ascii_digit()) {
+        return msg.to_string();
+    }
+    if tail.is_empty() {
+        crate::i18n::fmt(tl!("{n} sheets spooled"), &[("n", &n)])
+    } else if let Some(times) = tail.strip_prefix(" ").and_then(|t| t.strip_suffix(" times, collated")) {
+        crate::i18n::fmt(tl!("{n} sheets spooled {times} times, collated"), &[("n", &n), ("times", times)])
+    } else if let Some(jobs) = tail.strip_prefix(" as ").and_then(|t| t.strip_suffix(" jobs, one per collated copy")) {
+        crate::i18n::fmt(tl!("{n} sheets spooled as {jobs} jobs, one per collated copy"), &[("n", &n), ("jobs", jobs)])
+    } else {
+        msg.to_string()
+    }
+}
+
+/// VietPDF: a printer whose own default is US Letter (Windows' virtual printers in an English
+/// setup, Microsoft Print to PDF) starts on A4, the paper used in Vietnam. A paper the user picks
+/// is kept as it is.
+#[cfg(not(target_arch = "wasm32"))]
+fn a4_for_letter(paper: spool::Paper) -> spool::Paper {
+    let (_, (w, h)) = paper;
+    if (w - 612.0).abs() < 2.0 && (h - 792.0).abs() < 2.0 { ("A4".to_string(), (595.28, 841.89)) } else { paper }
 }
 
 #[cfg(test)]

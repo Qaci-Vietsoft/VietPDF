@@ -92,7 +92,7 @@ pub(crate) fn catalog(mac: bool) -> Result<AppCatalog, CommandDefError> {
             def = def.with_icon(spec.icon);
         }
         let mut chords: Vec<Chord> = spec.shortcut_for(mac).and_then(menus::chord).into_iter().collect();
-        chords.extend(second_chords(spec.id));
+        chords.extend(second_chords(spec.id, mac));
         push(def, chords);
     }
     for (id, label, shortcut) in EXTRA.iter().filter(|(id, ..)| !FRAMEWORK_EDIT.contains(id)) {
@@ -112,7 +112,7 @@ pub(crate) fn catalog(mac: bool) -> Result<AppCatalog, CommandDefError> {
 
 /// The chords a registry command takes beside its own shortcut: Alt+← / Alt+→ (⌥ on macOS) go back and forward
 /// through the view history, as in Acrobat and browsers (#3632), and ⌘Page Up / ⌘Page Down turn a page as ⌘← / ⌘→ do.
-fn second_chords(id: &str) -> Vec<Chord> {
+fn second_chords(id: &str, mac: bool) -> Vec<Chord> {
     let alt = Mods { alt: true, ..Mods::default() };
     let cmd = Mods { cmd: true, ..Mods::default() };
     match id {
@@ -120,6 +120,9 @@ fn second_chords(id: &str) -> Vec<Chord> {
         "view.next_view" => vec![Chord::new(alt, Key::Right)],
         "view.previous_page" => vec![Chord::new(cmd, Key::PageUp)],
         "view.next_page" => vec![Chord::new(cmd, Key::PageDown)],
+        // VietPDF: Ctrl+Y redoes on Windows and Linux, as in Office and Acrobat, beside Ctrl+Shift+Z.
+        // macOS keeps ⌘⇧Z alone (⌘Y is History there).
+        "edit.redo" if !mac => vec![Chord::new(cmd, Key::Y)],
         _ => Vec::new(),
     }
 }
@@ -166,6 +169,13 @@ fn state_of(app: &PdfCraftApp, ctx: &egui::Context, command: &CommandRef, gated:
     let enabled = enabled(app, ctx, command);
     // L-72: on a control whose label shows whole, the tooltip is the hint alone (with the chord), as production's.
     let mut state = CommandState::new().enabled(enabled).hint_alone(true);
+    // The catalog holds the English labels (they are the keymap's names); menus, tooltips and the
+    // palette show the title, in the interface language.
+    if command.params.is_null()
+        && let Some(label) = engine::command(&command.id).map(|s| s.label).or_else(|| EXTRA.iter().find(|(id, ..)| *id == command.id).map(|(_, label, _)| *label))
+    {
+        state = state.title(tl!(label));
+    }
     if let Some(checked) = checked(app, command) {
         state = state.checked(checked);
     }

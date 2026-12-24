@@ -788,8 +788,13 @@ pub(crate) fn panel(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
     let ai = &mut app.ai;
     ai.load_key();
     ai.detect_poll();
-    let provider = ai.selected_provider();
-    let model_name = if ai.model.trim().is_empty() { provider.default_model() } else { ai.model.trim() }.to_owned();
+    // While the settings are open, the head names the service saved before them: a pick takes
+    // effect with Save (VietPDF QA L-07).
+    let (provider, model) = match &ai.before {
+        Some((provider, _, model)) => (provider.unwrap_or(DEFAULT_PROVIDER), model.as_str()),
+        None => (ai.selected_provider(), ai.model.as_str()),
+    };
+    let model_name = if model.trim().is_empty() { provider.default_model() } else { model.trim() }.to_owned();
     let connected = ai.ready();
     let detecting = ai.detecting.is_some();
     let note = ai.tool_note.clone();

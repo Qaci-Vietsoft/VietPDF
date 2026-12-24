@@ -238,7 +238,7 @@ impl PdfCraftApp {
             return;
         }
         let name =
-            if let Some((name, _)) = images.first().filter(|_| images.len() == 1) { format!("{}.pdf", stem(name)) } else { "Images.pdf".to_string() };
+            if let Some((name, _)) = images.first().filter(|_| images.len() == 1) { format!("{}.pdf", stem(name)) } else { tl!("Images.pdf").to_string() };
         let created = self.session.create_from_images_with_resolution(&images, resolution).map_err(|e| e.to_string());
         if let Err(e) = created.and_then(|bytes| self.open_new_document(&name, bytes)) {
             self.notify_fmt("Couldn't create a PDF: {e}", &[("e", &e.to_string())]);
@@ -288,7 +288,8 @@ impl PdfCraftApp {
             return;
         }
         let dialog = HostedParamDialog::new(ctx, COMPRESS_KEY, DialogFields::new(), |fields| {
-            let params = vec![Param::new(COMPRESS_MB, tl!("Largest size (MB)"), ParamKind::int(Some(1), Some(2000), 10))];
+            // Tenths of a megabyte: a target under 1 MB (0.2 MB) is common for a form to upload.
+            let params = vec![Param::new(COMPRESS_MB, tl!("Largest size (MB)"), ParamKind::number(Some(0.1), Some(2000.0), 10.0, 0.1, 1))];
             ParamDialog::new(COMPRESS_KEY, tl!("Compress to a Size"), params)
                 .values(Bind::bound(fields))
                 .ok_label(tl!("Compress").into())
@@ -301,8 +302,10 @@ impl PdfCraftApp {
     pub(crate) fn compress_to_size_pass(&mut self, ctx: &egui::Context) {
         let Some(answer) = self.dialogs.take_by_id::<HostedParamDialog>(dialog_id(COMPRESS_KEY)) else { return };
         let Some(result) = answer.ok() else { return };
-        let mb = result.fields.int(COMPRESS_MB).unwrap_or(10).clamp(1, 2000);
-        self.compress_to_size(ctx, usize::try_from(mb).unwrap_or(10) * 1024 * 1024);
+        let mb = result.fields.number(COMPRESS_MB).unwrap_or(10.0).clamp(0.1, 2000.0);
+        // Within the clamp, so the product is positive and fits.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        self.compress_to_size(ctx, (mb * 1024.0 * 1024.0).round() as usize);
     }
 
     /// Compress the active document to at most `target` bytes in the background.
@@ -419,7 +422,7 @@ const COMPRESS_MB: &str = "mb";
 
 /// The suggested name of an optimized copy of `document` ("notes (reduced).pdf").
 fn optimized_name(document: &str, kind: crate::optimize_ui::OptimizeKind) -> String {
-    format!("{} ({}).pdf", stem(document), kind.suffix())
+    format!("{} ({}).pdf", stem(document), tl!(kind.suffix()))
 }
 
 #[cfg(test)]

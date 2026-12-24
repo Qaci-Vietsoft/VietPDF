@@ -1858,7 +1858,7 @@ calendar weekday	Mo	T2
 	No matches to replace	Không có kết quả khớp để thay thế
 	No matches.	Không có kết quả khớp.
 	No matching tools	Không có công cụ phù hợp
-	No model credits were built into this copy.	Bản sao này không có ghi công mô hình.
+	No model credits were built into this copy.	Bản này không kèm danh sách mô hình AI.
 	No openly licensed document fonts found. Load a font file.	Không tìm thấy phông chữ tài liệu có giấy phép mở. Hãy tải một tệp phông chữ.
 	No order can fix a loop. Change one of the formulas.	Không thứ tự nào sửa được vòng lặp. Hãy thay đổi một trong các công thức.
 	no output folder was chosen	chưa chọn thư mục đầu ra
@@ -2836,7 +2836,7 @@ key	Shift	Shift
 	Sign a sheet of white paper and take a photo of it in bright, even light (use the flash). Choose the photo or drop it here: PdfCraft finds the signature and removes the paper.	Hãy ký lên một tờ giấy trắng và chụp ảnh dưới ánh sáng sáng, đều (dùng đèn flash). Chọn ảnh hoặc thả vào đây: VietPDF sẽ tìm chữ ký và loại bỏ phần giấy.
 	Sign Here	Ký tại đây
 	Sign this field…	Ký vào trường này…
-	Sign with a Digital ID	Ký bằng Digital ID
+	Sign with a Digital ID	Ký bằng chứng thư số
 	Sign yourself	Tự ký
 	Signature	Chữ ký
 	signature	chữ ký
@@ -3039,7 +3039,7 @@ certificate	Subject	Chủ thể chứng chỉ
 	Text opacity	Độ mờ văn bản
 	Text recognition cancelled. {summary}	Đã hủy nhận dạng văn bản. {summary}
 	Text recognition is already running	Việc nhận dạng văn bản đang chạy
-	Text recognition isn't installed: its model files are missing. Reinstall PdfCraft, or set PDFCRAFT_MODELS to the folder that holds them.	Tính năng nhận dạng văn bản chưa được cài đặt: thiếu các tệp mô hình. Hãy cài đặt lại VietPDF, hoặc đặt PDFCRAFT_MODELS thành thư mục chứa chúng.
+	Text recognition isn't installed: its model files are missing. Reinstall PdfCraft, or set PDFCRAFT_MODELS to the folder that holds them.	Bản VietPDF này chưa kèm bộ nhận dạng chữ (OCR), nên chưa quét chữ được. Tính năng sẽ có trong bản cập nhật sau.
 	Text recognition isn't installed: its models are missing (run `cargo xtask models`, or set PDFCRAFT_MODELS).	Tính năng nhận dạng văn bản chưa được cài đặt: thiếu các mô hình (hãy chạy `cargo xtask models`, hoặc đặt PDFCRAFT_MODELS).
 	Text rendering	Kết xuất văn bản
 	Text style	Kiểu chữ
@@ -3328,7 +3328,7 @@ calendar weekday	Th	T5
 	The standard structure type {} is mapped to a type that isn't standard	Kiểu cấu trúc chuẩn {} được ánh xạ tới một kiểu không chuẩn
 	The structure type {} isn't standard and isn't mapped to a standard type	Kiểu cấu trúc {} không chuẩn và không được ánh xạ tới kiểu chuẩn
 	The text is the same	Văn bản giống nhau
-	the text recognition models are not installed (reinstall PdfCraft, or set PDFCRAFT_MODELS to the folder that holds them)	các mô hình nhận dạng văn bản chưa được cài đặt (hãy cài đặt lại VietPDF, hoặc đặt PDFCRAFT_MODELS thành thư mục chứa chúng)
+	the text recognition models are not installed (reinstall PdfCraft, or set PDFCRAFT_MODELS to the folder that holds them)	bản VietPDF này chưa kèm bộ nhận dạng chữ (OCR)
 	The text reflows to the reader's screen and font size, in chapters, with the bookmarks as the contents.	Văn bản tự dàn theo màn hình và cỡ chữ của người đọc, chia thành chương, với dấu trang làm mục lục.
 	The timestamp authority's certificate is not issued for time stamping.	Chứng chỉ của cơ quan cấp dấu thời gian không được cấp cho mục đích đóng dấu thời gian.
 	The timestamp authority's certificate was not valid at the time of timestamping.	Chứng chỉ của cơ quan cấp dấu thời gian không hợp lệ tại thời điểm đóng dấu thời gian.
@@ -3865,7 +3865,7 @@ document scrollbar width	Wide	Rộng
 	Compress to a Size	Nén dưới dung lượng
 	Largest size (MB)	Dung lượng tối đa (MB)
 	Compress	Nén
-	Images are made smaller step by step until the copy fits. Text, bookmarks and passwords stay as they are.	Ảnh được thu nhỏ dần cho tới khi bản sao vừa dung lượng. Chữ, bookmark và mật khẩu được giữ nguyên.
+	Images are made smaller step by step until the copy fits. Text, bookmarks and passwords stay as they are.	Ảnh được thu nhỏ dần cho tới khi bản sao vừa dung lượng. Chữ, dấu trang và mật khẩu giữ nguyên.
 	This file can't be made smaller than {after} without spoiling its text (the target was {target}). Choose where to save the {after} copy, or cancel.	Không thể nén tệp này nhỏ hơn {after} mà không làm hỏng chữ (mục tiêu là {target}). Hãy chọn nơi lưu bản {after}, hoặc bấm Hủy.
 # VietPDF: the strings upstream's Vietnamese catalog lacked (12/12/2026).
 	 ({n} left as they are)	 ({n} giữ nguyên)
@@ -3996,7 +3996,7 @@ document scrollbar width	Wide	Rộng
 	Bottom-left	Dưới bên trái
 	Boundary coordinates run from 0 to 1 across the viewport.	Tọa độ biên chạy từ 0 đến 1 trên khung nhìn.
 	Boundary point	Điểm biên
-	Box edge marks: bleed has one tick, trim has two, and art has three.	Dấu mép hộp: bleed có một vạch, trim có hai, art có ba.
+	Box edge marks: bleed has one tick, trim has two, and art has three.	Dấu mép hộp: hộp tràn lề có một vạch, hộp thành phẩm có hai, hộp nội dung có ba.
 	Built-in	Có sẵn
 	By name at time, date	Bởi tên lúc giờ, ngày
 	CONFIDENCE	ĐỘ TIN CẬY
@@ -4967,3 +4967,82 @@ document scrollbar width	Wide	Rộng
 	Sign in	Đăng nhập
 	Use	Dùng
 	Asking sends the question and at most 5 pages of this document to the account you choose. Nothing changes until you press Save.	Khi hỏi, câu hỏi và tối đa 5 trang của tài liệu này được gửi tới tài khoản bạn chọn. Không có gì thay đổi cho tới khi bạn bấm Lưu cấu hình.
+	Filter:	Lọc:
+	Search:	Tìm:
+	All Commands	Tất cả lệnh
+	Select a command to see and change its shortcuts	Chọn một lệnh để xem và đổi phím tắt của lệnh đó
+	Search by key	Tìm theo phím
+	Fixed Keys	Phím cố định
+	With Shortcut	Có phím tắt
+	Changed	Đã đổi
+	Conflicts	Trùng phím
+	Reset All	Đặt lại tất cả
+	Restore every default shortcut in this set?	Khôi phục mọi phím tắt mặc định trong bộ này?
+	Shares a shortcut with another command	Trùng phím tắt với một lệnh khác
+	Detail pane size	Cỡ khung chi tiết
+	{label} (Changed)	{label} (Đã đổi)
+	{chord} (Default)	{chord} (Mặc định)
+	{menu} Menu	Menu {menu}
+	{panel} Panel	Bảng {panel}
+	{n} match	{n} kết quả khớp
+	{n} matches	{n} kết quả khớp
+	No matching settings	Không có cài đặt nào khớp
+	Reset Section	Đặt lại mục này
+	These settings aren't available yet.	Các cài đặt này chưa dùng được.
+	These settings can't be applied yet.	Chưa áp dụng được các cài đặt này.
+	Hex color	Mã màu hex
+	Search settings	Tìm trong cài đặt
+	AI Integrations	Tích hợp AI
+	Move tab group	Di chuyển nhóm thẻ
+	Move panel column	Di chuyển cột bảng
+	Collapse column to icons	Thu cột thành biểu tượng
+	Expand column	Mở rộng cột
+	Show in two columns	Hiện thành hai cột
+	Show in one column	Hiện thành một cột
+	Resize panels	Đổi cỡ bảng
+	Panel Menu	Menu bảng
+	Move panel window	Di chuyển cửa sổ bảng
+	Close panel window	Đóng cửa sổ bảng
+	Resize panel window	Đổi cỡ cửa sổ bảng
+	Close {name}	Đóng {name}
+	Close {tab}	Đóng {tab}
+	{tab}, modified	{tab}, đã sửa
+	Find Previous	Tìm lùi
+	Pick an annotation tool, or type above.	Chọn một công cụ chú thích, hoặc gõ vào ô phía trên.
+	Recover Unsaved Work	Khôi phục phần việc chưa lưu
+	“{name}” has unsaved changes from an earlier run, autosaved {age}.	“{name}” còn thay đổi chưa lưu từ lần chạy trước, tự động lưu {age}.
+	Apply to All	Áp dụng cho tất cả
+	Don't Save	Không lưu
+	↑↓ navigate  Enter run  Esc close	↑↓ di chuyển  Enter chạy  Esc đóng
+	Search commands	Tìm lệnh
+	Search commands, tools and panels…	Tìm lệnh, công cụ và bảng…
+	Contributors: {contributors} · Commits: {commits}	Người đóng góp: {contributors} · Commit: {commits}
+	Current page ({page})	Trang hiện tại ({page})
+	"{page}" is not a page number or label	"{page}" không phải số trang hoặc nhãn trang
+	Too many pages	Quá nhiều trang
+	Page range	Phạm vi trang
+	All pages	Tất cả các trang
+	Toggle fit	Chuyển vừa trang / vừa chiều rộng
+	Zoom	Thu phóng
+	Current page	Trang hiện tại
+	Images.pdf	Ảnh.pdf
+	Combined.pdf	Tệp kết hợp.pdf
+	{stem} (page {a}).pdf	{stem} (trang {a}).pdf
+	{stem} (pages {a}-{b}).pdf	{stem} (trang {a}-{b}).pdf
+	reduced	đã giảm dung lượng
+	optimized	đã tối ưu
+	compressed	đã nén
+	{n} sheets spooled	đã gửi {n} tờ
+	{n} sheets spooled {times} times, collated	đã gửi {n} tờ, {times} bản, theo bộ
+	{n} sheets spooled as {jobs} jobs, one per collated copy	đã gửi {n} tờ thành {jobs} lệnh in, mỗi bản một lệnh
+	Document sanitized: metadata, file attachments, comments, form fields (flattened), hidden text and layers, bookmarks, links, actions and scripts, and private application data were removed. Save to finish: saving rewrites the whole file.	Đã làm sạch tài liệu: đã xóa siêu dữ liệu, tệp đính kèm, bình luận, trường biểu mẫu (đã làm phẳng), văn bản và lớp ẩn, dấu trang, liên kết, hành động và script, cùng dữ liệu riêng của ứng dụng. Hãy lưu để hoàn tất: việc lưu sẽ ghi lại toàn bộ tệp.
+	it is not issued for signing documents (its extended key usage has no document-signing purpose)	chứng thư này không được cấp để ký tài liệu (mục đích sử dụng mở rộng không có ký tài liệu)
+	it does not allow digital signatures (its key usage has neither digital signature nor non-repudiation)	chứng thư này không cho phép ký số (mục đích sử dụng khóa không có ký số hay chống chối bỏ)
+	it has no private key in the store	chứng thư này không có khóa riêng trong kho
+	CropBox	Hộp cắt (CropBox)
+	TrimBox	Hộp thành phẩm (TrimBox)
+	BleedBox	Hộp tràn lề (BleedBox)
+	ArtBox	Hộp nội dung (ArtBox)
+	MediaBox	Hộp trang giấy (MediaBox)
+	CONFIDENTIAL	MẬT
+	Show a basic title bar for the window buttons instead of the tab strip.	Hiện thanh tiêu đề đơn giản có các nút cửa sổ thay cho dải thẻ.
