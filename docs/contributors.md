@@ -1,7 +1,7 @@
 # Contributors in the About window
 
-**About ▸ Contributors** credits everyone who contributed to PdfCraft, and **About ▸ Models** credits
-the AI models named in `Co-Authored-By` trailers.
+**About ▸ Contributors** credits the people who make VietPDF (now: Nguyễn Minh Trí, GitHub mintii13). The
+upstream PdfCraft contributor list and the Models list were removed; PdfCraft stays credited through its licence notice.
 
 ## Decision
 
