@@ -230,7 +230,7 @@ fn error(ui: &mut egui::Ui, error: &Option<String>) {
 }
 
 /// A row's second line: the store the ID lives in, then why it can't sign, or its email, issuer and expiry.
-fn details(e: &DigitalIdEntry) -> String {
+fn details(e: &DigitalIdEntry, today: &str) -> String {
     let store = if e.path.starts_with("keychain:") {
         tl!("Keychain  ·  ").to_string()
     } else if e.path.starts_with("windows:") {
@@ -242,12 +242,13 @@ fn details(e: &DigitalIdEntry) -> String {
         // The sign crate says why in English (`signing_problem_clause`); the catalog has its clauses.
         Some(reason) => format!("{store}{}", crate::i18n::t(reason)),
         None => format!(
-            "{store}{email}{issued}{issuer}{expires}{date}",
+            "{store}{email}{issued}{issuer}{expires}{date}{expired}",
             email = if e.email.is_empty() { String::new() } else { format!("{}  ·  ", e.email) },
             issued = tl!("Issued by: "),
             issuer = e.issuer,
             expires = tl!(", Expires: "),
-            date = e.expires,
+            date = super::shown_date(&e.expires),
+            expired = if super::expired(e, today) { format!("  ·  {}", tl!("Expired")) } else { String::new() },
         ),
     }
 }
@@ -259,6 +260,7 @@ fn choose(ui: &mut egui::Ui, d: &mut SignDraft, ids: &[DigitalIdEntry], asked: &
         caption(tl!("No digital IDs yet.")).show(ui);
     } else {
         let source = IdRows(ids);
+        let today = d.today.clone();
         let mut selection = d.selected.map_or_else(Selection::default, Selection::single);
         let out = List::<usize>::new(tl!("Digital IDs"))
             .select(SelectMode::Single)
@@ -266,7 +268,7 @@ fn choose(ui: &mut egui::Ui, d: &mut SignDraft, ids: &[DigitalIdEntry], asked: &
             .selection(Bind::bound(&mut selection))
             .show_items(ui, &source, &mut |_, icx| match ids.get(icx.at) {
                 Some(e) => {
-                    let sub = details(e);
+                    let sub = details(e, &today);
                     // Names are as long as their owners made them: the row cuts them and the tip says them whole.
                     ListRow::new(e.name.clone()).tooltip(format!("{}\n{sub}", e.name)).below(caption(sub), |_| {})
                 }

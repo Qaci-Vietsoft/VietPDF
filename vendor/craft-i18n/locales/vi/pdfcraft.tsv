@@ -233,7 +233,7 @@
 	Add underline	Thêm gạch chân
 	Add watermark	Thêm hình mờ
 	Add watermark…	Thêm hình mờ…
-	Add your digital ID	Thêm Digital ID của bạn
+	Add your digital ID	Thêm chứng thư số của bạn
 	Add {what}	Thêm {what}
 	Added 1 comment	Đã thêm 1 bình luận
 	Added more than once	Đã thêm nhiều lần
@@ -532,8 +532,8 @@ certificate	Basic constraints	Ràng buộc cơ bản
 	Checks a file for CMYK printing: fonts, colour, image resolution, hairlines, transparency, page boxes, encryption, JavaScript, annotations, Trapped and the PDF version	Kiểm tra tệp cho in CMYK: phông chữ, màu, độ phân giải ảnh, đường siêu mảnh, độ trong suốt, các hộp trang, mã hóa, JavaScript, chú thích, Trapped và phiên bản PDF
 	Checks not run	Các bước kiểm tra chưa chạy
 	Checks passed	Các bước kiểm tra đạt
-	Choose a digital ID file	Chọn tệp Digital ID
-	Choose a digital ID.	Chọn một Digital ID.
+	Choose a digital ID file	Chọn tệp chứng thư số
+	Choose a digital ID.	Chọn một chứng thư số.
 	Choose a file…	Chọn một tệp…
 	Choose a folder for the exported files	Chọn thư mục cho các tệp đã xuất
 	Choose a folder for the extracted pages	Chọn thư mục cho các trang đã trích xuất
@@ -556,7 +556,7 @@ certificate	Basic constraints	Ràng buộc cơ bản
 	Choose individual tools	Chọn từng công cụ
 	Choose new keys for {command}	Chọn phím mới cho {command}
 	Choose photo…	Chọn ảnh…
-	Choose the digital ID that you want to use for signing:	Chọn Digital ID mà bạn muốn dùng để ký:
+	Choose the digital ID that you want to use for signing:	Chọn chứng thư số bạn muốn dùng để ký:
 	Choose the module's library file.	Hãy chọn tệp thư viện của mô-đun.
 	Choose the signature to remove:	Chọn chữ ký cần gỡ:
 	Choose where to save the signed file. The service signs it once you have.	Hãy chọn nơi lưu tệp đã ký. Dịch vụ sẽ ký ngay sau khi bạn chọn.
@@ -657,8 +657,8 @@ certificate	Basic constraints	Ràng buộc cơ bản
 	Compress a PDF	Nén một PDF
 	Compress document structure (object streams)	Nén cấu trúc tài liệu (luồng đối tượng)
 	Compressing combined PDF…	Đang nén PDF đã hợp nhất…
-	Configure a Digital ID for Signing	Cấu hình Digital ID để ký
-	Configure New Digital ID	Cấu hình Digital ID mới
+	Configure a Digital ID for Signing	Cấu hình chứng thư số để ký
+	Configure New Digital ID	Cấu hình chứng thư số mới
 	Confirm Password	Xác nhận mật khẩu
 	Conformance level:	Mức tuân thủ:
 	Connected by USB.	Kết nối qua USB.
@@ -762,7 +762,7 @@ certificate	Basic constraints	Ràng buộc cơ bản
 	Country/Region	Quốc gia/Khu vực
 	Courier can't draw “{c}” ({code}) in other PDF viewers. Choose Helvetica or Times.	Courier không thể vẽ “{c}” ({code}) trong các trình xem PDF khác. Hãy chọn Helvetica hoặc Times.
 	Create & Edit	Tạo và chỉnh sửa
-	Create a new Digital ID (self-signed, saved to a password-protected file)	Tạo Digital ID mới (tự ký, lưu vào tệp được bảo vệ bằng mật khẩu)
+	Create a new Digital ID (self-signed, saved to a password-protected file)	Tạo chứng thư số mới (tự ký, lưu vào tệp được bảo vệ bằng mật khẩu)
 	Create a PDF	Tạo một PDF
 	Create accessibility report	Tạo báo cáo trợ năng
 	Create Custom Stamp	Tạo con dấu tùy chỉnh
@@ -899,9 +899,9 @@ key	Delete	Delete
 	DeviceCMYK is used: it needs a CMYK output intent (not added automatically)	DeviceCMYK được dùng: cần có mục đích đầu ra CMYK (không được thêm tự động)
 	DeviceRGB is used, but the PDF/A output intent isn't an RGB profile	DeviceRGB được dùng, nhưng mục đích đầu ra PDF/A không phải là hồ sơ RGB
 	Diagnostic details	Chi tiết chẩn đoán
-	Digital ID	ID số
-	Digital ID password	Mật khẩu Digital ID
-	Digital ID required	Cần Digital ID
+	Digital ID	Chứng thư số
+	Digital ID password	Mật khẩu chứng thư số
+	Digital ID required	Cần chứng thư số
 	Digital Signature	Chữ ký số
 	Digital signature	Chữ ký số
 	Digital Signature Properties	Thuộc tính chữ ký số
@@ -1483,7 +1483,7 @@ key	Home	Home
 	Insert pages from {name} — fields renamed	Chèn trang từ {name} — các trường được đổi tên
 	Insert scanned pages	Chèn các trang đã quét
 	Insert text	Chèn văn bản
-	Insert the USB token or smart card, then refresh to list its digital IDs.	Hãy cắm USB token hoặc thẻ thông minh, sau đó làm mới để liệt kê các ID kỹ thuật số của nó.
+	Insert the USB token or smart card, then refresh to list its digital IDs.	Hãy cắm USB token hoặc thẻ thông minh, sau đó làm mới để liệt kê các chứng thư số trên đó.
 	Inserted	Đã chèn
 	Inserted page	Trang đã chèn
 	Inserted scanned pages	Đã chèn các trang đã quét
@@ -1833,7 +1833,7 @@ calendar weekday	Mo	T2
 	No contributor data was built into this copy.	Bản sao này không có dữ liệu người đóng góp.
 	No desktop portal offers a file chooser, and zenity isn't installed. Install xdg-desktop-portal with a backend such as xdg-desktop-portal-gtk, -kde or -gnome, or install zenity.	Không có cổng máy tính nào cung cấp trình chọn tệp và zenity chưa được cài. Hãy cài xdg-desktop-portal cùng một backend như xdg-desktop-portal-gtk, -kde hoặc -gnome, hoặc cài zenity.
 	No differences in the text.	Không có khác biệt trong văn bản.
-	No digital IDs yet.	Chưa có Digital ID nào.
+	No digital IDs yet.	Chưa có chứng thư số nào.
 	No document language is set	Chưa đặt ngôn ngữ cho tài liệu
 	No documents are open	Không có tài liệu nào đang mở
 	No email app is set up on this computer.	Chưa có ứng dụng email nào được thiết lập trên máy tính này.
@@ -1902,10 +1902,10 @@ calendar weekday	Mo	T2
 	none	không có
 	None (prefix only)	Không có (chỉ tiền tố)
 	None found	Không tìm thấy
-	None of the recipients is one of your digital IDs: you won't be able to open the saved document.	Không người nhận nào là Digital ID của bạn: bạn sẽ không thể mở tài liệu đã lưu.
+	None of the recipients is one of your digital IDs: you won't be able to open the saved document.	Không người nhận nào là chứng thư số của bạn: bạn sẽ không thể mở tài liệu đã lưu.
 	None of these signatures can be removed.	Không thể gỡ chữ ký nào trong số này.
 	None of those files can be made into a PDF; use PDFs, images or .txt files	Không tệp nào trong số đó có thể chuyển thành PDF; hãy dùng PDF, hình ảnh hoặc tệp .txt
-	None of your digital IDs can open this document.	Không Digital ID nào của bạn mở được tài liệu này.
+	None of your digital IDs can open this document.	Không chứng thư số nào của bạn mở được tài liệu này.
 	None — everything is allowed	Không có — mọi thứ đều được phép
 	None: sRGB for RGB and gray documents	Không có: sRGB cho tài liệu RGB và xám
 	Normal	Bình thường
@@ -3081,7 +3081,7 @@ calendar weekday	Th	T5
 	The copy to attach couldn't be written: {e}	Không thể ghi bản sao để đính kèm: {e}
 	The default optional content configuration (D) has no Name	Cấu hình nội dung tùy chọn mặc định (D) không có Name
 	The desktop portal's file chooser isn't running ({packages}). Check it with systemctl --user status {first}, or log out and back in.	Trình chọn tệp của cổng máy tính không chạy ({packages}). Hãy kiểm tra bằng systemctl --user status {first}, hoặc đăng xuất rồi đăng nhập lại.
-	The device's digital ID isn't available any more; start signing again to list it.	Digital ID của thiết bị không còn khả dụng; hãy bắt đầu ký lại để liệt kê nó.
+	The device's digital ID isn't available any more; start signing again to list it.	Chứng thư số của thiết bị không còn khả dụng; hãy bắt đầu ký lại để liệt kê nó.
 	The Dock shows it the next time PdfCraft opens.	Dock sẽ hiển thị biểu tượng này vào lần mở VietPDF tiếp theo.
 	The document can't be converted: {}	Không thể chuyển đổi tài liệu: {}
 	The document changed while it was being signed, so the signature wasn't saved.	Tài liệu đã thay đổi trong lúc đang được ký, nên chữ ký không được lưu.
@@ -3174,7 +3174,7 @@ calendar weekday	Th	T5
 	The key is on the device, which may ask for its PIN itself.	Khóa nằm trên thiết bị, thiết bị có thể tự hỏi mã PIN.
 	The key is on the device, which signs once it has its PIN.	Khóa nằm trên thiết bị, thiết bị sẽ ký khi có mã PIN.
 	The key is on {device}, which asks for approval itself (a PIN pad, or an app on your phone).	Khóa nằm trên {device}, thiết bị tự yêu cầu phê duyệt (bàn phím PIN hoặc ứng dụng trên điện thoại).
-	The Keychain's digital IDs couldn't be listed: {e}	Không thể liệt kê các Digital ID của Keychain: {e}
+	The Keychain's digital IDs couldn't be listed: {e}	Không thể liệt kê các chứng thư số của Keychain: {e}
 	The labels are in English: the signature's font can't draw them in this language.	Các nhãn được hiển thị bằng tiếng Anh: phông chữ của chữ ký không thể hiển thị chúng bằng ngôn ngữ này.
 	The language {} isn't a valid language tag	Ngôn ngữ {} không phải là thẻ ngôn ngữ hợp lệ
 	The linked PDF opened, but its named destination was not applied.	PDF được liên kết đã mở, nhưng đích đến có tên của nó chưa được áp dụng.
@@ -3186,7 +3186,7 @@ calendar weekday	Th	T5
 	The metadata has no title (dc:title)	Siêu dữ liệu không có tiêu đề (dc:title)
 	The metadata has no {}	Siêu dữ liệu không có {}
 	The metadata identifies the file as PDF/UA-{n}, not PDF/UA-{want}	Siêu dữ liệu xác định tệp là PDF/UA-{n}, không phải PDF/UA-{want}
-	The module's tokens hold no digital ID PdfCraft can sign with.	Các token của mô-đun không chứa Digital ID nào mà VietPDF có thể dùng để ký.
+	The module's tokens hold no digital ID PdfCraft can sign with.	Các token của mô-đun không chứa chứng thư số nào mà VietPDF có thể dùng để ký.
 	the name is not a plain file name	tên không phải là tên tệp đơn thuần
 	The new file has no signature left and no earlier revision holding it.	Tệp mới không còn chữ ký nào và cũng không có bản sửa đổi trước nào chứa nó.
 	The newest {n} of {total} PDFs	{n} PDF mới nhất trong tổng số {total}
@@ -3279,7 +3279,7 @@ calendar weekday	Th	T5
 	The selected fields could not be found. Select them again.	Không tìm thấy các trường đã chọn. Hãy chọn lại.
 	The selected redaction is unavailable or invalid.	Vùng che đã chọn không khả dụng hoặc không hợp lệ.
 	The selection changed. Select the signature again.	Lựa chọn đã thay đổi. Hãy chọn lại chữ ký.
-	The session with {provider} has ended. Sign in again from Configure a Digital ID.	Phiên với {provider} đã kết thúc. Hãy đăng nhập lại từ Cấu hình ID kỹ thuật số.
+	The session with {provider} has ended. Sign in again from Configure a Digital ID.	Phiên với {provider} đã kết thúc. Hãy đăng nhập lại từ Cấu hình chứng thư số.
 	The signature algorithm and the SignerInfo's digest algorithm name different hashes; the signature was made with the SignerInfo's.	Thuật toán chữ ký và thuật toán băm của SignerInfo chỉ định các hàm băm khác nhau; chữ ký được tạo bằng hàm băm của SignerInfo.
 	The signature carries an unverified timestamp ({}): the timestamp authority is not in your list of trusted certificates, so the signing time claimed by the signer is used instead.	Chữ ký mang một dấu thời gian chưa được xác minh ({}): cơ quan cấp dấu thời gian không nằm trong danh sách chứng chỉ tin cậy của bạn, nên thời gian ký do người ký tuyên bố được dùng thay thế.
 	The signature contents are not hexadecimal.	Nội dung chữ ký không phải là thập lục phân.
@@ -3321,7 +3321,7 @@ calendar weekday	Th	T5
 	the signing service rejected the PIN	dịch vụ ký đã từ chối mã PIN
 	the signing service rejected the PIN or the OTP (the OTP may have expired)	dịch vụ ký đã từ chối mã PIN hoặc OTP (có thể mã OTP đã hết hạn)
 	the signing service rejected the user name or password	dịch vụ ký đã từ chối tên người dùng hoặc mật khẩu
-	The smart card's digital IDs couldn't be listed: {e}	Không thể liệt kê ID số của thẻ thông minh: {e}
+	The smart card's digital IDs couldn't be listed: {e}	Không thể liệt kê chứng thư số của thẻ thông minh: {e}
 	The split files aren't protected: the original's security settings don't carry over.	Các tệp sau khi tách không được bảo vệ: cài đặt bảo mật của bản gốc không được chuyển sang.
 	The spot colour {} has an alternate that can't be converted to CMYK yet	Màu pha {} có không gian thay thế chưa thể chuyển sang CMYK
 	The standard fonts can't draw “{c}” ({code}). Only Western European characters can be added as text for now.	Phông chữ chuẩn không thể vẽ “{c}” ({code}). Hiện chỉ có thể thêm các ký tự Tây Âu làm văn bản.
@@ -3352,7 +3352,7 @@ calendar weekday	Th	T5
 	the website did not confirm that it stored the file	trang web chưa xác nhận đã lưu tệp
 	The window should show a meaningful title rather than the file name. Set a title and Initial View > Show: Document Title.	Cửa sổ nên hiển thị một tiêu đề có ý nghĩa thay vì tên tệp. Hãy đặt tiêu đề và Chế độ xem ban đầu > Hiện: Tiêu đề tài liệu.
 	The window shows the file name, not the title (Initial View > Show)	Cửa sổ hiển thị tên tệp, không phải tiêu đề (Chế độ xem ban đầu > Hiện)
-	The Windows store's digital IDs couldn't be listed: {e}	Không thể liệt kê các Digital ID của kho Windows: {e}
+	The Windows store's digital IDs couldn't be listed: {e}	Không thể liệt kê các chứng thư số của kho Windows: {e}
 	The XFA form requires dynamic rendering (dynamicRender)	Biểu mẫu XFA yêu cầu hiển thị động (dynamicRender)
 	The {} colour space isn't allowed: PDF/X-1a allows only CMYK, gray and spot colour	Không gian màu {} không được phép: PDF/X-1a chỉ cho phép CMYK, xám và màu pha (spot)
 	The {} extends beyond the BleedBox	{} vượt ra ngoài BleedBox
@@ -3365,7 +3365,7 @@ calendar weekday	Th	T5
 	There are no redaction marks to apply	Không có dấu đánh dấu xóa nào để áp dụng
 	there are no redaction marks to apply	không có dấu đánh dấu xóa nào để áp dụng
 	There is more than one PDF/X output intent	Có nhiều hơn một mục đích đầu ra PDF/X
-	There is no folder to save the digital ID in.	Không có thư mục nào để lưu Digital ID.
+	There is no folder to save the digital ID in.	Không có thư mục nào để lưu chứng thư số.
 	There is no PDF/X output intent (GTS_PDFX)	Không có mục đích đầu ra PDF/X (GTS_PDFX)
 	There is no selectable text on this page. If it is a scan or a picture of text, recognize its text to select it.	Trang này không có văn bản có thể chọn. Nếu đây là bản quét hoặc hình chụp của văn bản, hãy nhận dạng văn bản để có thể chọn.
 	These files can't be read, so they won't be in the combined PDF:	Không đọc được các tệp này, nên chúng sẽ không có trong PDF kết hợp:
@@ -3569,8 +3569,8 @@ signature pad	Type	Nhập chữ
 	Use 72 DPI (one point per pixel)	Dùng 72 DPI (một điểm cho mỗi điểm ảnh)
 	Use a certificate	Dùng chứng chỉ
 	Use a cloud certificate (ICP-Brasil: BirdID, VIDaaS, NeoID, SafeID…)	Dùng chứng thư trên đám mây (ICP-Brasil: BirdID, VIDaaS, NeoID, SafeID…)
-	Use a Digital ID from a device (smart card, USB token or cloud certificate)	Dùng ID kỹ thuật số từ thiết bị (thẻ thông minh, token USB hoặc chứng thư trên đám mây)
-	Use a Digital ID from a file	Dùng Digital ID từ một tệp
+	Use a Digital ID from a device (smart card, USB token or cloud certificate)	Dùng chứng thư số từ thiết bị (thẻ thông minh, token USB hoặc chứng thư trên đám mây)
+	Use a Digital ID from a file	Dùng chứng thư số từ một tệp
 	Use a signature creation device (PKCS #11 module: smart card, token, CloudSigner for mSzafir)	Dùng thiết bị tạo chữ ký (mô-đun PKCS #11: thẻ thông minh, token, CloudSigner cho mSzafir)
 	Use a smart card or token	Dùng thẻ thông minh hoặc token
 	Use basic detection	Dùng phát hiện cơ bản
@@ -3848,7 +3848,7 @@ document scrollbar width	Wide	Rộng
 	— (protection is applied when you save)	— (việc bảo vệ được áp dụng khi bạn lưu)
 	“{name}” changed on disk after it was opened or last saved. Saving now replaces that newer version with this one.	“{name}” đã thay đổi trên đĩa sau khi được mở hoặc lưu lần cuối. Lưu lúc này sẽ thay thế phiên bản mới hơn đó bằng phiên bản này.
 	“{name}” has security restrictions. Enter its permissions password to lift them.	“{name}” có các hạn chế bảo mật. Hãy nhập mật khẩu quyền hạn của nó để gỡ bỏ chúng.
-	“{name}” is encrypted for specific people. Choose your digital ID and enter its password to open it.	“{name}” được mã hóa cho những người cụ thể. Hãy chọn Digital ID của bạn và nhập mật khẩu của nó để mở.
+	“{name}” is encrypted for specific people. Choose your digital ID and enter its password to open it.	“{name}” được mã hóa cho những người cụ thể. Hãy chọn chứng thư số của bạn và nhập mật khẩu của nó để mở.
 	“{name}” is protected. Enter a password to open it.	“{name}” được bảo vệ. Hãy nhập mật khẩu để mở.
 	… and {n} more	… và {n} mục nữa
 	… and {} more on this page	… và thêm {} trên trang này
@@ -4134,7 +4134,7 @@ document scrollbar width	Wide	Rộng
 	Detecting paper…	Đang nhận diện khổ giấy…
 	Diameter	Đường kính
 	Differences	Khác biệt
-	Digital IDs	ID số
+	Digital IDs	Chứng thư số
 	Disk {size}	Ổ đĩa {size}
 	Distance unit	Đơn vị khoảng cách
 	Distance units	Đơn vị khoảng cách
@@ -4660,7 +4660,7 @@ document scrollbar width	Wide	Rộng
 	Text height (points)	Chiều cao chữ (point)
 	That is the source file; choose another destination	Đó là tệp nguồn; hãy chọn nơi lưu khác
 	That isn't a scanner address	Đó không phải địa chỉ máy quét
-	The PKCS #11 tokens' digital IDs couldn't be listed: {e}	Không liệt kê được ID số trên token PKCS #11: {e}
+	The PKCS #11 tokens' digital IDs couldn't be listed: {e}	Không liệt kê được chứng thư số trên token PKCS #11: {e}
 	The XMP extension schema container in metadata stream {object} holds no rdf:Bag	Vùng chứa schema mở rộng XMP trong luồng metadata {object} không có rdf:Bag
 	The XMP extension schema container in metadata stream {object} holds {found}, not one rdf:Bag	Vùng chứa schema mở rộng XMP trong luồng metadata {object} chứa {found}, không phải một rdf:Bag
 	The XMP extension schema {schema} in metadata stream {object} describes {item} with an empty {entry} entry	Schema mở rộng XMP {schema} trong luồng metadata {object} mô tả {item} với mục {entry} rỗng
@@ -5092,3 +5092,4 @@ document scrollbar width	Wide	Rộng
 	Document preview	Xem trước tài liệu
 	View {n}	Khung xem {n}
 	Resize views	Đổi cỡ các khung xem
+	Expired	Đã hết hạn

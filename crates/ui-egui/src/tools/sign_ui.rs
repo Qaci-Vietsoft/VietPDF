@@ -134,6 +134,37 @@ pub struct SignDraft {
     pub error: Option<String>,
     /// Sign with a Digital ID ▸ Remove was clicked for this list entry: asking to confirm.
     pub confirm_remove: Option<usize>,
+    /// Today as `YYYY.MM.DD` (the form of [`DigitalIdEntry::expires`]), for marking expired IDs; empty: not known.
+    pub today: String,
+}
+
+/// Whether `e` expired before `today` (both `YYYY.MM.DD`, which compare as text); an ID is valid
+/// through its last day. Not known (an empty or malformed date): not expired.
+pub(crate) fn expired(e: &DigitalIdEntry, today: &str) -> bool {
+    let date = |s: &str| s.len() == 10 && s.bytes().enumerate().all(|(i, b)| if i == 4 || i == 7 { b == b'.' } else { b.is_ascii_digit() });
+    date(&e.expires) && date(today) && e.expires.as_str() < today
+}
+
+/// The ID selected when Sign with a Digital ID opens: the first that can sign and hasn't expired.
+pub(crate) fn first_choice(ids: &[DigitalIdEntry], today: &str) -> Option<usize> {
+    ids.iter().position(|e| e.unusable.is_none() && !expired(e, today))
+}
+
+/// An expiry date `YYYY.MM.DD` as Vietnamese users read dates, `dd/mm/yyyy`; anything else as saved.
+pub(crate) fn shown_date(expires: &str) -> String {
+    match expires.split('.').collect::<Vec<_>>()[..] {
+        [y, m, d] if y.len() == 4 && m.len() == 2 && d.len() == 2 && expires.bytes().filter(u8::is_ascii_digit).count() == 8 => format!("{d}/{m}/{y}"),
+        _ => expires.to_string(),
+    }
+}
+
+/// Today as `YYYY.MM.DD`, from a PDF date (`D:YYYYMMDD…`) such as [`pdfcraft_engine::Session::signing_date`].
+pub(crate) fn today_of(pdf_date: &str) -> String {
+    let digits = pdf_date.strip_prefix("D:").unwrap_or(pdf_date);
+    match digits.get(..8).filter(|d| d.bytes().all(|b| b.is_ascii_digit())) {
+        Some(d) => format!("{}.{}.{}", &d[..4], &d[4..6], &d[6..8]),
+        None => String::new(),
+    }
 }
 
 impl SignDraft {
@@ -156,6 +187,7 @@ impl SignDraft {
             new_id: NewIdDraft::default(),
             error: None,
             confirm_remove: None,
+            today: String::new(),
         }
     }
 }
@@ -275,6 +307,8 @@ impl PdfCraftApp {
     pub fn start_signing(&mut self, ctx: &egui::Context, page: usize, rect: Option<[f64; 4]>, field: Option<String>, certify: Option<u8>) {
         self.refresh_os_key_store_ids();
         let mut draft = SignDraft::new(page, rect, field.clone(), certify, &self.digital_ids);
+        draft.today = today_of(&self.session.signing_date());
+        draft.selected = first_choice(&self.digital_ids, &draft.today);
         draft.graphic = match &self.sign_graphic {
             SignGraphic::FillSign if self.signature.is_none() => SignGraphic::Name,
             g => g.clone(),
@@ -1117,5 +1151,43 @@ mod tests {
         import_app.process_picks(&egui::Context::default());
         assert!(out_pdf.exists());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+/// H-07 (lỗi 10, QA 25/12/2026): an expired ID is marked and not selected for the signer.
+#[cfg(test)]
+mod expiry_tests {
+    use super::*;
+
+    fn id(name: &str, expires: &str, unusable: Option<&str>) -> DigitalIdEntry {
+        DigitalIdEntry {
+            path: format!("{name}.p12"),
+            name: name.into(),
+            issuer: "CA".into(),
+            email: String::new(),
+            expires: expires.into(),
+            unusable: unusable.map(str::to_string),
+        }
+    }
+
+    #[test]
+    fn an_expired_id_is_not_selected_when_another_one_can_sign() {
+        let ids = [id("old", "2026.07.07", None), id("broken", "2030.01.01", Some("no key")), id("new", "2027.12.31", None)];
+        assert!(expired(&ids[0], "2026.12.25"));
+        assert!(!expired(&ids[2], "2026.12.25"));
+        assert!(!expired(&ids[0], "2026.07.07"), "valid through its last day");
+        assert_eq!(first_choice(&ids, "2026.12.25"), Some(2));
+        assert_eq!(first_choice(&ids[..2], "2026.12.25"), None, "only an expired one: nothing is selected");
+    }
+
+    #[test]
+    fn the_expiry_date_reads_day_month_year() {
+        assert_eq!(shown_date("2026.07.07"), "07/07/2026");
+        assert_eq!(shown_date("not a date"), "not a date", "anything else is shown as saved");
+    }
+
+    #[test]
+    fn today_comes_from_the_signing_date() {
+        assert_eq!(today_of("D:20261225094500+07'00'"), "2026.12.25");
     }
 }

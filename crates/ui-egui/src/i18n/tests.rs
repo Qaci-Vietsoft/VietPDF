@@ -782,3 +782,16 @@ fn framework_accessible_names_are_in_vietnamese() {
     ];
     assert_eq!(untranslated_vi(&words), Vec::<&str>::new());
 }
+
+/// H-07 (lỗi 10, QA 25/12/2026): a digital ID is "chứng thư số" everywhere in Vietnamese.
+#[test]
+fn digital_ids_are_called_chung_thu_so() {
+    needs_catalogs!();
+    let odd: Vec<(String, String)> = rows(app_catalog("vi"))
+        .into_iter()
+        .filter(|(_, en, _)| en.to_lowercase().contains("digital id"))
+        .filter(|(_, _, vi)| vi.contains("Digital ID") || vi.contains("ID số") || vi.contains("ID kỹ thuật số") || !vi.to_lowercase().contains("chứng thư số"))
+        .map(|(_, en, vi)| (en, vi))
+        .collect();
+    assert!(odd.is_empty(), "{odd:#?}");
+}
