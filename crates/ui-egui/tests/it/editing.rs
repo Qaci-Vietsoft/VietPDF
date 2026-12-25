@@ -12086,3 +12086,25 @@ fn a_modified_click_away_from_a_cropped_picture_applies_its_crop() {
         assert!(keep.iter().zip(visible).all(|(a, b)| (a - b).abs() < 0.5), "{mods:?}: the crop is applied: {visible:?}");
     }
 }
+
+/// I-02 (QA 25/12/2026): a wrong password is reported in the interface language.
+#[test]
+fn a_wrong_password_is_reported_in_vietnamese() {
+    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        {
+            let mut app = crate::control::new_app();
+            app.set_option(&egui::Context::default(), "language", "en").unwrap();
+            app.open_bytes(&egui::Context::default(), "locked.pdf", None, protected("", "owner", 0b0100)).unwrap();
+            app
+        }
+    });
+    h.run_steps(4);
+    h.get_by_label("Unlock…").click();
+    h.run_steps(2);
+    type_password(&mut h, "wrong");
+    h.set_option("language", "vi").unwrap();
+    h.run_steps(2);
+    h.get_by_label("Mật khẩu không đúng. Hãy thử lại.");
+    assert!(h.query_by_label("Incorrect password. Try again.").is_none());
+}
