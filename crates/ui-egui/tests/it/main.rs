@@ -83,6 +83,7 @@ mod print;
 mod print_custom_paper_names;
 mod print_late_printer_list;
 mod qa_annotations_vi;
+mod qa_fix_vi;
 mod qa_viewing_vi;
 mod properties_session;
 mod protect;

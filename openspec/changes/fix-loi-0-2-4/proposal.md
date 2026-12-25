@@ -19,7 +19,7 @@ Ngày 25/12/2026, bộ kiểm thử toàn diện (116 test) trên VietPDF 0.2.4 
   - Chứng thư đã hết hạn có nhãn "Đã hết hạn" và không được chọn sẵn.
 - **Hộp Giới thiệu (lỗi 3, M-06):** dòng "Rendering: hayro…" thành tiếng Việt. Vẫn giữ tên giấy phép (ISC, OFL).
 - **Lỗi nhỏ:**
-  - Nút mũi tên trong ô tìm chạy được (lỗi 1, C-02).
+  - Nút mũi tên trong ô tìm (lỗi 1, C-02): chỉ thêm test. Lỗi không tái hiện được trong test và báo cáo ghi chờ bấm tay xác nhận, nên không sửa code.
   - Tên tab "(trích xuất)"; lỗi mở tệp không còn trên đĩa báo tiếng Việt (lỗi 7).
   - Chân bảng Xóa nội dung nhạy cảm đọc được cả hai nút (lỗi 8, lỗi cũ 22).
   - Nút "Tóm tắt…" và các chữ còn lại của hộp Phím tắt (lỗi 9).

@@ -58,8 +58,8 @@ Framework tra chữ của nó theo hàng `@id` rồi tới hàng tiếng Anh đ�
 
 ### 6. Các lỗi nhỏ
 - **C-02 (lỗi 1):**
-  - Nút mũi tên gắn lệnh `FindStep`. Framework xóa cờ click và đưa lệnh lên app sau khi thanh tìm đã nhận lệnh (CL `text/src/ui/find/bar.rs:176-213`). App không có lệnh `find.next` nên bỏ qua.
-  - Sửa vòng ở app: nhận `find.next` / `find.previous` trong `run_fired` và gọi `find_step` của khung trang đang mở.
+  - Giả thuyết khi khảo sát: nút mũi tên gắn lệnh `FindStep`; framework xóa cờ click và đưa lệnh lên app sau khi thanh tìm đã nhận lệnh (CL `text/src/ui/find/bar.rs:176-213`).
+  - Test bấm nút (`qa_fix_vi::find_bar_arrows_step_through_the_matches`) đạt ngay trên code 0.2.4: giả thuyết không đúng trong môi trường test. Không sửa code. Chờ tester bấm tay; nếu vẫn lỗi thì tìm lại nguyên nhân với cách bấm thật.
 - **Lỗi 7:**
   - `workflows/files.rs:556` đổi thành `tl!("{stem} (extract).pdf")`.
   - Hàm mới `i18n::io_error` đổi `io::ErrorKind` (NotFound, PermissionDenied, AlreadyExists, InvalidData, StorageFull…) sang câu tiếng Việt; các kiểu khác giữ câu gốc. Dùng cho luồng mở tệp (`platform/open_worker.rs`) và các chỗ "Couldn't save / write / read {name}: {e}" có `io::Error`.

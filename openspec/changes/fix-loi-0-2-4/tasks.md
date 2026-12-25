@@ -12,7 +12,7 @@
 
 ## 2. Lỗi nhỏ
 
-- [ ] 2.1 C-02 (lỗi 1): nút mũi tên trong thanh tìm chạy `find_step`; test bấm nút.
+- [x] 2.1 C-02 (lỗi 1): test bấm nút mũi tên (mỗi lần một kết quả). Test đạt ngay trên code 0.2.4, nên không tái hiện được lỗi; báo cáo ghi lỗi này chờ bấm tay xác nhận, nên không sửa code (sửa vòng có thể làm mỗi lần bấm nhảy hai kết quả).
 - [ ] 2.2 F-06 (lỗi 7): tên tab trích xuất và các tên tab khác; hàm `io_error` cho lỗi hệ điều hành ở luồng mở, lưu, ghi tệp; unit test `io_error`, test mở tệp không tồn tại.
 - [ ] 2.3 I-06 (lỗi 8): chân bảng Xóa nội dung nhạy cảm; test nút không bị cắt sau khi đánh dấu.
 - [ ] 2.4 M-06 Phím tắt (lỗi 9): hàng catalog cho chữ của hộp Phím tắt; test giao diện vi.
