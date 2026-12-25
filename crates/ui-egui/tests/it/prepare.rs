@@ -2336,3 +2336,14 @@ fn a_paste_on_a_turned_page_moves_right_and_down_as_shown() {
     let moved = [b[0] - a[0], b[1] - a[1]];
     assert!((moved[0] + 18.0).abs() < 0.01 && (moved[1] - 18.0).abs() < 0.01, "{moved:?}");
 }
+
+/// M-08 (QA 25/12/2026): Field Properties with no field selected says to select one, instead of doing nothing.
+#[test]
+fn field_properties_with_no_field_selected_says_to_select_one() {
+    let mut h = harness();
+    assert!(h.state().views[0].session.prepare.selected.is_none());
+    assert!(!h.execute("form.field.properties"));
+    h.run_steps(2);
+    assert!(!props_open(&h));
+    assert_eq!(crate::support::shown_notice(&h).as_deref(), Some("Select a form field first"));
+}

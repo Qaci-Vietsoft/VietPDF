@@ -2692,3 +2692,16 @@ fn clicking_blank_page_view_returns_keyboard_from_zoom() {
     h.run_steps(3);
     assert!(h.get_by_role_and_label(egui::accesskit::Role::TextInput, "Current page").is_focused(), "other controls retain intentional focus");
 }
+
+/// M-08 (lỗi 5, QA 25/12/2026): a tool's tooltip names the tool, not its command id.
+#[test]
+fn tool_row_tooltips_name_the_tool_without_its_command_id() {
+    use pdfcraft_ui_egui::{LeftPanel, Mode};
+    let mut h = tools_dock(900.0);
+    h.state_mut().mode = Mode::AllTools;
+    h.state_mut().left = LeftPanel::Tool("comment");
+    h.run_steps(4);
+    tool_row(&h, "Highlight text").hover();
+    h.run_steps(30);
+    assert!(h.query_by_label_contains("comment.highlight").is_none(), "the tooltip names the tool, not its command id");
+}

@@ -5047,3 +5047,48 @@ document scrollbar width	Wide	Rộng
 	CONFIDENTIAL	MẬT
 	Show a basic title bar for the window buttons instead of the tab strip.	Hiện thanh tiêu đề đơn giản có các nút cửa sổ thay cho dải thẻ.
 	the password is wrong	mật khẩu không đúng
+	No next view to go to	Không có chế độ xem tiếp theo
+	No previous view to go back to	Không có chế độ xem trước để quay lại
+	Select a comment first	Hãy chọn một bình luận trước
+	There are no copied comments to paste	Chưa có bình luận nào được sao chép để dán
+	Select a form field first	Hãy chọn một trường biểu mẫu trước
+	Smaller Thumbnails	Giảm kích thước hình thu nhỏ
+	Larger Thumbnails	Tăng kích thước hình thu nhỏ
+	Select {name}	Chọn {name}
+	Rating of {name}	Xếp hạng của {name}
+	Preview failed	Không xem trước được
+	picked	đã chọn
+	rejected	đã loại
+	Horizontal scroll bar	Thanh cuộn ngang
+	Vertical scroll bar	Thanh cuộn dọc
+	Scroll left	Cuộn sang trái
+	Scroll right	Cuộn sang phải
+	Scroll up	Cuộn lên
+	Scroll down	Cuộn xuống
+	Pasteboard	Vùng nền quanh trang
+	Scroll bars	Thanh cuộn
+	Change view	Đổi cách xem
+	Page text	Chữ trên trang
+	Page {page} of {count}	Trang {page} / {count}
+	{name} in degrees	{name} (độ)
+	Rotation compass	La bàn xoay
+	Horizontal ruler	Thước ngang
+	Vertical ruler	Thước dọc
+	Ruler origin	Gốc thước
+	Ruler units	Đơn vị thước
+	Reset Zero Point	Đặt lại điểm gốc
+	Crop frame	Khung cắt
+	Whole frame	Cả khung
+	Crop corner, top left	Góc cắt, trên bên trái
+	Crop corner, top right	Góc cắt, trên bên phải
+	Crop corner, bottom right	Góc cắt, dưới bên phải
+	Crop corner, bottom left	Góc cắt, dưới bên trái
+	Crop edge, top	Cạnh cắt, trên
+	Crop edge, right	Cạnh cắt, phải
+	Crop edge, bottom	Cạnh cắt, dưới
+	Crop edge, left	Cạnh cắt, trái
+	Visible area horizontal position	Vị trí ngang của vùng đang xem
+	Visible area vertical position	Vị trí dọc của vùng đang xem
+	Document preview	Xem trước tài liệu
+	View {n}	Khung xem {n}
+	Resize views	Đổi cỡ các khung xem

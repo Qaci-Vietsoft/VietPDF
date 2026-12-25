@@ -159,6 +159,11 @@ pub(crate) fn command_input(app: &mut PdfCraftApp, ctx: &egui::Context) -> Comma
         let state = state_of(app, ctx, &command, gated);
         states.set(command, state);
     }
+    // The find bar's arrows (craft-libs' `FindStep`) are named from the framework's registry, which isn't
+    // translated: a state with only the title names them in the interface language (VietPDF QA M-08).
+    for (id, label) in [("find.next", "Find Next"), ("find.previous", "Find Previous")] {
+        states.set(CommandRef::new(id), CommandState::new().title(tl!(label)));
+    }
     if *app.command_states != states {
         *app.command_states = states;
     }

@@ -344,6 +344,7 @@ impl PdfCraftApp {
                 "comment.paste" => self.comment_clipboard.is_some(),
                 "view.previous_view" => self.active.and_then(|i| self.views.get(i)).is_some_and(|v| !v.back.is_empty()),
                 "view.next_view" => self.active.and_then(|i| self.views.get(i)).is_some_and(|v| !v.forward.is_empty()),
+                "form.field.properties" => self.active.and_then(|i| self.views.get(i)).is_some_and(|v| v.session.prepare.selected.is_some()),
                 _ => true,
             }
     }
@@ -370,6 +371,20 @@ impl PdfCraftApp {
 
     /// Why the command can't run right now, for the user.
     fn disabled_reason(&self, spec: &CommandSpec) -> String {
+        // What it needs is there, so the command is off by its own state (`command_enabled`).
+        if commands::is_enabled(spec, &self.session, self.active_ids().map(|(_, id)| id)) {
+            let reason = match spec.id {
+                "view.next_view" => Some(tl!("No next view to go to")),
+                "view.previous_view" => Some(tl!("No previous view to go back to")),
+                "comment.copy" => Some(tl!("Select a comment first")),
+                "comment.paste" => Some(tl!("There are no copied comments to paste")),
+                "form.field.properties" => Some(tl!("Select a form field first")),
+                _ => None,
+            };
+            if let Some(reason) = reason {
+                return reason.to_string();
+            }
+        }
         match spec.needs {
             commands::Needs::Undo => tl!("Nothing to undo").to_string(),
             commands::Needs::Redo => tl!("Nothing to redo").to_string(),

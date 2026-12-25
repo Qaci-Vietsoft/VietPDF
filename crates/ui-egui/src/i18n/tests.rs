@@ -744,3 +744,41 @@ fn date_languages_are_the_interface_languages() {
 fn properties_stale_notice_is_in_translation_scan() {
     assert!(ui_literals().contains("The document changed. Reopen Document Properties to edit the current version."));
 }
+
+/// The English words of `words` that have no Vietnamese translation.
+fn untranslated_vi<'a>(words: &[&'a str]) -> Vec<&'a str> {
+    let vi = Lang::from_code("vi").expect("vi registered");
+    words.iter().copied().filter(|w| tr(vi, w) == *w).collect()
+}
+
+/// M-08 (lỗi 4, QA 25/12/2026): the framework's accessible names on the page view, thumbnails and dialogs are in Vietnamese.
+#[test]
+fn framework_accessible_names_are_in_vietnamese() {
+    needs_catalogs!();
+    let words = [
+        "Smaller Thumbnails",
+        "Larger Thumbnails",
+        "Select {name}",
+        "Rating of {name}",
+        "Preview failed",
+        "Horizontal scroll bar",
+        "Vertical scroll bar",
+        "Scroll left",
+        "Scroll right",
+        "Scroll up",
+        "Scroll down",
+        "Pasteboard",
+        "Scroll bars",
+        "Change view",
+        "Page text",
+        "Page {page} of {count}",
+        "{name} in degrees",
+        "Rotation compass",
+        "Horizontal ruler",
+        "Vertical ruler",
+        "Crop frame",
+        "View {n}",
+        "Resize views",
+    ];
+    assert_eq!(untranslated_vi(&words), Vec::<&str>::new());
+}
