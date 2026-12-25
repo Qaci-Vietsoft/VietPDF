@@ -5107,3 +5107,49 @@ document scrollbar width	Wide	Rộng
 	{stem} (extract).pdf	{stem} (trích xuất).pdf
 	{title} (signed version)	{title} (bản đã ký)
 	{title} (revision {n})	{title} (phiên bản {n})
+	Summarize…	Tóm tắt…
+	Reset All…	Đặt lại tất cả…
+	Commands	Lệnh
+	Current shortcuts	Phím tắt hiện tại
+	Current shortcuts:	Phím tắt hiện tại:
+	New shortcut:	Phím tắt mới:
+	New shortcut: {chord}	Phím tắt mới: {chord}
+	press keys	nhấn phím
+	Context:	Ngữ cảnh:
+	Default: {chord}	Mặc định: {chord}
+	Currently assigned to:	Đang gán cho:
+	Not assigned	Chưa gán
+	Add a shortcut to {label}	Thêm phím tắt cho {label}
+	Remove {chord} from {label}	Bỏ {chord} khỏi {label}
+	Restore the default for {label}	Khôi phục mặc định cho {label}
+	Now used by {label}	Hiện dùng cho {label}
+	Categories:	Nhóm:
+	Not used by any command	Không lệnh nào dùng
+	Keyboard	Bàn phím
+	Click a key to see its shortcuts	Bấm một phím để xem các phím tắt của nó
+	Key: {key}	Phím: {key}
+	Assign to Selected	Gán cho lệnh đã chọn
+	Select a command first	Hãy chọn một lệnh trước
+	Nothing uses this key	Không lệnh nào dùng phím này
+	{chord} is used by {label}	{chord} đang dùng cho {label}
+	Also used by {label}	Cũng dùng cho {label}
+	{chord} is reserved by the system	{chord} do hệ thống giữ
+	Take It	Lấy phím này
+	Keep Both	Giữ cả hai
+	Go to Conflict	Đến chỗ trùng
+	Accept and Go to Conflict	Đồng ý và đến chỗ trùng
+	Undo Changes	Hoàn tác thay đổi
+	(modified)	(đã sửa)
+	New Set…	Bộ mới…
+	Revert Set	Trả bộ về như cũ
+	Based on:	Dựa trên:
+	Save changes to “{set}”?	Lưu thay đổi vào “{set}”?
+	Delete the set “{set}”?	Xóa bộ “{set}”?
+	Panel or context	Bảng hoặc ngữ cảnh
+	Modifier on	Phím bổ trợ
+	(cycles)	(xoay vòng)
+	{label} (cycles)	{label} (xoay vòng)
+	Copy Report	Sao chép báo cáo
+	Set name:	Tên bộ:
+	Cancel Import	Hủy nhập
+	Import as New Set	Nhập thành bộ mới

@@ -811,3 +811,61 @@ fn extract_names_and_file_errors_are_in_vietnamese() {
     set_current(Lang::from_code("en").expect("en registered"));
     assert_eq!(io_error(&std::io::Error::from(std::io::ErrorKind::NotFound)), "the file wasn't found (it may have been moved or deleted)");
 }
+
+/// M-06 Phím tắt (lỗi 9, QA 25/12/2026): the Keyboard Shortcuts window is in Vietnamese, Summarize… included.
+#[test]
+fn keyboard_shortcuts_window_is_in_vietnamese() {
+    needs_catalogs!();
+    let words = [
+        "Summarize…",
+        "Reset All…",
+        "Commands",
+        "Current shortcuts",
+        "Current shortcuts:",
+        "New shortcut:",
+        "New shortcut: {chord}",
+        "press keys",
+        "Context:",
+        "Default: {chord}",
+        "Currently assigned to:",
+        "Not assigned",
+        "Add a shortcut to {label}",
+        "Remove {chord} from {label}",
+        "Restore the default for {label}",
+        "Now used by {label}",
+        "Categories:",
+        "Not used by any command",
+        "Keyboard",
+        "Click a key to see its shortcuts",
+        "Key: {key}",
+        "Assign to Selected",
+        "Select a command first",
+        "Nothing uses this key",
+        "{chord} is used by {label}",
+        "Also used by {label}",
+        "{chord} is reserved by the system",
+        "Take It",
+        "Keep Both",
+        "Go to Conflict",
+        "Accept and Go to Conflict",
+        "Undo Changes",
+        "(modified)",
+        "New Set…",
+        "Revert Set",
+        "Based on:",
+        "Save changes to “{set}”?",
+        "Delete the set “{set}”?",
+        "Panel or context",
+        "Modifier on",
+        "(cycles)",
+        "{label} (cycles)",
+        "Copy Report",
+        "Set name:",
+        "Cancel Import",
+        "Import as New Set",
+    ];
+    assert_eq!(untranslated_vi(&words), Vec::<&str>::new());
+    // "Type…" there is the shortcut-typing button, not the text tool's "Chữ…".
+    let vi = Lang::from_code("vi").expect("vi registered");
+    assert_eq!(vi.i18n().tid(vi.lang, "keyboardShortcuts.typeMore", "Type…"), "Gõ…");
+}
