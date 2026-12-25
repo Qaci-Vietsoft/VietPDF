@@ -364,7 +364,7 @@ pub(super) fn stamp(label: &str, sign_here: bool, rect: [f64; 4], col: Rgb, by: 
     // bundled Inter face, as text boxes draw it (Type 3 fonts whose streams `apply_appearance` stores).
     let mut lines = vec![label.to_string()];
     lines.extend(by.map(str::to_string));
-    let (pieces, shaped) = pdfcraft_fonts::shaped_text::fallback_appearance_lines(&lines, true, true, &mut fonts);
+    let (pieces, shaped) = pdfcraft_fonts::shaped_text::fallback_appearance_lines_weighted(&lines, &[true], true, true, &mut fonts);
     let bold = |s: &str, size: f64| pdfcraft_fonts::Std14::HelveticaBold.text_width(s, size);
     let room = text_area.1 - text_area.0 - 4.0;
     let mut size = title_h;

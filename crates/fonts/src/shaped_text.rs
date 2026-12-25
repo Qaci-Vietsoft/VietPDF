@@ -9,7 +9,7 @@ use std::collections::{HashMap, HashSet};
 
 use pdfcraft_cos::{Dict, Document, Object, PdfString, Stream};
 
-use crate::{GlyphError, GlyphOutline, ShapedCluster, ShapedScript, latin_has, literal, shape_latin, shape_thai, shaped_glyph};
+use crate::{GlyphError, GlyphOutline, ShapedCluster, ShapedScript, latin_has, literal, shape_latin, shape_latin_bold, shape_thai, shaped_glyph};
 
 /// Most glyphs in one Type 3 font: its codes are single bytes, 1–240. Text gets one such font per
 /// 240 distinct clusters it needs.
@@ -57,6 +57,15 @@ pub fn latin_message(e: GlyphError, text: &str) -> String {
 /// the bundled Inter face; and the text between them, left to the standard font. An error when a
 /// run can't be shaped (no Thai face, a missing character).
 pub fn fallback_pieces(line: &str, thai: bool, latin: bool) -> Result<Vec<Piece>, GlyphError> {
+    pieces_in(line, thai, latin, false)
+}
+
+/// [`fallback_pieces`] with the bundled face's runs in its bold weight, beside a bold standard font.
+pub fn fallback_pieces_bold(line: &str, thai: bool) -> Result<Vec<Piece>, GlyphError> {
+    pieces_in(line, thai, true, true)
+}
+
+fn pieces_in(line: &str, thai: bool, latin: bool, bold: bool) -> Result<Vec<Piece>, GlyphError> {
     #[derive(Clone, Copy, PartialEq)]
     enum Run {
         Thai,
@@ -100,6 +109,7 @@ pub fn fallback_pieces(line: &str, thai: bool, latin: bool) -> Result<Vec<Piece>
     runs.into_iter()
         .map(|(run, s)| match run {
             Run::Thai => shape_thai(&s).map(Piece::Shaped),
+            Run::Latin if bold => shape_latin_bold(&s).map(Piece::Shaped),
             Run::Latin => shape_latin(&s).map(Piece::Shaped),
             Run::Standard => Ok(Piece::Latin(s)),
         })
@@ -339,10 +349,25 @@ pub fn appearance_lines(lines: &[String], fonts: &mut Dict) -> (Vec<Vec<Piece>>,
 /// `PCLa…`. A line whose runs can't be shaped, and every line when a glyph can't be read, is left
 /// to the standard font, which writes `?` for what it lacks; the caller reports that.
 pub fn fallback_appearance_lines(lines: &[String], thai: bool, latin: bool, fonts: &mut Dict) -> (Vec<Vec<Piece>>, ShapedFonts) {
+    fallback_appearance_lines_weighted(lines, &[], thai, latin, fonts)
+}
+
+/// [`fallback_appearance_lines`], the lines whose `bold` entry is true drawing their bundled-face letters in its bold
+/// weight, beside a bold standard font: a stamp's title in Helvetica-Bold ("ĐÃ DUYỆT", VietPDF QA D-06).
+pub fn fallback_appearance_lines_weighted(lines: &[String], bold: &[bool], thai: bool, latin: bool, fonts: &mut Dict) -> (Vec<Vec<Piece>>, ShapedFonts) {
     let plain = |l: &String| vec![Piece::Latin(l.clone())];
     let needs = |c: char| (thai && is_thai(c)) || (latin && latin_fallback(c));
-    let pieces: Vec<Vec<Piece>> =
-        lines.iter().map(|l| if l.chars().any(needs) { fallback_pieces(l, thai, latin).unwrap_or_else(|_| plain(l)) } else { plain(l) }).collect();
+    let pieces: Vec<Vec<Piece>> = lines
+        .iter()
+        .enumerate()
+        .map(|(i, l)| {
+            if l.chars().any(needs) {
+                pieces_in(l, thai, latin, latin && bold.get(i).copied().unwrap_or(false)).unwrap_or_else(|_| plain(l))
+            } else {
+                plain(l)
+            }
+        })
+        .collect();
     let prefix = if thai { "PCTh" } else { "PCLa" };
     match ShapedFonts::new(clusters(pieces.iter().map(Vec::as_slice)), shaped_glyph, &Dict::new(), fonts, prefix, &mut |o| o).map_err(|(e, _)| e) {
         Ok(shaped) => (pieces, shaped),
@@ -470,7 +495,7 @@ fn type3_font(clusters: &[&ShapedCluster], outlines: &HashMap<(ShapedScript, u32
                 ShapedScript::Arabic => "Arabic",
                 ShapedScript::Hebrew => "Hebrew",
                 ShapedScript::Thai => "Thai",
-                ShapedScript::Latin => "Inter",
+                ShapedScript::Latin | ShapedScript::LatinBold => "Inter",
             },
             |f| f.family,
         ),
@@ -659,5 +684,20 @@ mod tests {
         let text: String = clusters([pieces.as_slice()]).map(|c| c.text.as_str()).collect();
         assert_eq!(text, "ชื่อบุญฤทธิ์");
         assert!(thai_width("น้ำ", 10.0, |_, _| 0.0) > 0.0);
+    }
+}
+
+/// D-06 (lỗi 17, QA 25/12/2026): a bold appearance (a stamp) draws the letters its standard font lacks in the bold face.
+#[cfg(test)]
+mod bold_tests {
+    use super::*;
+    use crate::shape_latin_bold;
+
+    #[test]
+    fn bold_fallback_letters_come_from_the_bold_face() {
+        let pieces = fallback_pieces_bold("ĐÃ DUYỆT", false).unwrap();
+        let shaped: Vec<&ShapedCluster> = clusters([pieces.as_slice()]).collect();
+        assert!(!shaped.is_empty() && shaped.iter().all(|c| c.script == ShapedScript::LatinBold), "{pieces:?}");
+        assert!(shape_latin_bold("Đ").unwrap()[0].advance > shape_latin("Đ").unwrap()[0].advance, "SemiBold is wider than Regular");
     }
 }
