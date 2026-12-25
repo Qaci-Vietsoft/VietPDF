@@ -553,7 +553,7 @@ impl PdfCraftApp {
                     crate::i18n::fmt(tl!("Extracted {n} pages"), &[("n", &pages.len().to_string())])
                 };
                 // Save As offers the tab's name, so a name typed in the dialog is kept.
-                let name = if renamed { format!("{base}.pdf") } else { format!("{stem} (extract).pdf") };
+                let name = if renamed { format!("{base}.pdf") } else { crate::i18n::fmt(tl!("{stem} (extract).pdf"), &[("stem", &stem)]) };
                 let before = self.views.len();
                 self.open_created(&name, bytes, &message);
                 // The extract's tab keeps the Mark-of-the-Web an attachment's tab recorded (#7888).

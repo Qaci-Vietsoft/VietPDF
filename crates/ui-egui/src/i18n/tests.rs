@@ -795,3 +795,19 @@ fn digital_ids_are_called_chung_thu_so() {
         .collect();
     assert!(odd.is_empty(), "{odd:#?}");
 }
+
+/// F-06 (lỗi 7, QA 25/12/2026): an extract's tab name and the system's file errors are in Vietnamese.
+#[test]
+fn extract_names_and_file_errors_are_in_vietnamese() {
+    needs_catalogs!();
+    assert_eq!(untranslated_vi(&["{stem} (extract).pdf", "Couldn't open {name}: {reason}"]), Vec::<&str>::new());
+    set_current(Lang::from_code("vi").expect("vi registered"));
+    let missing = io_error(&std::io::Error::from(std::io::ErrorKind::NotFound));
+    assert!(missing.contains("không tìm thấy"), "{missing}");
+    // Windows' own wording for a missing file comes with the OS error number: neither reaches the user.
+    let windows = io_error(&std::io::Error::from_raw_os_error(2));
+    assert!(!windows.contains("os error") && windows.contains("không tìm thấy"), "{windows}");
+    assert!(io_error(&std::io::Error::from(std::io::ErrorKind::PermissionDenied)).contains("quyền"));
+    set_current(Lang::from_code("en").expect("en registered"));
+    assert_eq!(io_error(&std::io::Error::from(std::io::ErrorKind::NotFound)), "the file wasn't found (it may have been moved or deleted)");
+}

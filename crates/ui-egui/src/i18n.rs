@@ -560,6 +560,25 @@ pub fn key_name(s: &str) -> &str {
     lang.i18n().get(lang.lang, "key", s).unwrap_or(s)
 }
 
+/// A file error from the system in the interface language. The system's own text is English on most
+/// machines and carries its error number ("… (os error 2)"), so the kinds people meet are worded here;
+/// any other kind keeps the system's text.
+pub fn io_error(e: &std::io::Error) -> String {
+    use std::io::ErrorKind as K;
+    let said = match e.kind() {
+        K::NotFound => tl!("the file wasn't found (it may have been moved or deleted)"),
+        K::PermissionDenied => tl!("access was denied"),
+        K::AlreadyExists => tl!("a file with that name already exists"),
+        K::InvalidData => tl!("the file's data isn't valid"),
+        K::StorageFull => tl!("the disk is full"),
+        K::ReadOnlyFilesystem => tl!("the disk is read-only"),
+        K::IsADirectory => tl!("it is a folder, not a file"),
+        K::FileTooLarge => tl!("the file is too large"),
+        _ => return e.to_string(),
+    };
+    said.to_string()
+}
+
 /// Translate an English UI string; unknown strings come back unchanged.
 pub fn tr(lang: Lang, s: &str) -> &str {
     rebrand(lang.i18n().t(lang.lang, s))

@@ -5093,3 +5093,17 @@ document scrollbar width	Wide	Rộng
 	Resize views	Đổi cỡ các khung xem
 	Expired	Đã hết hạn
 	Rendering: hayro · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)	Kết xuất: hayro · Giao diện: egui · Biểu tượng: Lucide (ISC) · Phông chữ: Inter, JetBrains Mono, Dancing Script (OFL)
+	the file wasn't found (it may have been moved or deleted)	không tìm thấy tệp (có thể tệp đã bị chuyển đi hoặc bị xóa)
+	access was denied	không có quyền truy cập
+	a file with that name already exists	đã có tệp trùng tên
+	the file's data isn't valid	dữ liệu của tệp không hợp lệ
+	the disk is full	ổ đĩa đã đầy
+	the disk is read-only	ổ đĩa chỉ cho phép đọc
+	it is a folder, not a file	đây là thư mục, không phải tệp
+	the file is too large	tệp quá lớn
+	Couldn't open {name}: {reason}	Không thể mở {name}: {reason}
+	opening failed unexpectedly in the background	việc mở tệp dừng bất ngờ
+	the open was cancelled	đã hủy mở tệp
+	{stem} (extract).pdf	{stem} (trích xuất).pdf
+	{title} (signed version)	{title} (bản đã ký)
+	{title} (revision {n})	{title} (phiên bản {n})

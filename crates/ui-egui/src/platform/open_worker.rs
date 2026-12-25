@@ -54,7 +54,7 @@ pub(crate) fn queue(host: &Host, wake: Wake) -> JobQueue<u64, ResultKind> {
 /// Prepares `job`; a panic inside the engine becomes a failed open, since the queue delivers
 /// nothing for a panicked job.
 pub(crate) fn run(job: Job, cancel: &Cancel) -> ResultKind {
-    pdfcraft_engine::guard(|| prepare(job, cancel)).unwrap_or_else(|_| ResultKind::Failed("opening failed unexpectedly in the background".into()))
+    pdfcraft_engine::guard(|| prepare(job, cancel)).unwrap_or_else(|_| ResultKind::Failed(tl!("opening failed unexpectedly in the background").into()))
 }
 
 /// The bytes of a recovery copy. Only a regular file is read: a FIFO planted in the recovery
@@ -70,7 +70,7 @@ fn prepare(job: Job, cancel: &Cancel) -> ResultKind {
     let bytes = match &job.input {
         Input::Path(path) => match std::fs::read(path) {
             Ok(bytes) => Arc::new(bytes),
-            Err(error) => return ResultKind::ReadFailed(error.to_string()),
+            Err(error) => return ResultKind::ReadFailed(crate::i18n::io_error(&error)),
         },
         Input::RemotePath(path) => match pdfcraft_engine::read_remote_document(path) {
             Ok(bytes) => Arc::new(bytes),
@@ -78,12 +78,12 @@ fn prepare(job: Job, cancel: &Cancel) -> ResultKind {
         },
         Input::Recovery(path) => match read_recovery_copy(path) {
             Ok(bytes) => Arc::new(bytes),
-            Err(error) => return ResultKind::RecoveryFailed(error.to_string()),
+            Err(error) => return ResultKind::RecoveryFailed(crate::i18n::io_error(&error)),
         },
         Input::Bytes(bytes) => bytes.clone(),
     };
     if cancel.is_cancelled() {
-        return ResultKind::Failed("the open was cancelled".into());
+        return ResultKind::Failed(tl!("the open was cancelled").into());
     }
     match pdfcraft_engine::source_kind(&job.name, &bytes) {
         Some(SourceKind::Image | SourceKind::Text) => return ResultKind::Conversion(bytes),
