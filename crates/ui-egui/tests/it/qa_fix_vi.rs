@@ -93,3 +93,15 @@ fn next_view_with_a_document_open_gives_the_right_reason() {
     assert!(h.query_by_label_contains("Open a document first").is_none());
     assert!(any_label_starts(&h, "No next view"));
 }
+
+/// M-06 (lỗi 3): the About window's line of parts is in Vietnamese and keeps the licences.
+#[test]
+fn about_window_names_its_parts_in_vietnamese() {
+    let mut h = app_with("vi", "doc.pdf", three_needles());
+    h.set_option("dialog", "about").unwrap();
+    h.run_steps(4);
+    assert!(h.query_by_label_contains("Rendering:").is_none());
+    assert!(h.query_by_label_contains("bootstrap").is_none());
+    h.get_by_label_contains("Kết xuất: hayro");
+    h.get_by_label_contains("(OFL)");
+}

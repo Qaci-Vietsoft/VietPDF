@@ -2440,7 +2440,6 @@ certificate	Public key	Khóa công khai
 	Rename bookmark	Đổi tên dấu trang
 	Rename “{name}”	Đổi tên “{name}”
 	Renamed to {name}	Đã đổi tên thành {name}
-	Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)	Kết xuất: hayro (khởi tạo) · Giao diện: egui · Biểu tượng: Lucide (ISC) · Phông chữ: Inter, JetBrains Mono, Dancing Script (OFL)
 	Rendering…	Đang kết xuất…
 	Reopen Closed Tab	Mở lại thẻ đã đóng
 	Reopen the files that were open when PdfCraft last closed	Mở lại các tệp đã mở khi VietPDF đóng lần trước
@@ -5093,3 +5092,4 @@ document scrollbar width	Wide	Rộng
 	View {n}	Khung xem {n}
 	Resize views	Đổi cỡ các khung xem
 	Expired	Đã hết hạn
+	Rendering: hayro · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)	Kết xuất: hayro · Giao diện: egui · Biểu tượng: Lucide (ISC) · Phông chữ: Inter, JetBrains Mono, Dancing Script (OFL)

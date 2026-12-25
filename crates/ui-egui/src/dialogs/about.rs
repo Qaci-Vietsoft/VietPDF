@@ -26,7 +26,7 @@ fn info(version: Option<&str>) -> AboutInfo {
     )
     .mark(AboutImage::svg("VietPDF", MARK))
     .part_of(AboutImage::svg("VietSoft", SUITE))
-    .built_with("Rendering: hayro (bootstrap) · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)");
+    .built_with(tl!("Rendering: hayro · UI: egui · Icons: Lucide (ISC) · Fonts: Inter, JetBrains Mono, Dancing Script (OFL)").to_string());
     let copy = AboutLink::new(tl!("Copy version info").to_string(), COPY_LINK).icon(IconId::new("copy"));
     info.links(
         pdfcraft_engine::links::LINKS
