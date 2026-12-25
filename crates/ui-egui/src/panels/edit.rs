@@ -122,7 +122,8 @@ pub(super) fn actions_menu(app: &PdfCraftApp, ui: &mut egui::Ui, opener: &egui::
             let spec = pdfcraft_engine::commands::command(id)?;
             // Add stays usable with no document open: it asks for a file first.
             let enabled = (n == 0 && app.active.is_none()) || app.command_enabled(spec);
-            Some(Entry::new(n, Label::from(crate::i18n::menu_label(spec.id, spec.label))).enabled(enabled))
+            // A lone "&" marks the menu's mnemonic: "&&" shows it ("Add header & footer…", VietPDF QA M-09).
+            Some(Entry::new(n, Label::from(crate::i18n::menu_label(spec.id, spec.label).replace('&', "&&"))).enabled(enabled))
         })
         .collect();
     let picked = Menu::new(tl!(item.label).to_string()).opened_by(opener, Trigger::Click).pick(ui, &entries).picked?;

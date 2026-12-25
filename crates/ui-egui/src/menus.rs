@@ -375,7 +375,7 @@ impl PdfCraftApp {
             }
         }
         let mut sign = vec![Node::submenu(
-            tl!("Fill & Sign"),
+            tl!("Fill & Sign").replace('&', "&&"),
             FILL.iter()
                 .map(|&(id, label)| {
                     used.push(id);
@@ -446,7 +446,8 @@ impl PdfCraftApp {
                 None => (id.to_owned(), None),
             },
         };
-        let mut item = Item::new(id, label.map_or(english, str::to_owned));
+        // A lone "&" marks the menu's mnemonic: "&&" shows it ("Header & Footer", VietPDF QA M-09).
+        let mut item = Item::new(id, label.map_or(english, str::to_owned).replace('&', "&&"));
         if let Some(c) = shortcut.and_then(chord) {
             item = item.shortcut(c);
         }
@@ -497,7 +498,7 @@ impl PdfCraftApp {
                         }
                     }
                 }
-                Node::submenu(tl!(group.label), nodes)
+                Node::submenu(tl!(group.label).replace('&', "&&"), nodes)
             })
             .collect()
     }

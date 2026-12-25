@@ -2719,3 +2719,17 @@ fn tool_rows_carry_no_ready_chip_or_milestone_code() {
     assert!(h.query_by_label("M5").is_none(), "Cloud and Stamp work today");
     assert!(h.query_by_label("Ready").is_none(), "only tools that don't work yet carry a chip");
 }
+
+/// M-09 (lỗi 13, QA 25/12/2026): a menu row keeps the "&" of its label (the menu takes a lone "&" for a mnemonic).
+#[test]
+fn menu_rows_keep_an_ampersand_in_their_label() {
+    use pdfcraft_ui_egui::{LeftPanel, Mode};
+    let mut h = tools_dock(900.0);
+    h.state_mut().mode = Mode::AllTools;
+    h.state_mut().left = LeftPanel::Tool("edit");
+    h.run_steps(4);
+    tool_row(&h, "Header and footer").click();
+    h.run_steps(3);
+    h.get_by_label("Add header & footer…");
+    assert!(h.query_by_label("Add header  footer…").is_none());
+}
