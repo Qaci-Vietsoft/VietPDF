@@ -2705,3 +2705,17 @@ fn tool_row_tooltips_name_the_tool_without_its_command_id() {
     h.run_steps(30);
     assert!(h.query_by_label_contains("comment.highlight").is_none(), "the tooltip names the tool, not its command id");
 }
+
+/// D-05/D-06 (lỗi 11 và 16, QA 25/12/2026): Cloud and Stamp work like the rest, no milestone code shows,
+/// and no "Ready" chip crowds the names of the tools that work.
+#[test]
+fn tool_rows_carry_no_ready_chip_or_milestone_code() {
+    use pdfcraft_ui_egui::{LeftPanel, Mode};
+    let mut h = tools_dock(900.0);
+    h.state_mut().mode = Mode::AllTools;
+    h.state_mut().left = LeftPanel::Tool("comment");
+    h.run_steps(4);
+    tool_row(&h, "Cloud");
+    assert!(h.query_by_label("M5").is_none(), "Cloud and Stamp work today");
+    assert!(h.query_by_label("Ready").is_none(), "only tools that don't work yet carry a chip");
+}

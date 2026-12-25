@@ -166,16 +166,20 @@ enum Line {
     Item(&'static ToolItem),
 }
 
-/// One item row: its icon, label and the availability chip.
+/// One item row: its icon and label, and a chip on an item that doesn't work yet. A tool that works carries none: a
+/// "Ready" chip on every row took the room of the names ("Thuộc tính trư…", VietPDF QA), and the internal milestone
+/// ("M5") meant nothing to users.
 fn item_row(g: &'static ToolGroup, item: &'static ToolItem) -> ListRow<'static> {
     let ready = item.availability == Availability::Ready;
+    let mut row = ListRow::new(tl!(item.label).to_owned()).icon(IconSpec::svg(IconId::new(item.icon)));
     let chip = match item.availability {
-        Availability::Ready => tl!("Ready"),
-        Availability::Planned(m) => m,
-        Availability::Provider => "AI",
+        Availability::Ready => None,
+        Availability::Planned(_) => Some(tl!("Planned")),
+        Availability::Provider => Some("AI"),
     };
-    let badge = Badge::new(tl!(chip).to_owned()).variant(Variant::look(Emphasis::Soft, if ready { Tone::Good } else { Tone::Neutral }));
-    let row = ListRow::new(tl!(item.label).to_owned()).icon(IconSpec::svg(IconId::new(item.icon))).trailing_field(badge, |_| {});
+    if let Some(chip) = chip {
+        row = row.trailing_field(Badge::new(chip.to_owned()).variant(Variant::look(Emphasis::Soft, Tone::Neutral)), |_| {});
+    }
     if ready {
         row.hue(data_hue(g), HueTarget::Icon).tooltip(tl!(item.label).to_owned())
     } else {
