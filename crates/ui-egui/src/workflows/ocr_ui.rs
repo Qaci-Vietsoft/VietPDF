@@ -496,7 +496,7 @@ impl PdfCraftApp {
             return;
         }
         let count = self.session.get(id).map_or(1, |d| d.info.pages.len().max(1));
-        let current = self.views[vi].current() + 1;
+        let current = self.views[vi].current();
         let fields = fields_from(&self.ocr_draft, count);
         let dialog = HostedParamDialog::new(ctx, "ocr.recognize", fields, move |f| recognize_dialog(f, count, current)).held_ok();
         // PLAN: assumed `crate::dialogs::host::open(app: &mut PdfCraftApp, dialog: HostedParamDialog)` from pdf-dialogs-w4.

@@ -485,3 +485,22 @@ fn ocr_verify_screen_empty_walk() {
     h.run_steps(2);
     assert_eq!(h.state().ocr_verify.selected, None);
 }
+
+/// J-07 (lỗi 14, QA 25/12/2026): on page 1 the dialog offers "Current page (1)", not page 2.
+#[test]
+fn recognize_text_dialog_numbers_the_current_page_from_one() {
+    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        {
+            let mut app = app_on(Arc::new(ScriptedFiles::new()));
+            app.set_option(&egui::Context::default(), "language", "en").unwrap();
+            app.open_bytes(&egui::Context::default(), "scan.pdf", None, scan()).unwrap();
+            app
+        }
+    });
+    h.run_steps(4);
+    assert!(h.execute("ocr.recognize"));
+    h.run_steps(2);
+    assert!(h.query_by_label_contains("Current page (2)").is_none());
+    assert!(h.query_all_by(|n| n.label().is_some_and(|l| l.contains("Current page (1)"))).next().is_some());
+}
