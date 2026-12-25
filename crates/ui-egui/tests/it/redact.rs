@@ -859,3 +859,39 @@ fn applying_says_the_pdfa_identification_was_written_back() {
         "Applied 1 redaction mark. Save to remove the content from the file. The document's XMP metadata held the redacted text and was removed. Its PDF/A identification was written back on its own."
     );
 }
+
+/// I-06 (lỗi 8, QA 25/12/2026): with a mark made, the footer's two buttons read in full, in Vietnamese.
+#[test]
+fn the_footer_buttons_read_in_full_after_marking() {
+    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        {
+            let mut app = crate::control::new_app();
+            app.set_option(&egui::Context::default(), "language", "vi").unwrap();
+            app.open_bytes(&egui::Context::default(), "form.pdf", None, include_bytes!("../data/form.pdf").to_vec()).unwrap();
+            app.set_option(&egui::Context::default(), "zoom", "150").unwrap();
+            app
+        }
+    });
+    crate::support::settle(&mut h);
+    assert!(h.execute("redact.mark"));
+    h.run_steps(2);
+    let (a, b) = (at(&h, 40.0, 280.0), at(&h, 200.0, 320.0));
+    h.hover_at(a);
+    h.run_steps(1);
+    h.drag_at(a);
+    h.run_steps(1);
+    for k in 1..=4 {
+        h.hover_at(a + (b - a) * (k as f32 / 4.0));
+        h.run_steps(1);
+    }
+    h.drop_at(b);
+    h.run_steps(4);
+    assert_eq!(marks(&h), 1);
+    // "X…" was about 30 px wide; each label needs well over 80 px.
+    let clear = h.get_by_role_and_label(egui::accesskit::Role::Button, "Xóa tất cả").rect();
+    assert!(clear.width() >= 80.0, "Clear all reads in full: {clear:?}");
+    let apply = h.get_by_role_and_label(egui::accesskit::Role::Button, "Áp dụng xóa").rect();
+    assert!(apply.width() >= 80.0, "Redact all reads in full: {apply:?}");
+    assert!(!clear.intersects(apply), "{clear:?} vs {apply:?}");
+}

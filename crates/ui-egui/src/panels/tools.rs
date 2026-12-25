@@ -10,7 +10,7 @@ use craft::ui::contract::{
     Sizing, clicked,
 };
 use craft::ui::display::Badge;
-use craft::ui::layout_components::Stack;
+use craft::ui::layout_components::{Row, Stack};
 use craft::ui::list::{HueTarget, List, ListRow, RowEvent, RowInk, TrailingFace, TrailingPart};
 use craft::ui::primitives::IconSpec;
 use craft::ui::style::DataColor;
@@ -291,23 +291,26 @@ pub(crate) fn footer(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
         return;
     }
     let marks = app.active_ids().and_then(|(_, id)| app.session.get(id)).map_or(0, |d| d.redaction_marks());
-    if marks > 0 {
-        caption_row(
-            ui,
-            &if marks == 1 { crate::i18n::fmt(tl!("1 mark"), &[]) } else { crate::i18n::fmt(tl!("{n} marks"), &[("n", &marks.to_string())]) },
-            false,
-        );
-    }
     let mut run = None;
-    // Side by side: stacked, the second button fell below the footer's height in a short window
-    // (VietPDF QA I-06) and Redact all could not be reached.
-    ui.columns(2, |cols| {
-        if Button::new(tl!("Clear all").to_owned()).enabled(marks > 0).show(&mut cols[0]).clicked() {
-            run = Some("redact.clear");
+    // The mark count on its own line, then the buttons side by side, sharing the footer's width. In the footer's own
+    // row the count took the width and left each button a sliver ("X…", VietPDF QA I-06); stacked, the second
+    // button fell below the footer's height in a short window.
+    Stack::new().fill_width().show(ui, |ui, _| {
+        if marks > 0 {
+            caption_row(
+                ui,
+                &if marks == 1 { crate::i18n::fmt(tl!("1 mark"), &[]) } else { crate::i18n::fmt(tl!("{n} marks"), &[("n", &marks.to_string())]) },
+                false,
+            );
         }
-        if Button::new(tl!("Redact all").to_owned()).enabled(marks > 0).show(&mut cols[1]).clicked() {
-            run = Some("redact.apply");
-        }
+        Row::new().fill_width().show(ui, |ui, _| {
+            if Button::new(tl!("Clear all").to_owned()).enabled(marks > 0).sizing(Sizing::FillWidth).show(ui).clicked() {
+                run = Some("redact.clear");
+            }
+            if Button::new(tl!("Redact all").to_owned()).enabled(marks > 0).sizing(Sizing::FillWidth).show(ui).clicked() {
+                run = Some("redact.apply");
+            }
+        });
     });
     if let Some(cmd) = run {
         app.run_command(ui.ctx(), cmd);

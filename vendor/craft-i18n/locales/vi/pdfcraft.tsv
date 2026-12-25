@@ -1691,7 +1691,7 @@ calendar date	March	tháng 3
 	Marked	Đã đánh dấu
 	MarkInfo Suspects is true: the tags are marked as unreliable	MarkInfo Suspects là true: các thẻ bị đánh dấu là không đáng tin cậy
 	Marks	Dấu
-	Marks do not remove content. Select Redact all, then save.	Dấu đánh dấu không xóa nội dung. Chọn «Xóa tất cả nội dung đã đánh dấu», rồi lưu.
+	Marks do not remove content. Select Redact all, then save.	Dấu đánh dấu không xóa nội dung. Chọn «Áp dụng xóa», rồi lưu.
 	Markup	Chú thích đánh dấu
 	Marquee Zoom	Thu phóng theo vùng chọn
 	Marquee zoom	Thu phóng theo vùng chọn
@@ -2354,7 +2354,7 @@ certificate	Public key	Khóa công khai
 	Recover unsaved documents?	Khôi phục các tài liệu chưa lưu?
 	Redact	Xóa nội dung nhạy cảm
 	Redact a PDF	Xóa nội dung nhạy cảm trong PDF
-	Redact all	Xóa tất cả nội dung đã đánh dấu
+	Redact all	Áp dụng xóa
 	Redact Image	Xóa nội dung nhạy cảm của hình ảnh
 	Redact pages	Xóa nội dung nhạy cảm trên trang
 	Redact pages…	Xóa nội dung nhạy cảm trên trang…
