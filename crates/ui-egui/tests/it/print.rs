@@ -1961,3 +1961,14 @@ fn scenario_in_tai_lieu_tieng_viet_ra_pdf_pham_vi_1_3() {
     assert_eq!(sent.len(), 1, "một lệnh in tới hệ thống");
     check("PDF gửi trình in hệ thống", &sent[0]);
 }
+
+/// K-01 (lỗi 12, QA 25/12/2026): the section titles are given in capitals, as the dialog draws them, so it
+/// measures them at their drawn width and doesn't cut them off ("CÁC TRANG C…").
+#[test]
+fn print_section_titles_are_given_as_drawn() {
+    let mut h = harness();
+    h.open();
+    h.run_steps(4);
+    assert!(h.query_all_by_label("PAGES TO PRINT").count() >= 1);
+    assert!(h.query_all_by_label("PAGE SIZING & HANDLING").count() >= 1);
+}

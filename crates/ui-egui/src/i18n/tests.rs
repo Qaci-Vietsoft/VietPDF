@@ -869,3 +869,23 @@ fn keyboard_shortcuts_window_is_in_vietnamese() {
     let vi = Lang::from_code("vi").expect("vi registered");
     assert_eq!(vi.i18n().tid(vi.lang, "keyboardShortcuts.typeMore", "Type…"), "Gõ…");
 }
+
+/// K-01 (lỗi 12, QA 25/12/2026): the print panel's words are in Vietnamese, "(default)" included.
+#[test]
+fn print_panel_is_in_vietnamese() {
+    needs_catalogs!();
+    let words = [
+        "(default)",
+        "Print settings",
+        "Select a printer",
+        "One-sided",
+        "Long edge",
+        "Short edge",
+        "Print Settings…",
+        "set in Print Settings…",
+        "Finding printers…",
+        "Search printers",
+        "No printers match.",
+    ];
+    assert_eq!(untranslated_vi(&words), Vec::<&str>::new());
+}

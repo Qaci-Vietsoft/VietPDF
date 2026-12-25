@@ -93,8 +93,16 @@ fn number(key: &str, label: Label, (lo, hi): (f64, f64), value: f64, step: f64, 
     Param::new(key, label, ParamKind::number(Some(lo), Some(hi), value, step, decimals)).unit(unit)
 }
 
+/// A section's title, given in capitals: the dialog draws its titles in capitals but measures the text it is given,
+/// so a title given in lower case is cut off where its capitals are wider ("CÁC TRANG C…", VietPDF QA K-01). A row
+/// labelled as its section is labelled with this too, so the dialog still sees the two as one and names it once.
+fn heading(english: &str) -> Label {
+    lbl(crate::i18n::upper_label(english))
+}
+
+/// A note across the whole settings column: in the control column a long sentence ran past the pane's edge.
 fn note(key: &str, text: impl AsRef<str>) -> Param {
-    Param::read_only_text(key, Label::default(), lbl(text))
+    Param::read_only_text(key, Label::default(), lbl(text)).full_width()
 }
 
 fn unit_kind(unit: Unit) -> UnitKind {
@@ -140,7 +148,7 @@ fn handling_tabs(d: &PrintDraft) -> Param {
         (Handling::Booklet, lbl(tl!("Booklet"))),
         (Handling::Label, lbl(tl!("Label"))),
     ];
-    let name = lbl(tl!("Page Sizing & Handling"));
+    let name = heading("Page Sizing & Handling");
     Param::custom("handling", name.clone(), move |ui, fields, _| {
         let now = fields.text("handling").unwrap_or("size").to_owned();
         let entries: Vec<Entry<String>> =
@@ -167,7 +175,7 @@ pub(super) fn build(d: &PrintDraft, sizes: &[(f64, f64)], units: Unit, has_area:
     }
     sections.push(pages_section(d, sizes.len(), units, has_area));
     sections.push(sizing_section(d));
-    sections.push(PrintSection::new(lbl(tl!("Comments & Forms")), vec![content_row(d)]));
+    sections.push(PrintSection::new(heading("Comments & Forms"), vec![content_row(d)]));
     sections.push(advanced_section(d));
     sections
 }
@@ -182,7 +190,7 @@ fn content_row(d: &PrintDraft) -> Param {
             (Content::FormFieldsOnly, lbl(tl!("Form fields only"))),
         ],
     );
-    choice("content", lbl(tl!("Comments & Forms")), opts, id_of(&CONTENT, d.content))
+    choice("content", heading("Comments & Forms"), opts, id_of(&CONTENT, d.content))
 }
 
 fn paper_section(d: &PrintDraft, sizes: &[(f64, f64)], units: Unit, no_printers: bool) -> PrintSection {
@@ -328,9 +336,9 @@ fn pages_section(d: &PrintDraft, count: usize, units: Unit, has_area: bool) -> P
         vec![(Subset::All, lbl(tl!("All pages in range"))), (Subset::Odd, lbl(tl!("Odd pages only"))), (Subset::Even, lbl(tl!("Even pages only")))],
     );
     PrintSection::new(
-        lbl(tl!("Pages to Print")),
+        heading("Pages to Print"),
         vec![
-            radio("which", lbl(tl!("Pages to Print")), options(&WHICH, which), id_of(&WHICH, d.which)),
+            radio("which", heading("Pages to Print"), options(&WHICH, which), id_of(&WHICH, d.which)),
             // Typed text, not a from-to range: it reads page labels ("iii", "1-4").
             Param::new("range", lbl(tl!("Pages")), ParamKind::text(d.range.clone())).hint(lbl(format!("1-{count}"))).enabled_when("which", "range"),
             choice("subset", row_label(tl!("More options:")), subset, id_of(&SUBSET, d.subset)),
@@ -420,13 +428,13 @@ fn sizing_section(d: &PrintDraft) -> PrintSection {
         ],
     );
     params.push(radio("orientation", row_label(tl!("Orientation:")), orientation, id_of(&ORIENTATION, d.orientation)));
-    PrintSection::new(lbl(tl!("Page Sizing & Handling")), params)
+    PrintSection::new(heading("Page Sizing & Handling"), params)
 }
 
 fn advanced_section(d: &PrintDraft) -> PrintSection {
     let dpi: Vec<(String, Label)> = IMAGE_DPI.iter().map(|v| ((*v as u32).to_string(), lbl(format!("{} dpi", *v as u32)))).collect();
     PrintSection::new(
-        lbl(tl!("Advanced")),
+        heading("Advanced"),
         vec![
             check("as_image", lbl(tl!("Print as image")), d.as_image),
             choice("dpi", row_label(tl!("Resolution:")), dpi, &(d.dpi.round() as u32).to_string()).enabled_when("as_image", true),
