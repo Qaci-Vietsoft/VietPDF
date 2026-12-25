@@ -25,5 +25,5 @@
 ## 3. Hồi quy
 
 - [x] 3.1 Chạy toàn bộ test của các crate đã sửa (ui-egui, engine, fonts, annot) và `openspec validate --all --strict`.
-- [ ] 3.2 Build release một lần ở cuối.
+- [x] 3.2 Build release một lần ở cuối (pdfcraft.exe, 25/12/2026, phiên bản vẫn ghi 0.2.4).
 - [ ] 3.3 Chạy lại bộ VietPDF-test-kit cho các test đã LỖI trên bản 0.2.4 (C-02, H-07, I-02, M-06, M-08, M-09) và các lỗi nhỏ.
