@@ -1067,3 +1067,41 @@ fn a_picture_behind_the_page_is_covered_where_the_page_paints() {
     assert!(blue.b() > 200 && blue.r() < 60 && blue.g() < 60, "the blue box stays blue over the picture: {blue:?}");
     assert_eq!(shown_at(&h, on_page(page, 150.0, 20.0)), egui::Color32::WHITE, "below the picture, white paper");
 }
+
+/// M-09 (QA 25/12/2026): Cancel in Bates numbering leaves no Bates number in the header and footer dialog.
+#[test]
+fn cancelling_bates_numbering_leaves_the_header_and_footer_empty() {
+    let mut h = harness();
+    assert!(h.execute("edit.bates"));
+    h.steps(3);
+    assert_eq!(fields(&h, MarkKind::HeaderFooter).text("hf.text.5"), Some("<<Bates Number#6#1##>>"));
+    h.get_by_label("Cancel").click();
+    h.steps(2);
+    assert!(!is_open(&h));
+    assert!(h.execute("edit.header_footer"));
+    h.steps(3);
+    let opened = fields(&h, MarkKind::HeaderFooter);
+    assert!((0..6).all(|i| opened.text(&format!("hf.text.{i}")).unwrap_or("").is_empty()), "every box is empty, as at the first opening");
+}
+
+/// M-09: what is changed in a marks dialog and then cancelled doesn't carry over to the next one.
+#[test]
+fn cancelling_a_marks_dialog_puts_the_draft_back() {
+    let mut h = harness();
+    let before = h.state().marks_draft.clone();
+    assert!(h.execute("edit.watermark"));
+    h.steps(2);
+    type_into(&mut h, WATERMARK_TEXT, "DRAFT");
+    set_range(&mut h, MarkKind::Watermark, PageRange { subset: Subset::Odd, ..PageRange::default() });
+    h.get_by_label("Cancel").click();
+    h.steps(2);
+    assert!(!is_open(&h));
+    assert_eq!(h.state().marks_draft, before, "Cancel puts the draft back as it was before the opening");
+    // OK keeps what was typed for the next opening.
+    assert!(h.execute("edit.watermark"));
+    h.steps(2);
+    type_into(&mut h, WATERMARK_TEXT, "KEPT");
+    h.get_by_label("OK").click();
+    h.steps(4);
+    assert_eq!(h.state().marks_draft.wm.text, "KEPT");
+}

@@ -1274,7 +1274,13 @@ impl PdfCraftApp {
         if kind == MarkKind::PrinterMarks {
             return;
         }
-        let Some((index, id)) = self.active_ids() else { return };
+        // Cancel puts the draft back as it was here (or before `edit.bates` added its number).
+        let before = self.marks_before.take().unwrap_or_else(|| self.marks_draft.clone());
+        let Some((index, id)) = self.active_ids() else {
+            self.marks_draft = before;
+            return;
+        };
+        self.marks_before = Some(before);
         let count = self.session.get(id).map_or(0, |d| d.info.pages.len());
         let current = self.views.get(index).map_or(0, |v| v.current());
         let selection = self.selected_pages(index);
@@ -1357,12 +1363,18 @@ impl PdfCraftApp {
         let kind = preview.kind;
         let id = dialog_id(dialog_key(kind));
         if let Some(result) = self.dialogs.take_by_id::<HostedParamDialog>(id) {
+            let before = self.marks_before.take();
             if let DialogResult::Ok(answer) = result {
                 self.finish_marks(ctx, kind, &answer);
+            } else if let Some(before) = before {
+                self.marks_draft = before;
             }
             return;
         }
         if !self.dialogs.stack().contains(id) {
+            if let Some(before) = self.marks_before.take() {
+                self.marks_draft = before;
+            }
             return;
         }
         let Some((index, doc_id)) = self.active_ids() else {

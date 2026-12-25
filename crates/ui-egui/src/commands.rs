@@ -802,7 +802,8 @@ impl PdfCraftApp {
             }
             "edit.bates" => {
                 // Bates numbering ▸ Add: the header & footer dialog with a Bates number in the
-                // bottom-right box (6 digits from 1), ready to edit.
+                // bottom-right box (6 digits from 1), ready to edit. Kept as it was before, for Cancel.
+                self.marks_before = Some(self.marks_draft.clone());
                 if self.marks_draft.hf.text.iter().all(|t| !t.contains("<<Bates")) {
                     self.marks_draft.hf.text[5] = "<<Bates Number#6#1##>>".into();
                 }

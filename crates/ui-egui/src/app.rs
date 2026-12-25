@@ -533,6 +533,7 @@ impl PdfCraftApp {
             boxes_draft: Default::default(),
             marks_draft: Default::default(),
             marks_preview: None,
+            marks_before: None,
             attachment_description: None,
             export_draft: Default::default(),
             export_status: None,
