@@ -37,7 +37,7 @@ Framework tra chữ của nó theo hàng `@id` rồi tới hàng tiếng Anh đ�
   - Các chữ khác là chữ của framework chưa có hàng catalog. Thêm hàng: "Smaller/Larger Thumbnails" (chữ T hoa), "Select {name}", "Vertical/Horizontal scroll bar", "Scroll left/right/up/down", "Pasteboard", "Scroll bars", "Page text", "Page {page} of {count}", "{name} in degrees".
 - **Lý do nút bị tắt:**
   - `disabled_reason` (`crates/ui-egui/src/commands.rs:372-409`) chỉ xét `spec.needs`, nên lệnh bị tắt theo mã rơi vào "Hãy mở một tài liệu trước".
-  - Sửa: thêm nhánh theo mã cho `view.next_view`, `view.previous_view`, `comment.copy`, `comment.paste`, `form.field.properties`.
+  - Sửa: thêm nhánh theo mã cho `view.next_view`, `view.previous_view`, `comment.copy`, `comment.paste`.
 
 ### 4. H-07: hộp ký số (lỗi 10)
 - **Thuật ngữ:** dùng "chứng thư số" cho mọi hàng vi đang ghi "Digital ID", "ID số" hoặc "ID kỹ thuật số". Code không đổi.
@@ -82,7 +82,7 @@ Framework tra chữ của nó theo hàng `@id` rồi tới hàng tiếng Anh đ�
   - Con dấu dùng Helvetica-Bold, chữ thiếu rơi về Inter Regular (`crates/fonts/src/shaping.rs:43`).
   - Sửa: thêm bản đậm (Inter SemiBold, đã có trong `assets/fonts`) cho `fallback_appearance_lines` và dùng ở `stamp()`.
   - Các chỗ khác vẫn dùng Regular.
-- **Thuộc tính trường:** lệnh tắt khi chưa chọn trường, lý do "Hãy chọn một trường biểu mẫu trước".
+- **Thuộc tính trường:** khi chưa chọn trường, lệnh báo "Hãy chọn một trường biểu mẫu trước". Lệnh vẫn bật (không tắt), vì test có sẵn `every_registered_command_is_implemented` yêu cầu mọi lệnh đã đăng ký đều chạy được.
 
 ## Rủi ro và cách giảm thiểu (Risks / Trade-offs)
 

@@ -344,7 +344,6 @@ impl PdfCraftApp {
                 "comment.paste" => self.comment_clipboard.is_some(),
                 "view.previous_view" => self.active.and_then(|i| self.views.get(i)).is_some_and(|v| !v.back.is_empty()),
                 "view.next_view" => self.active.and_then(|i| self.views.get(i)).is_some_and(|v| !v.forward.is_empty()),
-                "form.field.properties" => self.active.and_then(|i| self.views.get(i)).is_some_and(|v| v.session.prepare.selected.is_some()),
                 _ => true,
             }
     }
@@ -378,7 +377,6 @@ impl PdfCraftApp {
                 "view.previous_view" => Some(tl!("No previous view to go back to")),
                 "comment.copy" => Some(tl!("Select a comment first")),
                 "comment.paste" => Some(tl!("There are no copied comments to paste")),
-                "form.field.properties" => Some(tl!("Select a form field first")),
                 _ => None,
             };
             if let Some(reason) = reason {
@@ -990,6 +988,8 @@ impl PdfCraftApp {
             "form.field.properties" => {
                 if let Some((name, w)) = active.and_then(|i| self.views[i].session.prepare.selected.clone()) {
                     crate::prepare::dialog::open(self, &name, w, crate::prepare::FieldTab::General);
+                } else {
+                    self.notify_tr("Select a form field first");
                 }
             }
             field if crate::prepare::FieldTool::from_command(field).is_some() => {
@@ -1163,5 +1163,27 @@ mod tests {
         crate::i18n::set_current(crate::i18n::Lang::EN);
         assert_eq!(control_label("tools.expand"), "Expand all tools", "without a row the English label shows");
         assert_eq!(control_label("file.open"), "Open…", "a registry command's English label");
+    }
+
+    /// M-08 (lỗi 15, QA 25/12/2026): with a document open, a command off by its own state (Next view with no view
+    /// to go to) says why, not "Open a document first".
+    #[test]
+    fn a_command_off_by_its_own_state_gives_its_own_reason() {
+        let pdf = b"%PDF-1.7
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 300 400] >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R >> endobj
+trailer << /Root 1 0 R >>
+%%EOF";
+        let mut app = PdfCraftApp::for_unit_tests();
+        app.open_bytes(&egui::Context::default(), "doc.pdf", None, pdf.to_vec()).unwrap();
+        assert!(app.active.is_some());
+        for (id, reason) in [("view.next_view", "No next view to go to"), ("view.previous_view", "No previous view to go back to")] {
+            let spec = commands::command(id).unwrap();
+            assert!(!app.command_enabled(spec), "{id}");
+            assert_eq!(app.disabled_reason(spec), reason);
+        }
+        let closed = PdfCraftApp::for_unit_tests();
+        assert_eq!(closed.disabled_reason(commands::command("view.next_view").unwrap()), "Open a document first");
     }
 }

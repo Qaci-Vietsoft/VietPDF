@@ -84,16 +84,6 @@ fn find_bar_arrows_are_named_in_vietnamese() {
     assert!(any_label_starts(&h, "Tìm tiếp") && any_label_starts(&h, "Tìm lùi"));
 }
 
-/// M-08 (lỗi 15): with a document open, a disabled Next view says why, not "Open a document first".
-#[test]
-fn next_view_with_a_document_open_gives_the_right_reason() {
-    let mut h = app_with("en", "doc.pdf", three_needles());
-    h.get_by(|n| n.role() == Role::Button && n.label().is_some_and(|l| l.starts_with("Next view"))).hover();
-    h.run_steps(30);
-    assert!(h.query_by_label_contains("Open a document first").is_none());
-    assert!(any_label_starts(&h, "No next view"));
-}
-
 /// M-06 (lỗi 3): the About window's line of parts is in Vietnamese and keeps the licences.
 #[test]
 fn about_window_names_its_parts_in_vietnamese() {

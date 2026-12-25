@@ -2342,7 +2342,7 @@ fn a_paste_on_a_turned_page_moves_right_and_down_as_shown() {
 fn field_properties_with_no_field_selected_says_to_select_one() {
     let mut h = harness();
     assert!(h.state().views[0].session.prepare.selected.is_none());
-    assert!(!h.execute("form.field.properties"));
+    assert!(h.execute("form.field.properties"));
     h.run_steps(2);
     assert!(!props_open(&h));
     assert_eq!(crate::support::shown_notice(&h).as_deref(), Some("Select a form field first"));
