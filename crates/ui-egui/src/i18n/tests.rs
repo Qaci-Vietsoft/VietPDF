@@ -889,3 +889,20 @@ fn print_panel_is_in_vietnamese() {
     ];
     assert_eq!(untranslated_vi(&words), Vec::<&str>::new());
 }
+
+/// VietPDF 0.2.5: the desktop app starts in Vietnamese until the user picks another language. Builds up to 0.2.4
+/// saved "auto" for everyone under `language`; that key is not read, so those installs start in Vietnamese too.
+#[test]
+fn the_desktop_app_starts_in_vietnamese_until_another_language_is_chosen() {
+    let mut old = crate::PdfCraftApp::for_unit_tests();
+    old.apply_desktop_settings(&crate::settings::import_json(r#"{"language":"auto"}"#).0);
+    assert_eq!(old.language, "vi", "the Auto older builds saved is not read");
+    let mut fresh = crate::PdfCraftApp::for_unit_tests();
+    fresh.apply_desktop_settings(&crate::settings::PdfCraftSettings::default());
+    assert_eq!(fresh.language, "vi");
+    let mut chose = crate::PdfCraftApp::for_unit_tests();
+    chose.apply_desktop_settings(&crate::settings::import_json(r#"{"ui_language":"en"}"#).0);
+    assert_eq!(chose.language, "en", "a language picked since 0.2.5 is kept");
+    let saved = serde_json::to_string(&chose.settings_snapshot()).unwrap();
+    assert!(saved.contains(r#""ui_language":"en""#), "{saved}");
+}

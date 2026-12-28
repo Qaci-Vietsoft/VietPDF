@@ -30,6 +30,7 @@ Ngày 25/12/2026, bộ kiểm thử toàn diện (116 test) trên VietPDF 0.2.4 
   - Tên công cụ không bị nhãn "Sẵn sàng" che (lỗi 16).
   - Chữ "Đ", "Ệ" trên con dấu nét đậm như các chữ khác (lỗi 17).
   - "Thuộc tính trường" báo cần chọn trường khi chưa chọn.
+- **Giao diện tiếng Việt mặc định** (yêu cầu thêm ngày 28/12/2026): app mở ở tiếng Việt khi người dùng chưa tự chọn ngôn ngữ, kể cả trên Windows tiếng Anh. Lựa chọn lưu dưới khóa mới `ui_language`; khóa `language` các bản cũ ghi ("Tự động") không còn được đọc. Phiên bản 0.2.5.
 - **Chuỗi tiếng Anh cùng loại ở chỗ khác:** các thông báo mật khẩu, lỗi đọc/ghi tệp của hệ điều hành, tên tab, chữ trong hộp Phím tắt, hộp In, lưới hình thu nhỏ và khung trang.
 
 ### Không làm (Out of scope)
@@ -43,7 +44,6 @@ Ngày 25/12/2026, bộ kiểm thử toàn diện (116 test) trên VietPDF 0.2.4 
 - Test BỎ QUA hoặc chờ kiểm tay: A-01, A-05, L-05, L-06, L-10, L-17, L-18.
 - Lỗi của engine truyền thẳng qua `notify_error(e)` (63 chỗ, chữ tiếng Anh của thư viện PDF): cần refactor kiểu lỗi, để change sau.
 - Sửa trong framework craft-libs (không sửa được từ repo). Chỗ nào lỗi gốc nằm trong framework thì sửa vòng ở app, ghi trong `design.md`.
-- Đổi số phiên bản sang 0.2.5: chờ người dùng đồng ý.
 
 ## Liên kết
 

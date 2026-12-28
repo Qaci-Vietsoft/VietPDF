@@ -93,6 +93,9 @@ pub struct Behavior {
     /// JSON text: the Scan & OCR choices.
     pub ocr: Option<String>,
     pub default_zoom: Option<String>,
+    /// VietPDF: saved under its own key. Builds up to 0.2.4 saved `language = "auto"` whether or not it was picked;
+    /// that key is not read, so the interface starts in Vietnamese until the user picks another language.
+    #[serde(rename = "ui_language")]
     pub language: Option<String>,
     pub flatten_fill_sign: Option<bool>,
     pub ask_to_lock_signatures: Option<bool>,
@@ -693,7 +696,7 @@ pub fn import_json(text: &str) -> (PdfCraftSettings, Vec<SectionError>) {
             right_panel_closed: r.bool("right_panel_closed"),
             ocr: r.text("ocr"),
             default_zoom: r.string("default_zoom"),
-            language: r.string("language"),
+            language: r.string("ui_language"),
             flatten_fill_sign: r.bool("flatten_fill_sign"),
             ask_to_lock_signatures: r.bool("ask_to_lock_signatures"),
             fill_text_size: r.f64("fill_text_size"),

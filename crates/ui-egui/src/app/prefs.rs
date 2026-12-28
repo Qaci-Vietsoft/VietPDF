@@ -277,6 +277,9 @@ impl PdfCraftApp {
         // Fill & Sign dates are written day first, as in Vietnam (24/12/2026), until the user picks
         // another format; a saved one replaces it.
         let _ = self.session.set_date_format("dd/mm/yyyy");
+        // The interface is Vietnamese until the user picks another language (Auto follows the system, English on
+        // most Windows machines here); a saved choice replaces it.
+        self.language = "vi".to_string();
         self.apply_settings(s);
         // VietPDF's layout from the VietSoft design: the rail, the ribbon and the page bar; Home opens
         // with the tools on the rail rather than in a panel beside it. The side-panel rail stays on

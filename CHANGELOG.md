@@ -1,5 +1,24 @@
 # Nhật ký thay đổi VietPDF
 
+## 0.2.5 (28/12/2026)
+
+Sửa các lỗi của đợt kiểm thử 25/12/2026 trên bản 0.2.4, và giao diện tiếng Việt mặc định:
+
+- Giao diện mở ở tiếng Việt khi chưa chọn ngôn ngữ, kể cả trên Windows tiếng Anh và máy từng cài bản cũ
+  (khóa cài đặt mới); Tùy chọn vẫn cho chọn Tự động hoặc English.
+- Hủy hộp Đánh số Bates, Đầu trang và chân trang, Hình mờ, Nền không còn để lại mã Bates hay phạm vi trang
+  cho lần mở sau.
+- Báo mật khẩu sai bằng tiếng Việt.
+- Hộp ký số: "chứng thư số" thay cho "Digital ID", ngày hết hạn dd/mm/yyyy, chứng thư hết hạn có nhãn "Đã hết
+  hạn" và không được chọn sẵn.
+- Dịch phần còn tiếng Anh: tooltip Tìm tiếp / Tìm lùi, tên trợ năng (hình thu nhỏ, thanh cuộn, thước…), dòng
+  thành phần trong Giới thiệu, hộp Phím tắt ("Tóm tắt…"), hộp In ("(mặc định)"), tên tab "(trích xuất)", lỗi
+  mở tệp không còn trên đĩa.
+- Tooltip công cụ không còn lộ mã lệnh; nút bị tắt ghi đúng lý do; Thuộc tính trường nhắc chọn trường.
+- Đám mây, Con dấu không còn nhãn "M5"; bỏ nhãn "Sẵn sàng" che tên công cụ; chân bảng Xóa nội dung nhạy cảm
+  đọc được hai nút ("Xóa tất cả", "Áp dụng xóa"); tiêu đề mục hộp In không bị cắt; menu giữ dấu "&".
+- Quét & OCR ghi đúng số trang hiện tại; chữ "Đ", "Ệ" trên con dấu nét đậm như các chữ khác.
+
 ## 0.2.4 (24/12/2026)
 
 Sửa các lỗi của đợt kiểm thử toàn diện 24/12/2026 (116 test trên bản 0.2.3):

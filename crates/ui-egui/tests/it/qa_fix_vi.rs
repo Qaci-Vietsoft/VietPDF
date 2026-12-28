@@ -95,3 +95,29 @@ fn about_window_names_its_parts_in_vietnamese() {
     h.get_by_label_contains("Kết xuất: hayro");
     h.get_by_label_contains("(OFL)");
 }
+
+/// Ngôn ngữ (báo thêm 28/12): ô Ngôn ngữ giao diện ở "Tự động" xổ ra các ngôn ngữ khác và chọn được.
+#[test]
+fn interface_language_dropdown_lists_the_languages_from_auto() {
+    if crate::support::skip_without_catalogs("interface_language_dropdown_lists_the_languages_from_auto") {
+        return;
+    }
+    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_eframe(|cc| {
+        crate::support::install_runtime(&cc.egui_ctx);
+        {
+            let mut app = crate::control::new_app();
+            app.set_option(&egui::Context::default(), "language", "auto").unwrap();
+            app.set_option(&egui::Context::default(), "dialog", "preferences").unwrap();
+            app
+        }
+    });
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::ComboBox, "Interface language").click();
+    h.run_steps(3);
+    for name in ["Tiếng Việt", "English", "Deutsch"] {
+        assert!(h.query_all_by_label(name).next().is_some(), "the open list shows {name}");
+    }
+    h.get_by_label("Tiếng Việt").click();
+    h.run_steps(3);
+    assert_eq!(h.get_by_role_and_label(Role::ComboBox, "Ngôn ngữ giao diện").value().as_deref(), Some("Tiếng Việt"));
+}

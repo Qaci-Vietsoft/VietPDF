@@ -141,6 +141,19 @@ Hệ thống SHALL ghi số trang hiện tại (đánh số từ 1) trong lựa 
 - **WHEN** người dùng mở Quét & OCR
 - **THEN** lựa chọn ghi "Trang hiện tại (1)"
 
+### Requirement: Giao diện tiếng Việt mặc định
+Hệ thống SHALL hiển thị giao diện bằng tiếng Việt khi người dùng chưa tự chọn ngôn ngữ trong Tùy chọn, kể cả khi hệ điều hành dùng tiếng Anh và tệp cài đặt của bản 0.2.4 trở về trước còn ghi ngôn ngữ "Tự động"; lựa chọn người dùng tự đặt từ bản 0.2.5 (Tự động, English…) MUST được giữ qua các lần mở app.
+
+#### Scenario: Máy Windows tiếng Anh từng cài bản 0.2.4
+- **GIVEN** hệ điều hành dùng tiếng Anh và tệp cài đặt cũ ghi ngôn ngữ "Tự động"
+- **WHEN** người dùng mở VietPDF 0.2.5
+- **THEN** giao diện là tiếng Việt và Tùy chọn ▸ Ngôn ngữ giao diện hiện "Tiếng Việt"
+
+#### Scenario: Người dùng chọn English
+- **GIVEN** người dùng chọn English trong Tùy chọn của bản 0.2.5
+- **WHEN** người dùng đóng rồi mở lại VietPDF
+- **THEN** giao diện vẫn là English
+
 ### Requirement: Chữ tiếng Việt trên con dấu cùng độ đậm
 Hệ thống SHALL vẽ chữ tiếng Việt mà phông Helvetica-Bold không có (như "Đ", "Ệ") trên con dấu bằng phông đậm.
 

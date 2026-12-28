@@ -208,7 +208,8 @@ impl PrefsDraft {
         let engine = pdfcraft_engine::Session::new();
         let prefs = crate::comments::CommentPrefs::default();
         Self {
-            language: i18n::AUTO.to_string(),
+            // VietPDF: Reset gives the desktop app's starting language, Vietnamese (`apply_desktop_settings`).
+            language: "vi".to_string(),
             ui_scale: None,
             tools_right: false,
             rail_right: true,

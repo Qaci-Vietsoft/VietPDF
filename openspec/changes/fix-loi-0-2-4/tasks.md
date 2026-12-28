@@ -22,8 +22,12 @@
 - [x] 2.8 J-07 (lỗi 14): số trang hiện tại trong Quét & OCR; test hộp OCR ở trang 1. (Kiểm tra trợ năng không hiện hàng Trang hiện tại, không đổi.)
 - [x] 2.9 D-06 (lỗi 17): phông đậm cho chữ dự phòng trên con dấu; unit test trong `pdfcraft-fonts`; test con dấu có sẵn của `pdfcraft-annot` vẫn đạt.
 
-## 3. Hồi quy
+## 3. Ngôn ngữ mặc định (yêu cầu thêm 28/12/2026)
 
-- [x] 3.1 Chạy toàn bộ test của các crate đã sửa (ui-egui, engine, fonts, annot) và `openspec validate --all --strict`.
-- [x] 3.2 Build release một lần ở cuối (pdfcraft.exe, 25/12/2026, phiên bản vẫn ghi 0.2.4).
-- [ ] 3.3 Chạy lại bộ VietPDF-test-kit cho các test đã LỖI trên bản 0.2.4 (C-02, H-07, I-02, M-06, M-08, M-09) và các lỗi nhỏ.
+- [x] 3.0 Giao diện tiếng Việt mặc định trên app desktop; lưu lựa chọn dưới khóa `ui_language`, bỏ khóa `language` cũ; unit test.
+
+## 4. Hồi quy
+
+- [x] 4.1 Chạy toàn bộ test của các crate đã sửa (ui-egui, engine, fonts, annot) và `openspec validate --all --strict`.
+- [x] 4.2 Build release một lần ở cuối (pdfcraft.exe, 25/12/2026, phiên bản vẫn ghi 0.2.4); build lại bản 0.2.5 sau mục 3.
+- [ ] 4.3 Chạy lại bộ VietPDF-test-kit cho các test đã LỖI trên bản 0.2.4 (C-02, H-07, I-02, M-06, M-08, M-09) và các lỗi nhỏ.
