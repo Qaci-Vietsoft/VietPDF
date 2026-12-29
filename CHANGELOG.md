@@ -1,5 +1,15 @@
 # Nhật ký thay đổi VietPDF
 
+## 0.2.6 (29/12/2026)
+
+Bản dựng cho cả Windows, macOS và Linux; app không đổi so với 0.2.5:
+
+- GitHub Actions (workflow Desktop release) tự dựng khi đẩy tag: `VietPDF-v0.2.6-windows-x64.zip`,
+  `vietpdf-0.2.6-macos-aarch64.zip` và `.dmg` (Mac chip Apple), `VietPDF-v0.2.6-linux-x64.zip`, kèm
+  `SHA256SUMS.txt`, và đăng lên trang phát hành.
+- Mọi bản dựng đều có giao diện tiếng Việt (dừng nếu thiếu bản dịch).
+- Bản macOS chưa được ký: lần đầu mở, bấm chuột phải vào VietPDF rồi chọn Open.
+
 ## 0.2.5 (28/12/2026)
 
 Sửa các lỗi của đợt kiểm thử 25/12/2026 trên bản 0.2.4, và giao diện tiếng Việt mặc định:
